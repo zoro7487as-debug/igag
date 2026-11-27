@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>이각명리 만세력</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #09090b;
+      --bg-card: #131317;
+      --bg-elevated: #1b1b21;
+      --bg-input: #0d0d10;
+      --gold: #d4af37;
+      --gold-bright: #f5d76e;
+      --gold-dim: rgba(212, 175, 55, 0.22);
+      --gold-border: rgba(212, 175, 55, 0.42);
+      --text-main: #f8f6f0;
+      --text-sub: #c7c2b6;
+      --text-muted: #8f8a7e;
+      --wood: #4ade80;
+      --fire: #f87171;
+      --earth: #facc15;
+      --metal: #e2e8f0;
+      --water: #60a5fa;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* 첫 화면 (로고 없음·비밀번호 없음) */
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at top, #19160f 0%, #09090b 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .intro-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 34px 24px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .brand-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      color: var(--gold-bright);
+      margin: 0 0 10px;
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 26px;
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, #c9a227 0%, #f3d26b 50%, #b88e1d 100%);
+      color: #0b0b0d;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold-border);
+      background: transparent;
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .intro-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.7;
+    }
+
+    /* 메인 앱 */
+    #appContainer {
+      display: none;
+      max-width: 560px;
+      margin: 0 auto;
+      padding-bottom: 48px;
+    }
+
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gold-border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 3px;
+      cursor: pointer;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 16px 4px;
+    }
+
+    .nav-tab {
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold-border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .nav-tab.active {
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border-color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .page {
+      display: none;
+      padding: 10px 16px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label.lbl {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold-bright);
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 9px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: var(--bg-input);
+      color: var(--text-sub);
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border-color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .option-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .opt-chip.on {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .saju-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .pillars-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      table-layout: fixed;
+    }
+
+    .pillars-table th {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 700;
+      padding-bottom: 4px;
+    }
+
+    .pillar-cell {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .gan-char, .ji-char {
+      font-family: 'Gowun Batang', serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: block;
+    }
+
+    .gan-ko, .ji-ko {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .sub-tag {
+      font-size: 11px;
+      color: var(--gold);
+      display: block;
+      margin-top: 3px;
+    }
+
+    .jjg-box {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .jjg-item {
+      display: block;
+    }
+
+    .el-목 { color: var(--wood); }
+    .el-화 { color: var(--fire); }
+    .el-토 { color: var(--earth); }
+    .el-금 { color: var(--metal); }
+    .el-수 { color: var(--water); }
+
+    .extra-info-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .badge-gold {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-bright);
+      font-size: 11px;
+      margin: 2px 3px 2px 0;
+    }
+
+    .scroll-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .luck-item {
+      min-width: 64px;
+      flex: 0 0 auto;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 7px 5px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .luck-item.active {
+      border-color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.22);
+      box-shadow: 0 0 0 1px var(--gold-bright);
+    }
+
+    .luck-age {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .luck-gz {
+      font-family: 'Gowun Batang', serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .luck-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* 일진 달력 */
+    .calendar-wrap {
+      margin-top: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 11px;
+      color: var(--gold);
+      padding: 4px 0;
+      font-weight: 700;
+    }
+
+    .cal-day {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 6px;
+      padding: 4px 2px;
+      min-height: 64px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.selected {
+      border-color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.18);
+    }
+
+    .cal-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .cal-gz {
+      font-family: 'Gowun Batang', serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .cal-jjg {
+      font-size: 9px;
+      color: var(--text-muted);
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+
+    /* 지지 동물 & 지장간 분석 */
+    .animal-card {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .animal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .animal-name {
+      font-family: 'Gowun Batang', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .animal-type-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .jjg-flow-bar {
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      color: var(--text-main);
+    }
+
+    .animal-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 4px 0 0;
+    }
+
+    /* 저장 명식 */
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      margin-bottom: 10px;
+    }
+
+    .saved-info {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .saved-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--gold-bright);
+    }
+
+    .saved-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .btn-del {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .brand-footer {
+      text-align: center;
+      padding: 18px 14px 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+      border-top: 1px solid rgba(212, 175, 55, 0.18);
+      margin-top: 16px;
+    }
+
+    .brand-footer strong {
+      color: var(--gold-bright);
+      font-family: 'Gowun Batang', serif;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 로고·비밀번호 없는 깔끔한 첫 화면 -->
+  <div id="introScreen">
+    <div class="intro-box">
+      <h1 class="brand-title">이각명리</h1>
+      <div class="brand-sub">사주 · 궁합 · 택일 · 작명</div>
+      <button type="button" class="btn-gold" onclick="enterApp()">만세력 입장하기</button>
+      <div class="intro-footer">
+        유튜브에서 <strong>이각명리</strong>를 검색하세요<br/>
+        문의 : 010-6506-2541
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 앱 -->
+  <div id="appContainer">
+    <header class="app-header">
+      <div onclick="switchPage('pageChart')">
+        <div class="header-title">이각명리</div>
+        <div class="header-sub">지장간 · 대운/세운/월운/일진 · 지지 동물 분석</div>
+      </div>
+      <button type="button" class="btn-outline" onclick="showIntro()">첫 화면</button>
+    </header>
+
+    <nav class="nav-tabs">
+      <button type="button" class="nav-tab active" data-page="pageChart" onclick="switchPage('pageChart')">명식·운세</button>
+      <button type="button" class="nav-tab" data-page="pageAnimal" onclick="switchPage('pageAnimal')">지지 동물·지장간</button>
+      <button type="button" class="nav-tab" data-page="pageSaved" onclick="switchPage('pageSaved')">저장 명식 (<span id="savedCount">0</span>)</button>
+    </nav>
+
+    <!-- 1페이지: 입력 + 옵션 + 사주원국 + 대운/세운/월운/일진달력 -->
+    <section id="pageChart" class="page active">
+      <div class="card">
+        <div class="card-title">
+          <span>생년월일시 입력</span>
+          <button type="button" class="btn-outline" onclick="saveCurrentChart()">명식 저장</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="lbl">이름 / 메모</label>
+            <input type="text" id="inpName" placeholder="예: 홍길동" />
+          </div>
+
+          <div class="form-group">
+            <label class="lbl">성별</label>
+            <div class="seg-group" id="genderGroup">
+              <button type="button" class="seg-btn active" data-val="M" onclick="selectSeg('genderGroup', this)">남성(乾)</button>
+              <button type="button" class="seg-btn" data-val="F" onclick="selectSeg('genderGroup', this)">여성(坤)</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="lbl">양력 / 음력</label>
+            <div class="seg-group" id="calTypeGroup">
+              <button type="button" class="seg-btn active" data-val="solar" onclick="selectSeg('calTypeGroup', this)">양력</button>
+              <button type="button" class="seg-btn" data-val="lunar" onclick="selectSeg('calTypeGroup', this)">음력</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="lbl">윤달 여부 (음력 시)</label>
+            <div class="seg-group" id="leapGroup">
+              <button type="button" class="seg-btn active" data-val="0" onclick="selectSeg('leapGroup', this)">평달</button>
+              <button type="button" class="seg-btn" data-val="1" onclick="selectSeg('leapGroup', this)">윤달</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="lbl">생년월일</label>
+            <input type="date" id="inpDate" value="1992-10-24" />
+          </div>
+
+          <div class="form-group">
+            <label class="lbl">출생 시각 (시 : 분)</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="inpHour" min="0" max="23" value="14" />
+              <span>:</span>
+              <input type="number" id="inpMin" min="0" max="59" value="30" />
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="lbl">23:00~23:59 자시 구분</label>
+            <div class="seg-group" id="jasiGroup">
+              <button type="button" class="seg-btn active" data-val="ya" onclick="selectSeg('jasiGroup', this)">야자시 (당일 일주 유지)</button>
+              <button type="button" class="seg-btn" data-val="jo" onclick="selectSeg('jasiGroup', this)">조자시 (익일 일주 적용)</button>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <button type="button" class="btn-gold" onclick="calculateAndRender()">만세력 풀이 보기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 옵션 설정 -->
+      <div class="card">
+        <div class="card-title">표시 옵션</div>
+        <div class="option-chips" id="optionChips">
+          <button type="button" class="opt-chip on" data-opt="jjg" onclick="toggleOption(this)">지장간</button>
+          <button type="button" class="opt-chip on" data-opt="sinsal" onclick="toggleOption(this)">신살</button>
+          <button type="button" class="opt-chip on" data-opt="unseong" onclick="toggleOption(this)">12운성</button>
+          <button type="button" class="opt-chip on" data-opt="habchung" onclick="toggleOption(this)">형·충·파·해·합</button>
+        </div>
+      </div>
+
+      <!-- 사주 원국 -->
+      <div class="card">
+        <div class="card-title">
+          <span id="chartTitle">사주 원국</span>
+          <span id="ageBadge" class="badge-gold"></span>
+        </div>
+        <div class="saju-meta" id="sajuMeta"></div>
+        <table class="pillars-table">
+          <thead>
+            <tr>
+              <th>시주(時)</th>
+              <th>일주(日)</th>
+              <th>월주(月)</th>
+              <th>년주(年)</th>
+            </tr>
+          </thead>
+          <tbody id="pillarsBody"></tbody>
+        </table>
+        <div class="extra-info-row" id="extraOptionsArea"></div>
+      </div>
+
+      <!-- 대운 -->
+      <div class="card">
+        <div class="card-title">
+          <span>대운 (大運) — 클릭 시 세운·월운 연동</span>
+          <span id="daeunDirLabel" class="badge-gold"></span>
+        </div>
+        <div class="scroll-strip" id="daeunStrip"></div>
+      </div>
+
+      <!-- 세운 -->
+      <div class="card">
+        <div class="card-title">
+          <span id="seunTitle">세운 (歲運)</span>
+        </div>
+        <div class="scroll-strip" id="seunStrip"></div>
+      </div>
+
+      <!-- 월운 + 일진 달력 -->
+      <div class="card">
+        <div class="card-title">
+          <span id="wolunTitle">월운 (月運) — 클릭 시 일진 달력</span>
+        </div>
+        <div class="scroll-strip" id="wolunStrip"></div>
+
+        <div class="calendar-wrap">
+          <div class="cal-header">
+            <strong id="calMonthLabel" style="font-size:13px; color:var(--gold-bright);">일진 달력</strong>
+            <span style="font-size:11px; color:var(--text-sub);">날짜 클릭 시 지장간 상세</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div id="selectedDayDetail" class="extra-info-row" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2페이지: 지지 동물 특성 & 지장간 분석 -->
+    <section id="pageAnimal" class="page">
+      <div class="card">
+        <div class="card-title">지지 동물 생태 &amp; 지장간 행동·성격 분석</div>
+        <p style="font-size:12px; color:var(--text-sub); margin-top:0;">
+          4생지(인·신·사·해), 4왕지(묘·오·유·자), 4묘지(진·술·축·미) 지장간 기운의 흐름과 지지 동물 특성을 바탕으로 행동 양식과 성향을 풀이합니다.
+        </p>
+        <div id="animalAnalysisList"></div>
+      </div>
+    </section>
+
+    <!-- 3페이지: 사주 명식 저장소 -->
+    <section id="pageSaved" class="page">
+      <div class="card">
+        <div class="card-title">저장된 사주 명식</div>
+        <div id="savedList"></div>
+      </div>
+    </section>
+
+    <footer class="brand-footer">
+      <div><strong>이각명리</strong> · 사주 · 궁합 · 택일 · 작명</div>
+      <div>유튜브에서 <strong>이각명리</strong>를 검색하세요 · 문의 : 010-6506-2541</div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY_SAVED = "igak_myeongri_saved_clean_v1";
+
+    const STEMS = [
+      { ch: "甲", ko: "갑", el: "목", yy: "+" },
+      { ch: "乙", ko: "을", el: "목", yy: "-" },
+      { ch: "丙", ko: "병", el: "화", yy: "+" },
+      { ch: "丁", ko: "정", el: "화", yy: "-" },
+      { ch: "戊", ko: "무", el: "토", yy: "+" },
+      { ch: "己", ko: "기", el: "토", yy: "-" },
+      { ch: "庚", ko: "경", el: "금", yy: "+" },
+      { ch: "辛", ko: "신", el: "금", yy: "-" },
+      { ch: "壬", ko: "임", el: "수", yy: "+" },
+      { ch: "癸", ko: "계", el: "수", yy: "-" }
+    ];
+
+    const STEM_BY_CHAR = {
+      "甲": 0, "乙": 1, "丙": 2, "丁": 3, "戊": 4,
+      "己": 5, "庚": 6, "辛": 7, "壬": 8, "癸": 9
+    };
+
+    const BRANCHES = [
+      { ch: "子", ko: "자", el: "수", yy: "+", group: "4왕지", animal: "쥐" },
+      { ch: "丑", ko: "축", el: "토", yy: "-", group: "4묘지", animal: "소" },
+      { ch: "寅", ko: "인", el: "목", yy: "+", group: "4생지", animal: "호랑이" },
+      { ch: "卯", ko: "묘", el: "목", yy: "-", group: "4왕지", animal: "토끼" },
+      { ch: "辰", ko: "진", el: "토", yy: "+", group: "4묘지", animal: "용" },
+      { ch: "巳", ko: "사", el: "화", yy: "-", group: "4생지", animal: "뱀" },
+      { ch: "午", ko: "오", el: "화", yy: "+", group: "4왕지", animal: "말" },
+      { ch: "未", ko: "미", el: "토", yy: "-", group: "4묘지", animal: "양" },
+      { ch: "申", ko: "신", el: "금", yy: "+", group: "4생지", animal: "원숭이" },
+      { ch: "酉", ko: "유", el: "금", yy: "-", group: "4왕지", animal: "닭" },
+      { ch: "戌", ko: "술", el: "토", yy: "+", group: "4묘지", animal: "개" },
+      { ch: "亥", ko: "해", el: "수", yy: "-", group: "4생지", animal: "돼지" }
+    ];
+
+    const JIJANGGAN = {
+      0: [{ ch: "壬", role: "감춰진 기운" }, { ch: "癸", role: "전기를 본기로 바꾸는 기운" }],
+      1: [{ ch: "癸", role: "감춰진 기운" }, { ch: "辛", role: "버리는 기운" }, { ch: "己", role: "얻거나 완성하려는 기운" }],
+      2: [{ ch: "戊", role: "감춰진 기운" }, { ch: "丙", role: "원하는 기운" }, { ch: "甲", role: "운행하는 기운" }],
+      3: [{ ch: "甲", role: "감춰진 기운" }, { ch: "乙", role: "전기를 본기로 바꾸는 기운" }],
+      4: [{ ch: "乙", role: "감춰진 기운" }, { ch: "癸", role: "버리는 기운" }, { ch: "戊", role: "얻거나 완성하려는 기운" }],
+      5: [{ ch: "戊", role: "감춰진 기운" }, { ch: "庚", role: "원하는 기운" }, { ch: "丙", role: "운행하는 기운" }],
+      6: [{ ch: "丙", role: "감춰진 기운" }, { ch: "己", role: "버리는 기운" }, { ch: "丁", role: "전기를 본기로 바꾸는 기운" }],
+      7: [{ ch: "丁", role: "감춰진 기운" }, { ch: "乙", role: "버리는 기운" }, { ch: "己", role: "얻거나 완성하려는 기운" }],
+      8: [{ ch: "戊", role: "감춰진 기운" }, { ch: "壬", role: "원하는 기운" }, { ch: "庚", role: "운행하는 기운" }],
+      9: [{ ch: "庚", role: "감춰진 기운" }, { ch: "辛", role: "전기를 본기로 바꾸는 기운" }],
+      10: [{ ch: "辛", role: "감춰진 기운" }, { ch: "丁", role: "버리는 기운" }, { ch: "戊", role: "얻거나 완성하려는 기운" }],
+      11: [{ ch: "戊", role: "감춰진 기운" }, { ch: "甲", role: "원하는 기운" }, { ch: "壬", role: "운행하는 기운" }]
+    };
+
+    const ANIMAL_PROFILE = {
+      0: {
+        title: "子水 · 쥐",
+        eco: "어둠과 틈새를 기민하게 탐색하고 저장 본능과 위기 감지가 뛰어난 야행성 동물",
+        action: "정보를 빠르게 모으고 유리한 틈을 포착해 움직이며, 불리한 기류가 감지되면 방향을 재빨리 전환합니다.",
+        personality: "사고 회전이 빠르고 현실 감각이 예민하며, 겉으로 속내를 다 드러내기보다 상황을 읽으며 실속을 챙깁니다."
+      },
+      1: {
+        title: "丑土 · 소",
+        eco: "무거운 짐을 묵묵히 끌고 되새김질하며 땅을 고르는 지구력과 인내심의 반추 동물",
+        action: "빠른 승부보다 꾸준한 누적에 강하며, 한 번 맡은 일이나 관계를 쉽게 놓지 않고 끝까지 밀어붙입니다.",
+        personality: "겉은 차분해 보여도 속에는 오래 품은 기준과 고집이 자리하며, 불필요한 기운을 걸러내며 단단해집니다."
+      },
+      2: {
+        title: "寅木 · 호랑이",
+        eco: "넓은 영역을 순찰하며 목표를 포착하면 힘차게 도약하는 독립적·주도적 맹수",
+        action: "판이 커지고 주도권이 생길수록 살아나며, 내면에서 방향을 잡은 뒤 과감하게 실행으로 옮깁니다.",
+        personality: "자존심과 추진력이 뚜렷하며, 원하는 목표와 현실적 조건 사이에서 끊임없이 균형을 잡으려 합니다."
+      },
+      3: {
+        title: "卯木 · 토끼",
+        eco: "청각과 경계심이 발달하고 수풀 사이를 기민하게 오가며 연결을 이어가는 동물",
+        action: "주변 분위기와 사람의 기색을 세심하게 살피며, 안전한 길과 공감대를 만들며 움직입니다.",
+        personality: "섬세하고 감수성이 풍부하며, 내면의 감춰진 기운을 한 줄기 본기 에너지로 응축해 표현합니다."
+      },
+      4: {
+        title: "辰土 · 용",
+        eco: "물과 구름, 변화를 품고 큰 흐름을 조율하는 변화와 확장의 상징",
+        action: "단조로운 틀보다 판이 바뀌고 흐름이 움직이는 지점에 반응하며, 여러 요소를 한데 묶어 결과를 만듭니다.",
+        personality: "포용력과 스케일이 크면서도 내면에는 강한 변화 욕구와 기준이 있어, 덜어내기와 완성을 반복합니다."
+      },
+      5: {
+        title: "巳火 · 뱀",
+        eco: "온도 변화를 감지하고 허물을 벗으며 집중력과 직관으로 움직이는 파충류",
+        action: "평소에는 조용히 힘을 비축하다가 때가 오면 날카로운 집중력과 결단력으로 움직입니다.",
+        personality: "직관과 통찰력이 뛰어나고 신중하며, 낡은 방식을 벗고 새롭게 갱신하려는 성향이 강합니다."
+      },
+      6: {
+        title: "午火 · 말",
+        eco: "넓은 초원을 달리며 역동성과 직진성을 발휘하는 주행 동물",
+        action: "답답하고 정체된 상황보다 활기차고 움직임이 많은 현장에서 빠르고 뜨겁게 반응합니다.",
+        personality: "솔직하고 열정적이며 표현이 분명하고, 초기 기운을 핵심 추진력으로 전환해 드러냅니다."
+      },
+      7: {
+        title: "未土 · 양",
+        eco: "온화해 보이지만 무리 질서와 지형을 익히며 조용히 버티는 초식 동물",
+        action: "불필요한 충돌을 피하고 조화를 꾀하면서도 자기 기준과 영역은 차근차근 지켜냅니다.",
+        personality: "정서적 온기와 세심함이 있고, 맞지 않는 요소를 조용히 정리하며 안정감을 만들어 갑니다."
+      },
+      8: {
+        title: "申金 · 원숭이",
+        eco: "도구 활용 능력과 재치, 기동력이 뛰어난 영장류·현장 해결사",
+        action: "상황에 따라 수단과 방법을 유연하게 바꾸며, 막힌 문제를 재치와 기지로 풀어냅니다.",
+        personality: "호기심과 응용력이 뛰어나고 다재다능하며, 현실적 목적을 향해 실전적으로 움직입니다."
+      },
+      9: {
+        title: "酉金 · 닭",
+        eco: "새벽을 알리고 정밀한 부리로 쪼아 먹는 결벽·정돈·분별력의 가금류",
+        action: "기준과 디테일이 분명하고 깔끔하게 마무리하려 하며, 흩어진 것을 정돈하는 데 능합니다.",
+        personality: "자기 기준과 자존심이 뚜렷하고 분별력이 냉철하며, 내면의 예민함을 완성도로 끌어올립니다."
+      },
+      10: {
+        title: "戌土 · 개",
+        eco: "후각과 충성심, 영역 수호 본능이 강하며 자리와 사람을 지키는 동물",
+        action: "의리와 신의를 중시하고 맡은 자리와 사람을 지키려 하며, 원칙에서 벗어나면 단호해집니다.",
+        personality: "사람에 대한 정과 책임감이 깊고, 불필요한 번잡함을 걸러내며 믿음직한 기반을 다집니다."
+      },
+      11: {
+        title: "亥水 · 돼지",
+        eco: "풍부한 체력과 수분·지혜를 품고 물가와 땅을 누비는 넉넉한 동물",
+        action: "한 번 마음이 서면 뚝심 있게 밀어붙이고, 사람을 모으는 넉넉한 기운으로 일을 키웁니다.",
+        personality: "낙천적이고 통이 크며, 내면의 지혜와 추진력을 바탕으로 현실을 돌파하는 힘이 있습니다."
+      }
+    };
+
+    const TWELVE_UNSEONG = ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"];
+    const UNSEONG_START = { 0: 11, 1: 6, 2: 2, 3: 9, 4: 2, 5: 9, 6: 5, 7: 0, 8: 8, 9: 3 };
+
+    const WOLUN_DEFS = [
+      { idx: 0, label: "1월(인월)", solarMonth: 2, branchIdx: 2 },
+      { idx: 1, label: "2월(묘월)", solarMonth: 3, branchIdx: 3 },
+      { idx: 2, label: "3월(진월)", solarMonth: 4, branchIdx: 4 },
+      { idx: 3, label: "4월(사월)", solarMonth: 5, branchIdx: 5 },
+      { idx: 4, label: "5월(오월)", solarMonth: 6, branchIdx: 6 },
+      { idx: 5, label: "6월(미월)", solarMonth: 7, branchIdx: 7 },
+      { idx: 6, label: "7월(신월)", solarMonth: 8, branchIdx: 8 },
+      { idx: 7, label: "8월(유월)", solarMonth: 9, branchIdx: 9 },
+      { idx: 8, label: "9월(술월)", solarMonth: 10, branchIdx: 10 },
+      { idx: 9, label: "10월(해월)", solarMonth: 11, branchIdx: 11 },
+      { idx: 10, label: "11월(자월)", solarMonth: 12, branchIdx: 0 },
+      { idx: 11, label: "12월(축월)", solarMonth: 1, branchIdx: 1 }
+    ];
+
+    const state = {
+      options: { jjg: true, sinsal: true, unseong: true, habchung: true },
+      chart: null,
+      selectedDaeunIdx: 0,
+      selectedSeunYear: null,
+      selectedWolunMonthIdx: 0,
+      selectedCalDate: null
+    };
+
+    function enterApp() {
+      document.getElementById("introScreen").style.display = "none";
+      document.getElementById("appContainer").style.display = "block";
+      renderSavedList();
+      if (!state.chart) {
+        calculateAndRender();
+      }
+    }
+
+    function showIntro() {
+      document.getElementById("appContainer").style.display = "none";
+      document.getElementById("introScreen").style.display = "flex";
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+      document.querySelectorAll(".nav-tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.page === pageId);
+      });
+      if (pageId === "pageSaved") renderSavedList();
+      if (pageId === "pageAnimal" && state.chart) renderAnimalAnalysis();
+    }
+
+    function selectSeg(groupId, btnEl) {
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach((b) => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    }
+
+    function getSegVal(groupId) {
+      const active = document.querySelector(`#${groupId} .seg-btn.active`);
+      return active ? active.dataset.val : "";
+    }
+
+    function toggleOption(chipEl) {
+      chipEl.classList.toggle("on");
+      const key = chipEl.dataset.opt;
+      state.options[key] = chipEl.classList.contains("on");
+      if (state.chart) {
+        renderPillarsAndExtras();
+        renderCalendar();
+      }
+    }
+
+    function julianDay(y, m, d) {
+      const a = Math.floor((14 - m) / 12);
+      const y2 = y + 4800 - a;
+      const m2 = m + 12 * a - 3;
+      return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+    }
+
+    function getDayGanZhi(y, m, d, hour, jasiMode) {
+      let jd = julianDay(y, m, d);
+      if (hour === 23 && jasiMode === "jo") {
+        jd += 1;
+      }
+      const baseJd = julianDay(1900, 1, 1);
+      const idx60 = (((jd - baseJd + 10) % 60) + 60) % 60;
+      return { stemIdx: idx60 % 10, branchIdx: idx60 % 12, idx60 };
+    }
+
+    function getYearAndMonthGanZhi(y, m, d) {
+      let sajuYear = y;
+      if (m < 2 || (m === 2 && d < 4)) {
+        sajuYear = y - 1;
+      }
+      const yearIdx60 = (((sajuYear - 1984) % 60) + 60) % 60;
+      const yearStem = yearIdx60 % 10;
+      const yearBranch = yearIdx60 % 12;
+
+      const curNum = m * 100 + d;
+      let monthBranch = 1;
+      if (curNum >= 204 && curNum < 306) monthBranch = 2;
+      else if (curNum >= 306 && curNum < 405) monthBranch = 3;
+      else if (curNum >= 405 && curNum < 506) monthBranch = 4;
+      else if (curNum >= 506 && curNum < 606) monthBranch = 5;
+      else if (curNum >= 606 && curNum < 707) monthBranch = 6;
+      else if (curNum >= 707 && curNum < 807) monthBranch = 7;
+      else if (curNum >= 807 && curNum < 908) monthBranch = 8;
+      else if (curNum >= 908 && curNum < 1008) monthBranch = 9;
+      else if (curNum >= 1008 && curNum < 1107) monthBranch = 10;
+      else if (curNum >= 1107 && curNum < 1207) monthBranch = 11;
+      else if (curNum >= 1207 || curNum < 106) monthBranch = 0;
+      else monthBranch = 1;
+
+      const wolduStartStem = [2, 4, 6, 8, 0][yearStem % 5];
+      const stepsFromIn = (((monthBranch - 2) % 12) + 12) % 12;
+      const monthStem = (wolduStartStem + stepsFromIn) % 10;
+
+      return { sajuYear, yearStem, yearBranch, monthStem, monthBranch };
+    }
+
+    function getHourGanZhi(dayStem, hour, min) {
+      const totalMins = hour * 60 + min;
+      let hourBranch = 0;
+      if (totalMins >= 23 * 60 || totalMins < 1 * 60) hourBranch = 0;
+      else if (totalMins < 3 * 60) hourBranch = 1;
+      else if (totalMins < 5 * 60) hourBranch = 2;
+      else if (totalMins < 7 * 60) hourBranch = 3;
+      else if (totalMins < 9 * 60) hourBranch = 4;
+      else if (totalMins < 11 * 60) hourBranch = 5;
+      else if (totalMins < 13 * 60) hourBranch = 6;
+      else if (totalMins < 15 * 60) hourBranch = 7;
+      else if (totalMins < 17 * 60) hourBranch = 8;
+      else if (totalMins < 19 * 60) hourBranch = 9;
+      else if (totalMins < 21 * 60) hourBranch = 10;
+      else hourBranch = 11;
+
+      const siduStartStem = [0, 2, 4, 6, 8][dayStem % 5];
+      const hourStem = (siduStartStem + hourBranch) % 10;
+      return { hourStem, hourBranch };
+    }
+
+    function lunarToSolarApprox(ly, lm, ld, isLeap) {
+      const baseSolarJd = julianDay(1900, 1, 31);
+      const monthsSinceBase = (ly - 1900) * 12 + (lm - 1) + (isLeap ? 0.5 : 0);
+      const approxJd = Math.round(baseSolarJd + monthsSinceBase * 29.530588 + (ld - 1));
+      return jdToDate(approxJd);
+    }
+
+    function jdToDate(jd) {
+      const l = jd + 68569;
+      const n = Math.floor((4 * l) / 146097);
+      const l2 = l - Math.floor((146097 * n + 3) / 4);
+      const i = Math.floor((4000 * (l2 + 1)) / 1461001);
+      const l3 = l2 - Math.floor((1461 * i) / 4) + 31;
+      const j = Math.floor((80 * l3) / 2447);
+      const day = l3 - Math.floor((2447 * j) / 80);
+      const l4 = Math.floor(j / 11);
+      const month = j + 2 - 12 * l4;
+      const year = 100 * (n - 49) + i + l4;
+      return { year, month, day };
+    }
+
+    function getSipSung(dayStemIdx, targetStemIdx) {
+      const me = STEMS[dayStemIdx];
+      const tg = STEMS[targetStemIdx];
+      const elOrder = ["목", "화", "토", "금", "수"];
+      const mIdx = elOrder.indexOf(me.el);
+      const tIdx = elOrder.indexOf(tg.el);
+      const sameYY = me.yy === tg.yy;
+
+      const diff = (((tIdx - mIdx) % 5) + 5) % 5;
+      if (diff === 0) return sameYY ? "비견" : "겁재";
+      if (diff === 1) return sameYY ? "식신" : "상관";
+      if (diff === 2) return sameYY ? "편재" : "정재";
+      if (diff === 3) return sameYY ? "편관" : "정관";
+      return sameYY ? "편인" : "정인";
+    }
+
+    function getTwelveUnseong(dayStemIdx, branchIdx) {
+      const start = UNSEONG_START[dayStemIdx];
+      const isYang = STEMS[dayStemIdx].yy === "+";
+      const offset = isYang
+        ? (((branchIdx - start) % 12) + 12) % 12
+        : (((start - branchIdx) % 12) + 12) % 12;
+      return TWELVE_UNSEONG[offset];
+    }
+
+    function getSinsal(yearBranchIdx, targetBranchIdx) {
+      const tags = [];
+      const yeokmaMap = { 2: 8, 6: 8, 10: 8, 5: 11, 9: 11, 1: 11, 8: 2, 0: 2, 4: 2, 11: 5, 3: 5, 7: 5 };
+      if (yeokmaMap[yearBranchIdx] === targetBranchIdx) tags.push("역마");
+
+      const dohwaMap = { 2: 3, 6: 3, 10: 3, 5: 6, 9: 6, 1: 6, 8: 9, 0: 9, 4: 9, 11: 0, 3: 0, 7: 0 };
+      if (dohwaMap[yearBranchIdx] === targetBranchIdx) tags.push("도화");
+
+      const hwagaeMap = { 2: 10, 6: 10, 10: 10, 5: 1, 9: 1, 1: 1, 8: 4, 0: 4, 4: 4, 11: 7, 3: 7, 7: 7 };
+      if (hwagaeMap[yearBranchIdx] === targetBranchIdx) tags.push("화개");
+
+      return tags;
+    }
+
+    function analyzeHabChungPaHae(branches) {
+      const results = [];
+      const chungPairs = [[0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]];
+      const yukHabPairs = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]];
+      const hyeongSet = new Set(["2-5", "5-8", "2-8", "1-10", "1-7", "7-10", "0-3", "3-0"]);
+      const paPairs = [[0, 9], [1, 4], [2, 11], [3, 6], [5, 8], [7, 10]];
+      const haePairs = [[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]];
+
+      for (let i = 0; i < branches.length; i++) {
+        for (let j = i + 1; j < branches.length; j++) {
+          const a = branches[i];
+          const b = branches[j];
+          const nameA = BRANCHES[a].ko;
+          const nameB = BRANCHES[b].ko;
+
+          if (chungPairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
+            results.push(`${nameA}${nameB}충`);
+          }
+          if (yukHabPairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
+            results.push(`${nameA}${nameB}합`);
+          }
+          if (hyeongSet.has(`${a}-${b}`) || hyeongSet.has(`${b}-${a}`) || (a === b && [4, 6, 9, 11].includes(a))) {
+            results.push(`${nameA}${nameB}형`);
+          }
+          if (paPairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
+            results.push(`${nameA}${nameB}파`);
+          }
+          if (haePairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
+            results.push(`${nameA}${nameB}해`);
+          }
+        }
+      }
+      return results.length ? results : ["특별한 형·충·파·해·합 없음"];
+    }
+
+    function calculateAndRender() {
+      const name = document.getElementById("inpName").value.trim() || "무명";
+      const gender = getSegVal("genderGroup");
+      const calType = getSegVal("calTypeGroup");
+      const isLeap = getSegVal("leapGroup") === "1";
+      const jasiMode = getSegVal("jasiGroup");
+      const dateStr = document.getElementById("inpDate").value;
+      const hour = Math.max(0, Math.min(23, parseInt(document.getElementById("inpHour").value, 10) || 0));
+      const min = Math.max(0, Math.min(59, parseInt(document.getElementById("inpMin").value, 10) || 0));
+
+      if (!dateStr) return;
+      const [y0, m0, d0] = dateStr.split("-").map(Number);
+
+      let solar = { year: y0, month: m0, day: d0 };
+      if (calType === "lunar") {
+        solar = lunarToSolarApprox(y0, m0, d0, isLeap);
+      }
+
+      const ym = getYearAndMonthGanZhi(solar.year, solar.month, solar.day);
+      const dayGZ = getDayGanZhi(solar.year, solar.month, solar.day, hour, jasiMode);
+      const hourGZ = getHourGanZhi(dayGZ.stemIdx, hour, min);
+
+      const nowYear = new Date().getFullYear();
+      const age = Math.max(1, nowYear - solar.year + 1);
+
+      const isYangYear = STEMS[ym.yearStem].yy === "+";
+      const isForward = (gender === "M" && isYangYear) || (gender === "F" && !isYangYear);
+      const daeunStartAge = 4;
+
+      let mIdx60 = 0;
+      for (let k = 0; k < 60; k++) {
+        if (k % 10 === ym.monthStem && k % 12 === ym.monthBranch) {
+          mIdx60 = k;
+          break;
+        }
+      }
+
+      const daeunList = [];
+      for (let i = 0; i < 9; i++) {
+        const step = isForward ? (i + 1) : -(i + 1);
+        const idx60 = (((mIdx60 + step) % 60) + 60) % 60;
+        const startAge = daeunStartAge + i * 10;
+        const endAge = startAge + 9;
+        daeunList.push({
+          idx: i,
+          startAge,
+          endAge,
+          stemIdx: idx60 % 10,
+          branchIdx: idx60 % 12,
+          startYear: solar.year + (startAge - 1)
+        });
+      }
+
+      let matchedDaeun = daeunList.findIndex((d) => age >= d.startAge && age <= d.endAge);
+      if (matchedDaeun === -1) {
+        matchedDaeun = age < daeunList[0].startAge ? 0 : daeunList.length - 1;
+      }
+
+      state.chart = {
+        name,
+        gender,
+        calType,
+        isLeap,
+        jasiMode,
+        rawDate: dateStr,
+        solar,
+        hour,
+        min,
+        age,
+        isForward,
+        daeunStartAge,
+        pillars: {
+          hour: { stemIdx: hourGZ.hourStem, branchIdx: hourGZ.hourBranch, label: "시주" },
+          day: { stemIdx: dayGZ.stemIdx, branchIdx: dayGZ.branchIdx, label: "일주" },
+          month: { stemIdx: ym.monthStem, branchIdx: ym.monthBranch, label: "월주" },
+          year: { stemIdx: ym.yearStem, branchIdx: ym.yearBranch, label: "년주" }
+        },
+        daeunList
+      };
+
+      state.selectedDaeunIdx = matchedDaeun;
+      const activeDaeun = daeunList[matchedDaeun];
+      const defaultSeunYear = (nowYear >= activeDaeun.startYear && nowYear < activeDaeun.startYear + 10)
+        ? nowYear
+        : activeDaeun.startYear;
+
+      state.selectedSeunYear = defaultSeunYear;
+      state.selectedWolunMonthIdx = 0;
+      state.selectedCalDate = null;
+
+      renderPillarsAndExtras();
+      renderDaeunStrip();
+      renderSeunStrip();
+      renderWolunStrip();
+      renderCalendar();
+      renderAnimalAnalysis();
+    }
+
+    function formatJijangganShort(branchIdx) {
+      const list = JIJANGGAN[branchIdx] || [];
+      return list.map((item) => {
+        const sIdx = STEM_BY_CHAR[item.ch];
+        return `${STEMS[sIdx].ko}(${item.ch})`;
+      }).join(" ");
+    }
+
+    function renderPillarsAndExtras() {
+      const c = state.chart;
+      if (!c) return;
+
+      const dayStemIdx = c.pillars.day.stemIdx;
+      const yearBranchIdx = c.pillars.year.branchIdx;
+
+      document.getElementById("chartTitle").textContent = `${c.name} 사주 원국`;
+      document.getElementById("ageBadge").textContent = `${c.age}세 (${c.gender === "M" ? "남" : "여"})`;
+
+      const calDesc = c.calType === "lunar"
+        ? `음력 ${c.rawDate} (${c.isLeap ? "윤달" : "평달"}) → 양력 ${c.solar.year}-${String(c.solar.month).padStart(2, "0")}-${String(c.solar.day).padStart(2, "0")}`
+        : `양력 ${c.solar.year}-${String(c.solar.month).padStart(2, "0")}-${String(c.solar.day).padStart(2, "0")}`;
+
+      document.getElementById("sajuMeta").innerHTML = `
+        <span>${calDesc} · ${String(c.hour).padStart(2, "0")}:${String(c.min).padStart(2, "0")}</span>
+        <span>${c.jasiMode === "ya" ? "야자시" : "조자시"}</span>
+      `;
+
+      const order = ["hour", "day", "month", "year"];
+      const tbody = document.getElementById("pillarsBody");
+      const ganRow = document.createElement("tr");
+      const jiRow = document.createElement("tr");
+
+      order.forEach((key) => {
+        const p = c.pillars[key];
+        const st = STEMS[p.stemIdx];
+        const br = BRANCHES[p.branchIdx];
+        const sipsungGan = key === "day" ? "본원(일간)" : getSipSung(dayStemIdx, p.stemIdx);
+        const sipsungJi = getSipSung(dayStemIdx, p.branchIdx);
+        const unseong = state.options.unseong ? `<span class="sub-tag">12운성: ${getTwelveUnseong(dayStemIdx, p.branchIdx)}</span>` : "";
+        const sinsalArr = state.options.sinsal ? getSinsal(yearBranchIdx, p.branchIdx) : [];
+        const sinsalHtml = state.options.sinsal && sinsalArr.length ? `<span class="sub-tag">신살: ${sinsalArr.join(",")}</span>` : "";
+        const jjgHtml = state.options.jjg
+          ? `<div class="jjg-box">${(JIJANGGAN[p.branchIdx] || []).map((j) => {
+              const sIdx = STEM_BY_CHAR[j.ch];
+              return `<span class="jjg-item el-${STEMS[sIdx].el}">${STEMS[sIdx].ko}(${j.ch})</span>`;
+            }).join("")}</div>`
+          : "";
+
+        const tdGan = document.createElement("td");
+        tdGan.className = "pillar-cell";
+        tdGan.innerHTML = `
+          <span class="sub-tag">${sipsungGan}</span>
+          <span class="gan-char el-${st.el}">${st.ch}</span>
+          <span class="gan-ko">${st.ko} (${st.el})</span>
+        `;
+        ganRow.appendChild(tdGan);
+
+        const tdJi = document.createElement("td");
+        tdJi.className = "pillar-cell";
+        tdJi.innerHTML = `
+          <span class="ji-char el-${br.el}">${br.ch}</span>
+          <span class="ji-ko">${br.ko} (${br.animal})</span>
+          <span class="sub-tag">${sipsungJi}</span>
+          ${unseong}
+          ${sinsalHtml}
+          ${jjgHtml}
+        `;
+        jiRow.appendChild(tdJi);
+      });
+
+      tbody.innerHTML = "";
+      tbody.appendChild(ganRow);
+      tbody.appendChild(jiRow);
+
+      const extraArea = document.getElementById("extraOptionsArea");
+      if (state.options.habchung) {
+        const relations = analyzeHabChungPaHae([
+          c.pillars.hour.branchIdx,
+          c.pillars.day.branchIdx,
+          c.pillars.month.branchIdx,
+          c.pillars.year.branchIdx
+        ]);
+        extraArea.innerHTML = `<strong>형·충·파·해·합:</strong> ${relations.map((r) => `<span class="badge-gold">${r}</span>`).join("")}`;
+      } else {
+        extraArea.innerHTML = `<span style="color:var(--text-muted); font-size:11px;">형·충·파·해·합 표시 꺼짐</span>`;
+      }
+    }
+
+    function renderDaeunStrip() {
+      const c = state.chart;
+      if (!c) return;
+      document.getElementById("daeunDirLabel").textContent = `${c.isForward ? "순행" : "역행"} · ${c.daeunStartAge}대운`;
+
+      const strip = document.getElementById("daeunStrip");
+      strip.innerHTML = "";
+
+      c.daeunList.forEach((d, idx) => {
+        const st = STEMS[d.stemIdx];
+        const br = BRANCHES[d.branchIdx];
+        const el = document.createElement("div");
+        el.className = `luck-item ${idx === state.selectedDaeunIdx ? "active" : ""}`;
+        el.innerHTML = `
+          <div class="luck-age">${d.startAge}~${d.endAge}세</div>
+          <div class="luck-gz el-${br.el}">${st.ch}${br.ch}</div>
+          <div class="luck-sub">${st.ko}${br.ko} (${d.startYear})</div>
+        `;
+        el.onclick = () => {
+          state.selectedDaeunIdx = idx;
+          state.selectedSeunYear = d.startYear;
+          state.selectedWolunMonthIdx = 0;
+          state.selectedCalDate = null;
+          renderDaeunStrip();
+          renderSeunStrip();
+          renderWolunStrip();
+          renderCalendar();
+        };
+        strip.appendChild(el);
+      });
+    }
+
+    function renderSeunStrip() {
+      const c = state.chart;
+      if (!c) return;
+      const d = c.daeunList[state.selectedDaeunIdx];
+      document.getElementById("seunTitle").textContent = `세운 (歲運) — ${d.startAge}~${d.endAge}세 대운 기준`;
+
+      const strip = document.getElementById("seunStrip");
+      strip.innerHTML = "";
+
+      for (let y = d.startYear; y < d.startYear + 10; y++) {
+        const idx60 = (((y - 1984) % 60) + 60) % 60;
+        const st = STEMS[idx60 % 10];
+        const br = BRANCHES[idx60 % 12];
+        const personAge = y - c.solar.year + 1;
+
+        const el = document.createElement("div");
+        el.className = `luck-item ${y === state.selectedSeunYear ? "active" : ""}`;
+        el.innerHTML = `
+          <div class="luck-age">${y}년 (${personAge}세)</div>
+          <div class="luck-gz el-${st.el}">${st.ch}${br.ch}</div>
+          <div class="luck-sub">${st.ko}${br.ko}</div>
+        `;
+        el.onclick = () => {
+          state.selectedSeunYear = y;
+          state.selectedCalDate = null;
+          renderSeunStrip();
+          renderWolunStrip();
+          renderCalendar();
+        };
+        strip.appendChild(el);
+      }
+    }
+
+    function renderWolunStrip() {
+      const c = state.chart;
+      if (!c) return;
+      const seunYear = state.selectedSeunYear || c.solar.year;
+      const yIdx60 = (((seunYear - 1984) % 60) + 60) % 60;
+      const yearStem = yIdx60 % 10;
+      const wolduStartStem = [2, 4, 6, 8, 0][yearStem % 5];
+
+      document.getElementById("wolunTitle").textContent = `월운 (月運) — ${seunYear}년`;
+
+      const strip = document.getElementById("wolunStrip");
+      strip.innerHTML = "";
+
+      WOLUN_DEFS.forEach((w, idx) => {
+        const mStem = (wolduStartStem + idx) % 10;
+        const st = STEMS[mStem];
+        const br = BRANCHES[w.branchIdx];
+
+        const el = document.createElement("div");
+        el.className = `luck-item ${idx === state.selectedWolunMonthIdx ? "active" : ""}`;
+        el.innerHTML = `
+          <div class="luck-age">${w.label}</div>
+          <div class="luck-gz el-${st.el}">${st.ch}${br.ch}</div>
+          <div class="luck-sub">${st.ko}${br.ko}</div>
+        `;
+        el.onclick = () => {
+          state.selectedWolunMonthIdx = idx;
+          state.selectedCalDate = null;
+          renderWolunStrip();
+          renderCalendar();
+        };
+        strip.appendChild(el);
+      });
+    }
+
+    function renderCalendar() {
+      const c = state.chart;
+      if (!c) return;
+
+      const wDef = WOLUN_DEFS[state.selectedWolunMonthIdx || 0];
+      let calYear = state.selectedSeunYear || new Date().getFullYear();
+      if (wDef.solarMonth === 1) {
+        calYear += 1;
+      }
+      const calMonth = wDef.solarMonth;
+
+      document.getElementById("calMonthLabel").textContent = `${calYear}년 ${calMonth}월 일진 (${wDef.label})`;
+
+      const firstDay = new Date(calYear, calMonth - 1, 1);
+      const lastDay = new Date(calYear, calMonth, 0);
+      const startDow = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+
+      ["일", "월", "화", "수", "목", "금", "토"].forEach((d) => {
+        const h = document.createElement("div");
+        h.className = "cal-dow";
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+
+      for (let i = 0; i < startDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const gz = getDayGanZhi(calYear, calMonth, day, 12, "ya");
+        const st = STEMS[gz.stemIdx];
+        const br = BRANCHES[gz.branchIdx];
+        const jjgText = state.options.jjg ? formatJijangganShort(gz.branchIdx) : "";
+
+        const cell = document.createElement("div");
+        cell.className = `cal-day ${state.selectedCalDate === day ? "selected" : ""}`;
+        cell.innerHTML = `
+          <span class="cal-num">${day}일</span>
+          <span class="cal-gz el-${st.el}">${st.ch}${br.ch}</span>
+          <span class="cal-jjg">${jjgText}</span>
+        `;
+        cell.onclick = () => {
+          state.selectedCalDate = day;
+          renderCalendar();
+          renderSelectedDayDetail(calYear, calMonth, day, gz);
+        };
+        grid.appendChild(cell);
+      }
+
+      const detailEl = document.getElementById("selectedDayDetail");
+      if (!state.selectedCalDate) {
+        detailEl.innerHTML = `<span style="color:var(--text-muted); font-size:11px;">날짜를 누르면 해당 일진의 지장간 흐름과 일간 기준 십성이 표시됩니다.</span>`;
+      }
+    }
+
+    function renderSelectedDayDetail(y, m, d, gz) {
+      const c = state.chart;
+      const st = STEMS[gz.stemIdx];
+      const br = BRANCHES[gz.branchIdx];
+      const sipsung = getSipSung(c.pillars.day.stemIdx, gz.stemIdx);
+      const jjgList = (JIJANGGAN[gz.branchIdx] || []).map((j) => {
+        const sIdx = STEM_BY_CHAR[j.ch];
+        return `<span class="badge-gold">${STEMS[sIdx].ko}(${j.ch}) · ${j.role}</span>`;
+      }).join("");
+
+      document.getElementById("selectedDayDetail").innerHTML = `
+        <div><strong>${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} 일진:</strong> <span class="el-${st.el}">${st.ch}${br.ch} (${st.ko}${br.ko})</span> · 일간 기준 <strong>${sipsung}</strong></div>
+        <div style="margin-top:6px;"><strong>일진 지장간:</strong> ${jjgList}</div>
+      `;
+    }
+
+    function renderAnimalAnalysis() {
+      const c = state.chart;
+      const container = document.getElementById("animalAnalysisList");
+      if (!c) {
+        container.innerHTML = `<p style="font-size:12px; color:var(--text-sub);">먼저 사주 명식을 입력해 주세요.</p>`;
+        return;
+      }
+
+      const pillarKeys = [
+        { key: "hour", title: "시주 지지 (행동·말년·자녀/결과 공간)" },
+        { key: "day", title: "일주 지지 (내면 중심·배우자·생활 터전)" },
+        { key: "month", title: "월주 지지 (사회적 무대·직업/환경 흐름)" },
+        { key: "year", title: "년주 지지 (초년 기반·가풍·큰 배경)" }
+      ];
+
+      container.innerHTML = pillarKeys.map(({ key, title }) => {
+        const bIdx = c.pillars[key].branchIdx;
+        const br = BRANCHES[bIdx];
+        const prof = ANIMAL_PROFILE[bIdx];
+        const jjgFlow = (JIJANGGAN[bIdx] || [])
+          .map((j) => {
+            const sIdx = STEM_BY_CHAR[j.ch];
+            return `${STEMS[sIdx].ko}(${j.ch}) [${j.role}]`;
+          })
+          .join(" → ");
+
+        return `
+          <div class="animal-card">
+            <div class="animal-top">
+              <span class="animal-name">${title} — ${prof.title}</span>
+              <span class="animal-type-badge">${br.group}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-sub);"><strong>동물 생태:</strong> ${prof.eco}</div>
+            <div class="jjg-flow-bar"><strong>지장간 흐름:</strong> ${jjgFlow}</div>
+            <p class="animal-desc"><strong>행동 양식:</strong> ${prof.action}</p>
+            <p class="animal-desc"><strong>성격·심리:</strong> ${prof.personality}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getSavedCharts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_SAVED) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCurrentChart() {
+      if (!state.chart) return;
+      const list = getSavedCharts();
+      const c = state.chart;
+      const item = {
+        id: Date.now(),
+        name: c.name,
+        gender: c.gender,
+        calType: c.calType,
+        isLeap: c.isLeap,
+        jasiMode: c.jasiMode,
+        rawDate: c.rawDate,
+        hour: c.hour,
+        min: c.min,
+        summary: `${STEMS[c.pillars.year.stemIdx].ch}${BRANCHES[c.pillars.year.branchIdx].ch} ${STEMS[c.pillars.month.stemIdx].ch}${BRANCHES[c.pillars.month.branchIdx].ch} ${STEMS[c.pillars.day.stemIdx].ch}${BRANCHES[c.pillars.day.branchIdx].ch} ${STEMS[c.pillars.hour.stemIdx].ch}${BRANCHES[c.pillars.hour.branchIdx].ch}`
+      };
+      list.unshift(item);
+      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(list));
+      renderSavedList();
+      alert(`'${item.name}' 사주 명식이 저장되었습니다.`);
+    }
+
+    function loadSavedChart(id) {
+      const item = getSavedCharts().find((x) => x.id === id);
+      if (!item) return;
+
+      document.getElementById("inpName").value = item.name;
+      document.getElementById("inpDate").value = item.rawDate;
+      document.getElementById("inpHour").value = item.hour;
+      document.getElementById("inpMin").value = item.min;
+
+      setSegByValue("genderGroup", item.gender);
+      setSegByValue("calTypeGroup", item.calType);
+      setSegByValue("leapGroup", item.isLeap ? "1" : "0");
+      setSegByValue("jasiGroup", item.jasiMode);
+
+      calculateAndRender();
+      switchPage("pageChart");
+    }
+
+    function setSegByValue(groupId, val) {
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.val === val);
+      });
+    }
+
+    function deleteSavedChart(id) {
+      const next = getSavedCharts().filter((x) => x.id !== id);
+      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(next));
+      renderSavedList();
+    }
+
+    function renderSavedList() {
+      const list = getSavedCharts();
+      document.getElementById("savedCount").textContent = list.length;
+      const box = document.getElementById("savedList");
+      if (!list.length) {
+        box.innerHTML = `<p style="font-size:12px; color:var(--text-sub);">저장된 사주 명식이 없습니다. '명식 저장' 버튼으로 보관해 보세요.</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map((item) => `
+        <div class="saved-item">
+          <div class="saved-info" onclick="loadSavedChart(${item.id})">
+            <div class="saved-name">${item.name} (${item.gender === "M" ? "남" : "여"})</div>
+            <div class="saved-meta">${item.calType === "lunar" ? "음력" : "양력"} ${item.rawDate} ${String(item.hour).padStart(2, "0")}:${String(item.min).padStart(2, "0")} · <strong>${item.summary}</strong></div>
+          </div>
+          <button type="button" class="btn-del" onclick="deleteSavedChart(${item.id})">삭제</button>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
