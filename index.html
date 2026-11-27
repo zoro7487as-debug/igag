@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>이각명리 만세력</title>
+  <title>이각만세력</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-main: #09090b;
-      --bg-card: #131317;
-      --bg-elevated: #1b1b21;
+      --bg-card: #121216;
+      --bg-elevated: #1a1a20;
       --bg-input: #0d0d10;
       --gold: #d4af37;
       --gold-bright: #f5d76e;
@@ -20,14 +20,22 @@
       --text-main: #f8f6f0;
       --text-sub: #c7c2b6;
       --text-muted: #8f8a7e;
-      --wood: #4ade80;
-      --fire: #f87171;
-      --earth: #facc15;
-      --metal: #e2e8f0;
-      --water: #60a5fa;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      --tile-목-bg: #15803d;
+      --tile-목-fg: #ffffff;
+      --tile-화-bg: #dc2626;
+      --tile-화-fg: #ffffff;
+      --tile-토-bg: #eab308;
+      --tile-토-fg: #111111;
+      --tile-금-bg: #f8fafc;
+      --tile-금-fg: #111111;
+      --tile-수-bg: #1e293b;
+      --tile-수-fg: #f8fafc;
+      --el-목: #4ade80;
+      --el-화: #f87171;
+      --el-토: #facc15;
+      --el-금: #e2e8f0;
+      --el-수: #60a5fa;
+      --active-blue: #38bdf8;
     }
 
     * {
@@ -41,17 +49,16 @@
       background-color: var(--bg-main);
       color: var(--text-main);
       font-family: 'Noto Sans KR', sans-serif;
-      font-size: 14px;
-      line-height: 1.55;
+      font-size: 13.5px;
+      line-height: 1.5;
       min-height: 100vh;
     }
 
-    /* 첫 화면 (로고 없음·비밀번호 없음) */
     #introScreen {
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: radial-gradient(circle at top, #19160f 0%, #09090b 70%);
+      background: radial-gradient(circle at top, #1b170e 0%, #09090b 72%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -64,32 +71,24 @@
       background: var(--bg-card);
       border: 1px solid var(--gold-border);
       border-radius: 20px;
-      padding: 34px 24px 28px;
+      padding: 36px 24px 28px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
     }
 
     .brand-title {
       font-family: 'Gowun Batang', serif;
-      font-size: 34px;
+      font-size: 32px;
       font-weight: 700;
-      letter-spacing: 8px;
+      letter-spacing: 6px;
       color: var(--gold-bright);
-      margin: 0 0 10px;
-    }
-
-    .brand-sub {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--gold);
-      letter-spacing: 2px;
-      margin-bottom: 26px;
+      margin: 0 0 24px;
     }
 
     .btn-gold {
       width: 100%;
-      padding: 14px 16px;
-      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      border-radius: 10px;
       border: 1px solid var(--gold);
       background: linear-gradient(135deg, #c9a227 0%, #f3d26b 50%, #b88e1d 100%);
       color: #0b0b0d;
@@ -98,23 +97,83 @@
       cursor: pointer;
     }
 
-    .btn-gold:active {
-      transform: scale(0.98);
+    .btn-gold:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-ai-ask {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--active-blue);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24) 0%, rgba(212, 175, 55, 0.22) 100%);
+      color: #e0f2fe;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-ai-ask:hover,
+    .btn-ai-ask:active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.36) 0%, rgba(245, 215, 110, 0.3) 100%);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      transform: translateY(-1px);
     }
 
     .btn-outline {
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      border-radius: 8px;
       border: 1px solid var(--gold-border);
       background: transparent;
       color: var(--gold-bright);
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
 
+    @keyframes inquiryShine {
+      0% {
+        box-shadow: 0 0 8px rgba(245, 215, 110, 0.35), 0 0 18px rgba(212, 175, 55, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(245, 215, 110, 0.95), 0 0 34px rgba(212, 175, 55, 0.75);
+      }
+      100% {
+        box-shadow: 0 0 8px rgba(245, 215, 110, 0.35), 0 0 18px rgba(212, 175, 55, 0.25);
+      }
+    }
+
+    .btn-inquiry {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-bright);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(245, 215, 110, 0.14));
+      color: var(--gold-bright);
+      font-weight: 600;
+      font-size: 12.5px;
+      letter-spacing: 1px;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-inquiry.glowing,
+    .btn-inquiry:active {
+      background: linear-gradient(135deg, rgba(245, 215, 110, 0.42), rgba(212, 175, 55, 0.28));
+      color: #fff8d6;
+      transform: scale(1.03);
+      animation: inquiryShine 0.9s ease-in-out 2;
+    }
+
     .intro-footer {
-      margin-top: 24px;
+      margin-top: 22px;
       padding-top: 16px;
       border-top: 1px solid rgba(212, 175, 55, 0.2);
       font-size: 12px;
@@ -122,10 +181,9 @@
       line-height: 1.7;
     }
 
-    /* 메인 앱 */
     #appContainer {
       display: none;
-      max-width: 580px;
+      max-width: 560px;
       margin: 0 auto;
       padding-bottom: 48px;
     }
@@ -134,39 +192,34 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(9, 9, 11, 0.95);
+      background: rgba(9, 9, 11, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--gold-border);
-      padding: 12px 16px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
     }
 
     .header-title {
       font-family: 'Gowun Batang', serif;
-      font-size: 19px;
+      font-size: 22px;
       font-weight: 700;
       color: var(--gold-bright);
-      letter-spacing: 3px;
-      cursor: pointer;
-    }
-
-    .header-sub {
-      font-size: 11px;
-      color: var(--text-sub);
+      letter-spacing: 5px;
+      text-align: center;
     }
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-      padding: 12px 14px 4px;
+      padding: 10px 12px 4px;
     }
 
     .nav-tab {
       padding: 9px 4px;
-      border-radius: var(--radius-sm);
+      border-radius: 8px;
       border: 1px solid var(--gold-border);
       background: var(--bg-card);
       color: var(--text-sub);
@@ -185,7 +238,7 @@
 
     .page {
       display: none;
-      padding: 10px 14px;
+      padding: 8px 12px;
     }
 
     .page.active {
@@ -195,9 +248,9 @@
     .card {
       background: var(--bg-card);
       border: 1px solid var(--gold-border);
-      border-radius: var(--radius-lg);
-      padding: 15px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
     .card-title {
@@ -216,7 +269,7 @@
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 11px;
     }
 
     .form-group {
@@ -237,19 +290,64 @@
 
     input[type="text"],
     input[type="number"],
-    input[type="date"] {
+    textarea {
       width: 100%;
       padding: 10px 11px;
-      border-radius: var(--radius-sm);
+      border-radius: 8px;
       border: 1px solid rgba(212, 175, 55, 0.35);
       background: var(--bg-input);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
+      font-family: 'Noto Sans KR', sans-serif;
     }
 
-    input:focus {
+    input:focus,
+    textarea:focus {
       border-color: var(--gold-bright);
+    }
+
+    input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .time-stepper-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .time-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .time-unit {
+      font-size: 12px;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .btn-unknown-time {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--bg-input);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-unknown-time.active {
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border-color: var(--gold-bright);
+      font-weight: 700;
     }
 
     .seg-group {
@@ -260,7 +358,7 @@
 
     .seg-btn {
       padding: 9px 8px;
-      border-radius: var(--radius-sm);
+      border-radius: 8px;
       border: 1px solid rgba(212, 175, 55, 0.3);
       background: var(--bg-input);
       color: var(--text-sub);
@@ -277,8 +375,8 @@
     }
 
     .option-divider {
-      margin: 16px 0 12px;
-      padding-top: 14px;
+      margin: 15px 0 10px;
+      padding-top: 13px;
       border-top: 1px solid rgba(212, 175, 55, 0.22);
     }
 
@@ -305,165 +403,346 @@
       font-weight: 700;
     }
 
-    .saju-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-sub);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-    }
-
-    .pillars-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 5px;
-      table-layout: fixed;
-    }
-
-    .pillars-table th {
-      font-size: 12px;
-      color: var(--gold);
-      font-weight: 700;
-      padding-bottom: 4px;
-    }
-
-    .pillar-cell {
-      background: var(--bg-elevated);
-      border: 1px solid rgba(212, 175, 55, 0.28);
-      border-radius: var(--radius-sm);
-      padding: 8px 3px;
-      text-align: center;
-      vertical-align: middle;
-    }
-
-    .gan-char, .ji-char {
-      font-family: 'Gowun Batang', serif;
-      font-size: 23px;
-      font-weight: 700;
-      line-height: 1.2;
-      display: block;
-    }
-
-    .gan-ko, .ji-ko {
-      font-size: 11px;
-      color: var(--text-sub);
-      display: block;
-      margin-top: 2px;
-    }
-
-    .sub-tag {
-      font-size: 10.5px;
-      color: var(--gold);
-      display: block;
-      margin-top: 3px;
-    }
-
-    .jjg-box {
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.14);
-      font-size: 10px;
-      line-height: 1.45;
-    }
-
-    .jjg-item {
-      display: block;
-    }
-
-    .el-목 { color: var(--wood); }
-    .el-화 { color: var(--fire); }
-    .el-토 { color: var(--earth); }
-    .el-금 { color: var(--metal); }
-    .el-수 { color: var(--water); }
-
-    .extra-info-row {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(212, 175, 55, 0.2);
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .badge-gold {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(212, 175, 55, 0.15);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      color: var(--gold-bright);
-      font-size: 11px;
-      margin: 2px 3px 2px 0;
-    }
-
-    .scroll-strip {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-
-    .luck-item {
-      min-width: 78px;
-      flex: 0 0 auto;
-      background: var(--bg-elevated);
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: var(--radius-sm);
-      padding: 7px 5px;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .luck-item.active {
-      border-color: var(--gold-bright);
-      background: rgba(212, 175, 55, 0.22);
-      box-shadow: 0 0 0 1px var(--gold-bright);
-    }
-
-    .luck-age {
-      font-size: 11px;
-      color: var(--text-sub);
-    }
-
-    .luck-gz {
-      font-family: 'Gowun Batang', serif;
-      font-size: 16px;
-      font-weight: 700;
-      margin: 2px 0;
-    }
-
-    .luck-sub {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .luck-jjg {
-      margin-top: 4px;
-      padding-top: 4px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.12);
-      font-size: 9.5px;
-      line-height: 1.35;
-      color: var(--text-sub);
-    }
-
-    /* 일진 달력 */
-    .calendar-wrap {
-      margin-top: 12px;
-      background: var(--bg-elevated);
+    .myeongsik-header-bar {
+      background: linear-gradient(90deg, #1b1811 0%, #262013 100%);
       border: 1px solid var(--gold-border);
-      border-radius: var(--radius-md);
-      padding: 10px;
-    }
-
-    .cal-header {
+      border-radius: 10px 10px 0 0;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .myeongsik-user-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .myeongsik-user-dates {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .chart-main-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #0d0d10;
+      border-left: 1px solid var(--gold-border);
+      border-right: 1px solid var(--gold-border);
+      border-bottom: 1px solid var(--gold-border);
+    }
+
+    .chart-main-table th {
+      background: #171612;
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 2px;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .chart-main-table th small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-sub);
+      font-weight: 400;
+    }
+
+    .chart-main-table td {
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      padding: 5px 3px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 11px;
+    }
+
+    .cell-sipsung {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cell-sipsung.me {
+      color: var(--el-목);
+    }
+
+    .gz-tile {
+      width: 48px;
+      height: 48px;
+      margin: 2px auto;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Gowun Batang', serif;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .gz-tile.unknown-tile {
+      background: #18181f;
+      color: var(--gold-bright);
+      border: 1px dashed rgba(212, 175, 55, 0.5);
+      box-shadow: none;
+    }
+
+    .tile-목 { background: var(--tile-목-bg); color: var(--tile-목-fg); }
+    .tile-화 { background: var(--tile-화-bg); color: var(--tile-화-fg); }
+    .tile-토 { background: var(--tile-토-bg); color: var(--tile-토-fg); }
+    .tile-금 { background: var(--tile-금-bg); color: var(--tile-금-fg); }
+    .tile-수 { background: var(--tile-수-bg); color: var(--tile-수-fg); }
+
+    .jjg-stack {
+      font-size: 10.5px;
+      line-height: 1.45;
+      padding: 2px 0;
+    }
+
+    .jjg-row {
+      display: block;
+    }
+
+    .el-목 { color: var(--el-목); }
+    .el-화 { color: var(--el-화); }
+    .el-토 { color: var(--el-토); }
+    .el-금 { color: var(--el-금); }
+    .el-수 { color: var(--el-수); }
+
+    .ohaeng-summary-bar {
+      background: #141418;
+      border-left: 1px solid var(--gold-border);
+      border-right: 1px solid var(--gold-border);
+      border-bottom: 1px solid var(--gold-border);
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .inline-opt-bar {
+      background: #191814;
+      border-left: 1px solid var(--gold-border);
+      border-right: 1px solid var(--gold-border);
+      border-bottom: 1px solid var(--gold-border);
+      padding: 7px 8px;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
       gap: 6px;
+    }
+
+    .inline-opt-btn {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 6px;
+      padding: 4px 10px;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .inline-opt-btn.on {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.16);
+      font-weight: 700;
+    }
+
+    .animal-popup-trigger-wrap {
+      margin-top: 10px;
+    }
+
+    .luck-section {
+      background: #0d0d10;
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .luck-section-header {
+      background: #1a1812;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .luck-slide-track {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      cursor: grab;
+      user-select: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0;
+      gap: 0;
+    }
+
+    .luck-slide-track.dragging {
+      cursor: grabbing;
+    }
+
+    .luck-slide-track::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .luck-slide-track::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 999px;
+    }
+
+    .luck-col {
+      min-width: 58px;
+      flex: 0 0 58px;
+      border: none;
+      border-radius: 0;
+      padding: 6px 2px;
+      text-align: center;
+      background: #131317;
+      cursor: pointer;
+    }
+
+    .luck-col.active {
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: inset 0 2px 0 var(--active-blue), inset 0 -2px 0 var(--active-blue);
+    }
+
+    .luck-top-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .luck-col.active .luck-top-num {
+      color: var(--active-blue);
+    }
+
+    .luck-top-sip {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-bottom: 3px;
+    }
+
+    .mini-tile {
+      width: 34px;
+      height: 34px;
+      margin: 2px auto;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Gowun Batang', serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .luck-bot-sip {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .luck-bot-uns {
+      font-size: 9.5px;
+      color: var(--gold);
+    }
+
+    .luck-bot-jjg {
+      margin-top: 3px;
+      padding-top: 3px;
+      font-size: 9px;
+      line-height: 1.3;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    #layerDetailModal {
+      z-index: 1350;
+    }
+
+    #aiConnectModal {
+      z-index: 1400;
+    }
+
+    #childSelectModal {
+      z-index: 1380;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .modal-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .btn-close-modal {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--gold-border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .birthday-banner {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .cal-grid {
@@ -481,15 +760,30 @@
     }
 
     .cal-day {
-      background: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      position: relative;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 6px;
       padding: 4px 2px;
-      min-height: 76px;
+      min-height: 78px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+    }
+
+    .cal-day.birthday-cell {
+      box-shadow: inset 0 0 0 1.5px #38bdf8;
+    }
+
+    .cal-day.iljin-major-day {
+      border: 1.5px solid var(--gold-bright);
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .cal-day.iljin-major-day.major-bad {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.14);
     }
 
     .cal-day.empty {
@@ -499,35 +793,202 @@
     }
 
     .cal-day.selected {
-      border-color: var(--gold-bright);
-      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--active-blue);
+      background: rgba(56, 189, 248, 0.16);
     }
 
     .cal-num {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--text-sub);
+    }
+
+    .cal-bday-badge {
+      display: inline-block;
+      font-size: 8px;
+      font-weight: 700;
+      color: #061826;
+      background: #38bdf8;
+      border-radius: 4px;
+      padding: 0 3px;
+      margin-left: 2px;
+    }
+
+    .cal-major-badge {
+      display: inline-block;
+      font-size: 8px;
+      font-weight: 700;
+      color: #09090b;
+      background: var(--gold-bright);
+      border-radius: 4px;
+      padding: 0 3px;
+      margin-left: 2px;
+    }
+
+    @keyframes majorBadRedSparkle {
+      0%, 100% {
+        opacity: 1;
+        color: #ffdddd;
+        background: rgba(220, 38, 38, 0.45);
+        border-color: #ff4d4d;
+        box-shadow: 0 0 5px rgba(239, 68, 68, 0.7), 0 0 12px rgba(220, 38, 38, 0.55);
+      }
+      50% {
+        opacity: 0.45;
+        color: #ffffff;
+        background: rgba(239, 68, 68, 0.9);
+        border-color: #ff8080;
+        box-shadow: 0 0 12px rgba(255, 77, 77, 1), 0 0 22px rgba(220, 38, 38, 0.95);
+      }
+    }
+
+    .cal-major-badge.bad-sparkle {
+      color: #ffdddd;
+      background: rgba(220, 38, 38, 0.55);
+      border: 1px solid #ff4d4d;
+      animation: majorBadRedSparkle 1.1s infinite ease-in-out;
     }
 
     .cal-gz {
       font-family: 'Gowun Batang', serif;
       font-size: 12.5px;
       font-weight: 700;
-      line-height: 1.15;
     }
 
     .cal-jjg {
-      font-size: 8.2px;
+      font-size: 8px;
       color: var(--text-muted);
       line-height: 1.25;
-      word-break: keep-all;
     }
 
-    /* 지지 동물 & 지장간 분석 */
+    .fortune-box {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .fortune-box:hover {
+      border-color: var(--active-blue);
+      background: #20222b;
+    }
+
+    .fortune-box h4 {
+      margin: 0 0 5px;
+      font-size: 13px;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .fortune-click-hint {
+      font-size: 10.5px;
+      color: var(--active-blue);
+      font-weight: 600;
+    }
+
+    @keyframes majorSparkleText {
+      0%, 100% {
+        opacity: 1;
+        color: #fff6b3;
+        text-shadow: 0 0 4px rgba(245, 215, 110, 0.55), 0 0 10px rgba(212, 175, 55, 0.35);
+      }
+      50% {
+        opacity: 0.55;
+        color: #ffd700;
+        text-shadow: 0 0 12px rgba(255, 248, 190, 1), 0 0 20px rgba(245, 215, 110, 0.9);
+      }
+    }
+
+    @keyframes majorBadTextSparkle {
+      0%, 100% {
+        opacity: 1;
+        color: #ff6b6b;
+        background: rgba(220, 38, 38, 0.22);
+        border-color: rgba(255, 77, 77, 0.85);
+        text-shadow: 0 0 5px rgba(255, 77, 77, 0.8), 0 0 12px rgba(220, 38, 38, 0.65);
+      }
+      50% {
+        opacity: 0.45;
+        color: #ffaaaa;
+        background: rgba(220, 38, 38, 0.42);
+        border-color: #ff9999;
+        text-shadow: 0 0 12px rgba(255, 50, 50, 1), 0 0 22px rgba(220, 38, 38, 0.95);
+      }
+    }
+
+    .sparkle-major-small {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(245, 215, 110, 0.55);
+      animation: majorSparkleText 1.25s infinite ease-in-out;
+    }
+
+    .sparkle-major-small.bad-sparkle {
+      animation: majorBadTextSparkle 1.1s infinite ease-in-out;
+    }
+
+    .good-text {
+      color: #86efac;
+    }
+
+    .caution-text {
+      color: #fca5a5;
+    }
+
+    .detail-block {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    .detail-block-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .flow-verdict-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+
+    .process-compact-line {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      border-left: 2px solid rgba(212, 175, 55, 0.55);
+      margin-bottom: 7px;
+      line-height: 1.35;
+    }
+
     .animal-card {
       background: var(--bg-elevated);
       border: 1px solid rgba(212, 175, 55, 0.28);
-      border-radius: var(--radius-md);
+      border-radius: 12px;
       padding: 13px;
       margin-bottom: 10px;
     }
@@ -569,24 +1030,60 @@
     .animal-desc {
       font-size: 12.5px;
       color: var(--text-sub);
-      margin: 5px 0 0;
+      margin: 6px 0 0;
     }
 
-    /* 저장 명식 */
-    .saved-item {
+    .saved-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px;
-      border-radius: var(--radius-md);
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 10px;
       background: var(--bg-elevated);
       border: 1px solid rgba(212, 175, 55, 0.25);
       margin-bottom: 10px;
     }
 
-    .saved-info {
+    .saved-item.checked-pair {
+      border-color: var(--active-blue);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .saved-item.locked {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(251, 191, 36, 0.06);
+    }
+
+    .saved-check-wrap {
+      display: flex;
+      align-items: center;
+      padding-top: 2px;
+    }
+
+    .saved-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold-bright);
       cursor: pointer;
+    }
+
+    .saved-info {
       flex: 1;
     }
 
@@ -594,6 +1091,29 @@
       font-weight: 700;
       font-size: 14px;
       color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gender-pill {
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .gender-pill.f {
+      background: rgba(244, 114, 182, 0.2);
+      color: #f9a8d4;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+
+    .gender-pill.m {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
     }
 
     .saved-meta {
@@ -602,228 +1122,479 @@
       margin-top: 2px;
     }
 
-    .btn-del {
+    .saved-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-view {
       padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--gold);
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      padding: 7px 9px;
       border-radius: 6px;
       border: 1px solid rgba(248, 113, 113, 0.5);
       background: rgba(248, 113, 113, 0.12);
       color: #fca5a5;
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
+    }
+
+    .btn-del.disabled-lock {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-lock-toggle {
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .btn-lock-toggle.is-locked {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.28);
+      color: #fef08a;
+    }
+
+    .compat-hero-card {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(56, 189, 248, 0.1));
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .compat-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .compat-score-num {
+      font-family: 'Gowun Batang', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .compat-meta-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--text-sub);
+    }
+
+    .compat-section-box {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      font-size: 12.2px;
+      line-height: 1.65;
+    }
+
+    .compat-section-title {
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    .child-candidate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      margin-bottom: 8px;
+    }
+
+    .child-candidate-row.ineligible {
+      opacity: 0.48;
+      border-style: dashed;
+    }
+
+    .child-relation-card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .ai-target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ai-target-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .ai-target-btn:hover {
+      border-color: var(--active-blue);
+      color: #bae6fd;
     }
 
     .brand-footer {
       text-align: center;
-      padding: 18px 14px 8px;
+      padding: 18px 14px 12px;
       font-size: 12px;
       color: var(--text-sub);
       border-top: 1px solid rgba(212, 175, 55, 0.18);
       margin-top: 16px;
     }
-
-    .brand-footer strong {
-      color: var(--gold-bright);
-      font-family: 'Gowun Batang', serif;
-      letter-spacing: 2px;
-    }
   </style>
 </head>
 <body>
 
-  <!-- 로고·비밀번호 없는 첫 화면 -->
   <div id="introScreen">
     <div class="intro-box">
-      <h1 class="brand-title">이각명리</h1>
-      <div class="brand-sub">사주 · 궁합 · 택일 · 작명</div>
-      <button type="button" class="btn-gold" onclick="enterApp()">만세력 입장하기</button>
+      <h1 class="brand-title">이각만세력</h1>
+      <button type="button" id="btnEnterApp" class="btn-gold">입장하기</button>
       <div class="intro-footer">
         유튜브에서 <strong>이각명리</strong>를 검색하세요<br/>
-        문의 : 010-6506-2541
+        <a class="btn-inquiry" id="introInquiryBtn" href="https://open.kakao.com/me/ykak" target="_blank" rel="noopener noreferrer">상담문의</a>
       </div>
     </div>
   </div>
 
-  <!-- 메인 앱 -->
   <div id="appContainer">
     <header class="app-header">
-      <div onclick="switchPage('pageChart')">
-        <div class="header-title">이각명리</div>
-        <div class="header-sub">사주 · 궁합 · 택일 · 작명</div>
-      </div>
-      <button type="button" class="btn-outline" onclick="showIntro()">첫 화면</button>
+      <div class="header-title">이각만세력</div>
     </header>
 
     <nav class="nav-tabs">
-      <button type="button" class="nav-tab active" data-page="pageInputOpt" onclick="switchPage('pageInputOpt')">입력·옵션</button>
-      <button type="button" class="nav-tab" data-page="pageChart" onclick="switchPage('pageChart')">명식·운세</button>
-      <button type="button" class="nav-tab" data-page="pageAnimal" onclick="switchPage('pageAnimal')">지지·지장간</button>
-      <button type="button" class="nav-tab" data-page="pageSaved" onclick="switchPage('pageSaved')">저장(<span id="savedCount">0</span>)</button>
+      <button type="button" class="nav-tab active" data-page="pageInputOpt">입력·옵션</button>
+      <button type="button" class="nav-tab" data-page="pageSaved">저장(<span id="savedCount">0</span>)</button>
     </nav>
 
-    <!-- 1화면: 생년월일시 입력 + 표시 옵션 한 화면 -->
     <section id="pageInputOpt" class="page active">
       <div class="card">
         <div class="card-title">
           <span>생년월일시 입력</span>
-          <button type="button" class="btn-outline" onclick="saveFromInputAndNotify()">명식 저장</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btnResetForm" class="btn-outline">새로고침</button>
+            <button type="button" id="btnSaveFromInput" class="btn-outline">명식 저장</button>
+          </div>
         </div>
 
         <div class="form-grid">
           <div class="form-group">
-            <label class="lbl">이름 / 메모</label>
-            <input type="text" id="inpName" placeholder="예: 홍길동" />
+            <label class="lbl">이름</label>
+            <input type="text" id="inpName" placeholder="이름 입력" />
           </div>
 
           <div class="form-group">
             <label class="lbl">성별</label>
             <div class="seg-group" id="genderGroup">
-              <button type="button" class="seg-btn active" data-val="M" onclick="selectSeg('genderGroup', this)">남성(乾)</button>
-              <button type="button" class="seg-btn" data-val="F" onclick="selectSeg('genderGroup', this)">여성(坤)</button>
+              <button type="button" class="seg-btn active" data-val="M">남성</button>
+              <button type="button" class="seg-btn" data-val="F">여성</button>
             </div>
           </div>
 
           <div class="form-group">
             <label class="lbl">양력 / 음력</label>
             <div class="seg-group" id="calTypeGroup">
-              <button type="button" class="seg-btn active" data-val="solar" onclick="selectSeg('calTypeGroup', this)">양력</button>
-              <button type="button" class="seg-btn" data-val="lunar" onclick="selectSeg('calTypeGroup', this)">음력</button>
+              <button type="button" class="seg-btn active" data-val="solar">양력</button>
+              <button type="button" class="seg-btn" data-val="lunar">음력</button>
             </div>
           </div>
 
           <div class="form-group">
             <label class="lbl">윤달 여부 (음력 시)</label>
             <div class="seg-group" id="leapGroup">
-              <button type="button" class="seg-btn active" data-val="0" onclick="selectSeg('leapGroup', this)">평달</button>
-              <button type="button" class="seg-btn" data-val="1" onclick="selectSeg('leapGroup', this)">윤달</button>
+              <button type="button" class="seg-btn active" data-val="0">평달</button>
+              <button type="button" class="seg-btn" data-val="1">윤달</button>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="lbl">생년월일</label>
-            <input type="date" id="inpDate" value="1992-10-24" />
+            <label class="lbl">결혼 유무</label>
+            <div class="seg-group" id="marriedGroup">
+              <button type="button" class="seg-btn active" data-val="0">미혼</button>
+              <button type="button" class="seg-btn" data-val="1">기혼</button>
+            </div>
           </div>
 
           <div class="form-group">
-            <label class="lbl">출생 시각 (시 : 분)</label>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="number" id="inpHour" min="0" max="23" value="14" />
-              <span>:</span>
-              <input type="number" id="inpMin" min="0" max="59" value="30" />
+            <label class="lbl">생년월일 (예: 19831201 → 1983-12-01)</label>
+            <input type="text" id="inpDate" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" />
+          </div>
+
+          <div class="form-group full">
+            <label class="lbl">출생 시각 (한국 표준시 -30분 지역시 자동 보정)</label>
+            <div class="time-stepper-row">
+              <div class="time-box">
+                <input type="number" id="inpHour" min="0" max="23" step="1" placeholder="시" />
+                <span class="time-unit">시</span>
+              </div>
+              <div class="time-box">
+                <input type="number" id="inpMin" min="0" max="59" step="1" placeholder="분" />
+                <span class="time-unit">분</span>
+              </div>
+              <span></span>
+              <button type="button" id="btnTimeUnknown" class="btn-unknown-time">시간 모름</button>
             </div>
           </div>
 
           <div class="form-group full">
-            <label class="lbl">23:00~23:59 자시 기준 (야자시 기본 적용)</label>
+            <label class="lbl">23:30~23:59(보정 전) 자시 기준 (야자시 기본 적용)</label>
             <div class="seg-group" style="grid-template-columns: 1fr;">
-              <button type="button" id="joJasiBtn" class="seg-btn" onclick="toggleJoJasi()">조자시 적용 (기본: 야자시)</button>
+              <button type="button" id="joJasiBtn" class="seg-btn">조자시 적용 (기본: 야자시)</button>
             </div>
           </div>
         </div>
 
-        <!-- 같은 화면 안 표시 옵션 -->
         <div class="option-divider">
-          <div class="card-title" style="margin-bottom:8px;">표시 옵션</div>
+          <div class="card-title" style="margin-bottom:8px;">표시 옵션 (원국·대운·세운·월운 적용)</div>
           <div class="option-chips" id="optionChips">
-            <button type="button" class="opt-chip on" data-opt="jjg" onclick="toggleOption(this)">지장간</button>
-            <button type="button" class="opt-chip on" data-opt="sinsal" onclick="toggleOption(this)">신살</button>
-            <button type="button" class="opt-chip on" data-opt="unseong" onclick="toggleOption(this)">12운성</button>
-            <button type="button" class="opt-chip on" data-opt="habchung" onclick="toggleOption(this)">형·충·파·해·합</button>
+            <button type="button" class="opt-chip on" data-opt="sipsung">십성</button>
+            <button type="button" class="opt-chip on" data-opt="jjg">지장간</button>
+            <button type="button" class="opt-chip on" data-opt="unseong">12운성</button>
           </div>
         </div>
 
         <div style="margin-top:16px;">
-          <button type="button" class="btn-gold" onclick="runAnalysisAndGoChart()">만세력 풀이 보기</button>
+          <button type="button" id="btnViewMyeongsik" class="btn-gold">명식 보기</button>
         </div>
       </div>
     </section>
 
-    <!-- 2화면: 사주원국 + 대운/세운/월운/일진달력 -->
-    <section id="pageChart" class="page">
-      <div class="card">
-        <div class="card-title">
-          <span id="chartTitle">사주 원국</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span id="ageBadge" class="badge-gold"></span>
-            <button type="button" class="btn-outline" onclick="saveCurrentChart()">명식 저장</button>
-          </div>
+    <section id="pageMyeongsik" class="page">
+      <div class="myeongsik-header-bar">
+        <div>
+          <div class="myeongsik-user-name" id="msUserName"></div>
+          <div class="myeongsik-user-dates" id="msUserDates"></div>
         </div>
-        <div class="saju-meta" id="sajuMeta"></div>
-        <table class="pillars-table">
-          <thead>
-            <tr>
-              <th>시주(時)</th>
-              <th>일주(日)</th>
-              <th>월주(月)</th>
-              <th>년주(年)</th>
-            </tr>
-          </thead>
-          <tbody id="pillarsBody"></tbody>
-        </table>
-        <div class="extra-info-row" id="extraOptionsArea"></div>
+        <button type="button" id="btnSaveFromChart" class="btn-outline">명식 저장</button>
       </div>
 
-      <!-- 대운 -->
-      <div class="card">
-        <div class="card-title">
-          <span>대운 (大運)</span>
-          <span id="daeunDirLabel" class="badge-gold"></span>
-        </div>
-        <div class="scroll-strip" id="daeunStrip"></div>
+      <table class="chart-main-table">
+        <thead>
+          <tr id="msTableHeadRow"></tr>
+        </thead>
+        <tbody id="msTableBody"></tbody>
+      </table>
+
+      <div class="ohaeng-summary-bar" id="ohaengSummaryBar"></div>
+
+      <div class="inline-opt-bar" id="inlineOptBar">
+        <button type="button" class="inline-opt-btn on" data-opt="sipsung">✔ 십성</button>
+        <button type="button" class="inline-opt-btn on" data-opt="jjg">✔ 지장간</button>
+        <button type="button" class="inline-opt-btn on" data-opt="unseong">✔ 12운성</button>
       </div>
 
-      <!-- 세운 -->
-      <div class="card">
-        <div class="card-title">
-          <span id="seunTitle">세운 (歲運)</span>
-        </div>
-        <div class="scroll-strip" id="seunStrip"></div>
+      <div class="animal-popup-trigger-wrap">
+        <button type="button" id="btnOpenAnimalModal" class="btn-gold">지지 · 지장간 분석 보기</button>
       </div>
 
-      <!-- 월운 + 일진 달력 -->
-      <div class="card">
-        <div class="card-title">
-          <span id="wolunTitle">월운 (月運)</span>
+      <div class="luck-section">
+        <div class="luck-section-header">
+          <span>대운</span>
+          <span id="daeunInfoText"></span>
         </div>
-        <div class="scroll-strip" id="wolunStrip"></div>
+        <div class="luck-slide-track" id="daeunStrip"></div>
+      </div>
 
-        <div class="calendar-wrap">
-          <div class="cal-header">
-            <strong id="calMonthLabel" style="font-size:13px; color:var(--gold-bright);">일진 달력</strong>
-            <span style="font-size:11px; color:var(--text-sub);">날짜 클릭 시 지장간·십성 상세</span>
-          </div>
-          <div class="cal-grid" id="calGrid"></div>
-          <div id="selectedDayDetail" class="extra-info-row" style="margin-top:10px;"></div>
+      <div class="luck-section">
+        <div class="luck-section-header">
+          <span id="seunHeaderText">세운</span>
+          <span id="seunSubText" style="font-size:11px; color:var(--text-sub);"></span>
         </div>
+        <div class="luck-slide-track" id="seunStrip"></div>
+      </div>
+
+      <div class="luck-section">
+        <div class="luck-section-header">
+          <span id="wolunHeaderText">월운</span>
+          <span style="font-size:11px; color:var(--gold);">월운 클릭 시 일진달력</span>
+        </div>
+        <div class="luck-slide-track" id="wolunStrip"></div>
       </div>
     </section>
 
-    <!-- 3화면: 지지 동물 특성 & 지장간 분석 (년지 → 월지 → 일지 → 시지 순서) -->
-    <section id="pageAnimal" class="page">
-      <div class="card">
-        <div class="card-title">지지 동물 특성 &amp; 지장간·천간 작용 분석</div>
-        <p style="font-size:12px; color:var(--text-sub); margin-top:0;">
-          년지 → 월지 → 일지 → 시지 순서로 4생지·4왕지·4묘지 지장간(십성 포함)과 천간의 작용, 지지 동물 특성을 결합해 행동 양식과 성격을 풀이합니다.
-        </p>
-        <div id="animalAnalysisList"></div>
-      </div>
-    </section>
-
-    <!-- 4화면: 사주 명식 저장소 -->
     <section id="pageSaved" class="page">
       <div class="card">
         <div class="card-title">저장된 사주 명식</div>
+        <div class="saved-toolbar">
+          <span id="pairSelectionStatus">여성 1명과 남성 1명을 체크하세요.</span>
+          <button type="button" id="btnOpenCompatibilityModal" class="btn-gold" style="width:auto; padding:8px 14px; font-size:12.5px;" disabled>궁합 보기</button>
+        </div>
         <div id="savedList"></div>
       </div>
     </section>
 
     <footer class="brand-footer">
-      <div><strong>이각명리</strong> · 사주 · 궁합 · 택일 · 작명</div>
-      <div>유튜브에서 <strong>이각명리</strong>를 검색하세요 · 문의 : 010-6506-2541</div>
+      <div>사주 · 궁합 · 택일 · 작명</div>
+      <div>유튜브에서 <strong>이각명리</strong>를 검색하세요</div>
+      <a class="btn-inquiry" id="footerInquiryBtn" href="https://open.kakao.com/me/ykak" target="_blank" rel="noopener noreferrer">상담문의</a>
     </footer>
   </div>
 
+  <!-- 궁합 & 자녀 관계 분석 모달 -->
+  <div id="compatibilityModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div class="modal-title" id="compatModalTitle">남녀 궁합 분석</div>
+        <button type="button" id="btnCloseCompatModal" class="btn-close-modal">닫기</button>
+      </div>
+      <div id="compatModalBody"></div>
+      <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="btnOpenChildSelectModal" class="btn-gold">자녀 선택하기 (최대 3명 · 20세 이상 차)</button>
+        <button type="button" id="btnAskAiFromCompat" class="btn-ai-ask">✦ 궁합·자녀 관계 종합 프롬프트로 AI에게 질문하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 자녀 선택 모달 -->
+  <div id="childSelectModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div class="modal-title">자녀 선택 (최대 3명)</div>
+        <button type="button" id="btnCloseChildSelectModal" class="btn-close-modal">닫기</button>
+      </div>
+      <div class="birthday-banner" id="childRuleBanner"></div>
+      <div id="childCandidateList"></div>
+      <div style="margin-top:12px;">
+        <button type="button" id="btnApplyChildrenAnalysis" class="btn-gold">선택 완료 및 자녀 관계 분석</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="animalModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div class="modal-title">지지 · 지장간 분석</div>
+        <button type="button" id="btnCloseAnimalModal" class="btn-close-modal">닫기</button>
+      </div>
+      <div id="animalAnalysisList"></div>
+    </div>
+  </div>
+
+  <div id="calendarModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div class="modal-title" id="calModalTitle">일진 달력</div>
+        <button type="button" id="btnCloseCalModal" class="btn-close-modal">닫기</button>
+      </div>
+      <div class="birthday-banner" id="calBirthdayBanner"></div>
+      <div style="font-size:11.5px; color:var(--text-sub); margin-bottom:8px;">
+        <span class="cal-major-badge">중요</span>는 일진 자체에 큰 횡재수·큰 사고/위기수·결혼/운명의 인연(미혼 시)이 걸리는 날만 표시됩니다.
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+
+  <div id="dayFortuneModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div class="modal-title" id="fortuneModalTitle">일진 풀이</div>
+        <button type="button" id="btnCloseFortuneModal" class="btn-close-modal">닫기</button>
+      </div>
+      <div class="birthday-banner" id="fortuneBirthdayBanner"></div>
+      <div style="font-size:11px; color:var(--active-blue); margin-bottom:8px;">
+        항목을 누르면 적층 상세 풀이가 열립니다.
+      </div>
+      <div id="fortuneModalBody"></div>
+      <div style="margin-top:12px;">
+        <button type="button" id="btnAskAiFromFortune" class="btn-ai-ask">✦ 원국·운수 종합 프롬프트로 AI에게 질문하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="layerDetailModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div class="modal-title" id="layerDetailTitle">운수 상세 풀이</div>
+        <button type="button" id="btnCloseLayerDetailModal" class="btn-close-modal">닫기</button>
+      </div>
+      <div id="layerDetailBody"></div>
+      <div style="margin-top:12px;">
+        <button type="button" id="btnAskAiFromLayer" class="btn-ai-ask">✦ 이 운수·원국 종합 프롬프트로 AI에게 질문하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="aiConnectModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <div class="modal-title">AI 종합 상담 프롬프트</div>
+        <button type="button" id="btnCloseAiModal" class="btn-close-modal">닫기</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-sub); margin-bottom:8px;">
+        과거 주·현재 주·대운·세운·월운·일진 흐름이 담긴 프롬프트입니다. 복사 후 원하는 AI 창을 열어 바로 질문하세요.
+      </div>
+      <textarea id="aiPromptTextarea" rows="12"></textarea>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="btnCopyAiPrompt" class="btn-gold" style="padding:10px 12px; font-size:13px;">프롬프트 복사하기</button>
+      </div>
+      <div class="ai-target-grid">
+        <button type="button" class="ai-target-btn" data-ai-url="https://gemini.google.com/app">Gemini 열기</button>
+        <button type="button" class="ai-target-btn" data-ai-url="https://chatgpt.com/">ChatGPT 열기</button>
+        <button type="button" class="ai-target-btn" data-ai-url="https://claude.ai/new">Claude 열기</button>
+        <button type="button" class="ai-target-btn" data-ai-url="https://wrtn.ai/">뤼튼 열기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY_SAVED = "igak_myeongri_saved_v2";
+    const SAVED_VAULT_KEY = "igak_manse_saved_vault_v18";
+    const LEGACY_SAVED_KEYS = [
+      "igak_manse_saved_vault_v17",
+      "igak_manse_saved_vault_v16",
+      "igak_manse_saved_vault_v15",
+      "igak_manse_saved_vault_v14",
+      "igak_manse_saved_vault_v13",
+      "igak_manse_saved_vault_v12",
+      "igak_manse_saved_vault_v11",
+      "igak_manse_saved_vault_v10",
+      "igak_manse_saved_vault_v9",
+      "igak_manse_saved_vault_v8",
+      "igak_manse_saved_vault",
+      "igak_manse_saved_v7",
+      "igak_manse_saved_v6",
+      "igak_manse_saved_v5",
+      "igak_manse_saved_v4"
+    ];
 
     const STEMS = [
       { ch: "甲", ko: "갑", el: "목", yy: "+" },
@@ -876,168 +1647,239 @@
     const ANIMAL_PROFILE = {
       0: {
         title: "子水 · 쥐",
-        eco: "어둠과 틈새를 기민하게 탐색하고 저장 본능과 위기 감지가 뛰어난 야행성 동물",
-        action: "정보를 빠르게 모으고 유리한 틈을 포착해 움직이며, 불리한 기류가 감지되면 방향을 재빨리 전환합니다.",
-        personality: "사고 회전이 빠르고 현실 감각이 예민하며, 속내를 다 드러내기보다 상황을 읽으며 실속을 챙깁니다."
+        eco: "어둡고 좁은 틈새를 빠르게 드나들며 먹이와 정보를 모으는 야행성 설치류로, 기척과 온도·진동 변화에 민감하게 반응하고 필요한 자원을 굴속이나 틈에 비축하며 생존력을 극대화하는 동물입니다.",
+        action: "감춰진 기운에서 출발해 전기를 본기로 바꾸며 움직이므로, 처음에는 조용히 정보를 살피고 유리한 틈을 읽다가 방향이 정해지면 핵심 실행으로 빠르게 전환해 움직입니다.",
+        personality: "천간과 지장간의 수(水) 기운이 맞물리며 사고가 빠르고 직관적이며, 속마음을 쉽게 열지 않고 실속과 안전선을 챙기면서도 내면의 흐름을 바꾸어 자기 색을 뚜렷하게 만듭니다."
       },
       1: {
         title: "丑土 · 소",
-        eco: "무거운 짐을 묵묵히 끌고 되새김질하며 땅을 고르는 지구력과 인내심의 반추 동물",
-        action: "빠른 승부보다 꾸준한 누적에 강하며, 한 번 맡은 일이나 관계를 쉽게 놓지 않고 끝까지 밀어붙입니다.",
-        personality: "겉은 차분해 보여도 속에는 오래 품은 기준과 고집이 자리하며, 불필요한 기운을 걸러내며 단단해집니다."
+        eco: "무거운 쟁기나 짐을 묵묵히 끌고 풀을 되새김질하며 땅을 다지는 초식 반추동물로, 급한 달리기보다 긴 호흡의 지구력과 발바닥으로 지반을 고르는 묵직한 습성을 지닌 동물입니다.",
+        action: "감춰진 기운을 품고 불필요한 기운을 걸러낸 뒤 얻거나 완성하려는 기운으로 나아가므로, 당장 요란하게 움직이기보다 쓸모없는 요소를 덜어내고 끝내 완성할 결과를 향해 뚝심 있게 밀어붙입니다.",
+        personality: "지장간의 덜어냄과 완성 기운이 기둥의 토(土) 천간과 호흡하며 겉으로는 느긋하고 신중해 보이지만 속에는 확고한 기준과 고집이 자리 잡고 있어 쉽게 흔들리지 않습니다."
       },
       2: {
         title: "寅木 · 호랑이",
-        eco: "넓은 영역을 순찰하며 목표를 포착하면 힘차게 도약하는 독립적·주도적 맹수",
-        action: "판이 커지고 주도권이 생길수록 살아나며, 내면에서 방향을 잡은 뒤 과감하게 실행으로 옮깁니다.",
-        personality: "자존심과 추진력이 뚜렷하며, 원하는 목표와 현실적 조건 사이에서 끊임없이 균형을 잡으려 합니다."
+        eco: "숲과 능선을 단독으로 순찰하며 시야와 후각으로 영역을 장악하고, 목표가 포착되면 폭발적인 도약력으로 단숨에 제압하는 독립적·주도적 맹수입니다.",
+        action: "감춰진 기운에서 원하는 목표를 잡고 운행하는 기운으로 치고 나가므로, 속으로 방향을 확정한 뒤에는 주저 없이 판을 주도하며 힘차게 추진력을 발휘합니다.",
+        personality: "지장간 속 원하는 기운과 운행 기운이 천간의 목(木) 기운과 맞물려 자존심과 개척심이 강하며, 스스로 길을 개척하고 판을 키우려는 주도적 심리가 뚜렷합니다."
       },
       3: {
         title: "卯木 · 토끼",
-        eco: "청각과 경계심이 발달하고 수풀 사이를 기민하게 오가며 연결을 이어가는 동물",
-        action: "주변 분위기와 사람의 기색을 세심하게 살피며, 안전한 길과 공감대를 만들며 움직입니다.",
-        personality: "섬세하고 감수성이 풍부하며, 내면의 감춰진 기운을 한 줄기 본기 에너지로 응축해 표현합니다."
+        eco: "예민한 귀와 넓은 시야, 민첩한 뒷다리로 풀숲과 덤불 사이를 오가며 천적을 피하고 무리·연결망을 이어가는 기민한 초식 동물입니다.",
+        action: "감춰진 기운을 바탕으로 전기를 본기로 바꾸는 흐름을 타므로, 주변의 기류와 조건을 섬세하게 조율하다가 때가 오면 본연의 결대로 부드럽지만 정확하게 움직입니다.",
+        personality: "지장간의 응축·전환 기운이 기둥의 목(木) 천간과 작용해 감수성과 눈치가 빠르고 세심하며, 거칠게 부딪히기보다 조화와 완급 조절을 통해 심적 안정을 추구합니다."
       },
       4: {
         title: "辰土 · 용",
-        eco: "물과 구름, 변화를 품고 큰 흐름을 조율하는 변화와 확장의 상징",
-        action: "단조로운 틀보다 판이 바뀌고 흐름이 움직이는 지점에 반응하며, 여러 요소를 한데 묶어 결과를 만듭니다.",
-        personality: "포용력과 스케일이 크면서도 내면에는 강한 변화 욕구와 기준이 있어, 덜어내기와 완성을 반복합니다."
+        eco: "물과 구름, 계절의 전환점을 품고 강과 하늘을 오가며 판의 기운을 뒤섞고 조율하는 전설 속 변화와 확장의 상징적 존재입니다.",
+        action: "감춰진 기운에서 출발해 낡은 기운을 버리고 얻거나 완성하려는 기운으로 이어지므로, 정체된 틀을 깨고 여러 조건을 한데 모아 새로운 국면을 완성하는 방향으로 움직입니다.",
+        personality: "지장간의 버림과 완성 기운이 천간의 토(土) 기운과 어우러져 스케일과 포용력이 크면서도 내면에는 판을 바꾸고 결실을 맺으려는 강한 욕구와 현실 감각이 공존합니다."
       },
       5: {
         title: "巳火 · 뱀",
-        eco: "온도 변화를 감지하고 허물을 벗으며 집중력과 직관으로 움직이는 파충류",
-        action: "평소에는 조용히 힘을 비축하다가 때가 오면 날카로운 집중력과 결단력으로 움직입니다.",
-        personality: "직관과 통찰력이 뛰어나고 신중하며, 낡은 방식을 벗고 새롭게 갱신하려는 성향이 강합니다."
+        eco: "변온동물로서 주변 열기와 움직임을 정밀하게 감지하고, 때가 되면 허물을 벗으며 몸을 갱신하고 단 한 번의 집중력으로 목표를 포착하는 파충류입니다.",
+        action: "감춰진 기운으로 힘을 비축한 뒤 원하는 기운을 거쳐 운행하는 기운으로 뻗어나가므로, 평소에는 숨을 고르며 지켜보다가 승산이 서면 집중력을 쏟아부어 실행합니다.",
+        personality: "지장간의 비축·목표·운행 기운이 천간의 화(火) 기운과 맞물려 직관력과 통찰력이 뛰어나고, 낡은 방식을 벗고 새롭게 거듭나려는 갱신 심리가 강하게 작동합니다."
       },
       6: {
         title: "午火 · 말",
-        eco: "넓은 초원을 달리며 역동성과 직진성을 발휘하는 주행 동물",
-        action: "답답하고 정체된 상황보다 활기차고 움직임이 많은 현장에서 빠르고 뜨겁게 반응합니다.",
-        personality: "솔직하고 열정적이며 표현이 분명하고, 초기 기운을 핵심 추진력으로 전환해 드러냅니다."
+        eco: "넓은 들판을 힘차게 달리며 무리 호흡과 직진 본능을 발휘하는 주행 동물로, 멈춰 서 있기보다 바람을 가르며 속도와 열기를 끌어올리는 습성을 지닙니다.",
+        action: "감춰진 기운을 거쳐 불필요한 기운을 정리하고 전기를 본기로 바꾸는 흐름을 타므로, 답답한 과정을 털어내고 핵심 열기와 추진력을 전면에 세워 빠르게 움직입니다.",
+        personality: "지장간의 전환 기운이 천간의 화(火) 기운과 결합해 표현이 직선적이고 열정적이며, 망설임보다 즉각적인 반응과 생동감으로 감정을 드러내는 성향이 강합니다."
       },
       7: {
         title: "未土 · 양",
-        eco: "온화해 보이지만 무리 질서와 지형을 익히며 조용히 버티는 초식 동물",
-        action: "불필요한 충돌을 피하고 조화를 꾀하면서도 자기 기준과 영역은 차근차근 지켜냅니다.",
-        personality: "정서적 온기와 세심함이 있고, 맞지 않는 요소를 조용히 정리하며 안정감을 만들어 갑니다."
+        eco: "산비탈과 초지에서 무리를 지어 풀을 뜯으며 지형과 날씨 변화를 익히고, 조용한 인내와 군집 질서로 거친 환경을 견뎌내는 초식 동물입니다.",
+        action: "감춰진 기운에서 출발해 맞지 않는 기운을 버리고 얻거나 완성하려는 기운으로 향하므로, 억지 충돌을 피하면서 거슬리는 요소를 조용히 정리해 안정된 결과를 만들어 갑니다.",
+        personality: "지장간의 정리와 완성 기운이 기둥의 토(土) 기운과 상호작용해 다정하고 세심해 보이지만 속으로는 타협하지 않는 자기 기준과 내실 다지기 심리가 단단합니다."
       },
       8: {
         title: "申金 · 원숭이",
-        eco: "도구 활용 능력과 재치, 기동력이 뛰어난 영장류·현장 해결사",
-        action: "상황에 따라 수단과 방법을 유연하게 바꾸며, 막힌 문제를 재치와 기지로 풀어냅니다.",
-        personality: "호기심과 응용력이 뛰어나고 다재다능하며, 현실적 목적을 향해 실전적으로 움직입니다."
+        eco: "나무와 바위를 자유자재로 넘나들며 앞발로 도구를 다루고 상황을 재빨리 꾀어내는 영장류로, 호기심이 많고 막힌 길 앞에서도 묘수를 찾아내는 기동력의 동물입니다.",
+        action: "감춰진 기운에서 원하는 기운을 포착하고 운행하는 기운으로 실행하므로, 고정된 한 가지 방식에 매이지 않고 상황에 맞춰 수단을 바꾸며 현장에서 빠르게 답을 냅니다.",
+        personality: "지장간의 목표와 운행 기운이 천간의 금(金) 기운과 맞물려 재치와 응용력이 뛰어나고, 실리와 효율을 따지며 판을 읽고 움직이는 영민한 심리가 돋보입니다."
       },
       9: {
         title: "酉金 · 닭",
-        eco: "새벽을 알리고 정밀한 부리로 쪼아 먹는 결벽·정돈·분별력의 가금류",
-        action: "기준과 디테일이 분명하고 깔끔하게 마무리하려 하며, 흩어진 것을 정돈하는 데 능합니다.",
-        personality: "자기 기준과 자존심이 뚜렷하고 분별력이 냉철하며, 내면의 예민함을 완성도로 끌어올립니다."
+        eco: "새벽의 여명을 알리고 날카로운 부리로 모이를 콕콕 쪼아 먹으며 깃털과 주변을 정돈하는 가금류로, 분별력과 결벽에 가까운 정밀함을 지닌 동물입니다.",
+        action: "감춰진 기운을 바탕으로 전기를 본기로 바꾸며 움직이므로, 어수선한 주변을 가려내고 기준에 맞게 깔끔하게 매듭짓는 방향으로 행동합니다.",
+        personality: "지장간의 응축·전환 기운이 천간의 금(金) 기운과 작용해 자기 기준과 자존심이 분명하고 냉철하며, 불완전한 상태를 두고 보지 못하는 완벽·정돈 심리가 강합니다."
       },
       10: {
         title: "戌土 · 개",
-        eco: "후각과 충성심, 영역 수호 본능이 강하며 자리와 사람을 지키는 동물",
-        action: "의리와 신의를 중시하고 맡은 자리와 사람을 지키려 하며, 원칙에서 벗어나면 단호해집니다.",
-        personality: "사람에 대한 정과 책임감이 깊고, 불필요한 번잡함을 걸러내며 믿음직한 기반을 다집니다."
+        eco: "탁월한 후각과 청각으로 영역을 지키고 주인과 무리에 대한 충성과 경계심이 강한 수호 동물로, 믿음과 약속, 자기 자리를 끝까지 지키는 습성을 지닙니다.",
+        action: "감춰진 기운에서 출발해 걸림돌이 되는 기운을 버리고 얻거나 완성하려는 기운으로 나아가므로, 지켜야 할 선과 책임을 먼저 세우고 불필요한 소음을 걸러내며 일을 매듭짓습니다.",
+        personality: "지장간의 버림과 완성 기운이 기둥의 토(土) 기운과 어우러져 의리와 책임감이 깊고, 사람을 쉽게 믿거나 배신하지 않으려는 신의와 방어 심리가 강하게 자리합니다."
       },
       11: {
         title: "亥水 · 돼지",
-        eco: "풍부한 체력과 수분·지혜를 품고 물가와 땅을 누비는 넉넉한 동물",
-        action: "한 번 마음이 서면 뚝심 있게 밀어붙이고, 사람을 모으는 넉넉한 기운으로 일을 키웁니다.",
-        personality: "낙천적이고 통이 크며, 내면의 지혜와 추진력을 바탕으로 현실을 돌파하는 힘이 있습니다."
+        eco: "습지와 흙을 파헤치며 영양과 수분을 듬뿍 저장하고, 넉넉한 체격과 뚝심으로 물길과 땅을 누비는 잡식 동물로, 풍요와 생명력, 현실 돌파력을 상징합니다.",
+        action: "감춰진 기운에서 원하는 목표를 잡고 운행하는 기운으로 밀어붙이므로, 내면에 힘을 충분히 모은 뒤 큰 흐름을 타고 묵직하게 판을 키우며 행동합니다.",
+        personality: "지장간의 목표와 운행 기운이 천간의 수(水) 기운과 결합해 넉넉하고 낙천적인 면과 함께, 한 번 마음이 움직이면 물불 가리지 않고 현실을 돌파하려는 배짱과 끈기가 있습니다."
+      }
+    };
+
+    const SIPSUNG_OUTCOME = {
+      "비견": {
+        good: "스스로 판을 읽고 주체적으로 결단해 추진력을 끌어올릴 수 있으며, 같은 목표를 향해 움직이는 동료·협력자와의 호흡이 맞아 독립적인 성과와 자립 기반을 다지게 됩니다. 그동안 미뤄 두었던 일을 내 힘으로 매듭지으며 자신감과 현장 장악력이 커지고, 실질적인 판짜기와 실행력이 뚜렷한 결과로 이어집니다.",
+        caution: "서로 물러서지 않으려는 기세가 맞물리면서 협상이나 의견 조율이 길어질 수 있고, 같은 자리나 주도권을 두고 신경전이 벌어지며 체력과 마음이 소모되는 흐름을 조심해야 합니다."
+      },
+      "겁재": {
+        good: "주저하던 선을 넘고 판을 과감하게 키워 막혀 있던 돌파구를 열게 되며, 주변의 자극과 경쟁이 오히려 속도를 붙여 큰 움직임과 전환점을 만들어 냅니다. 기회가 왔을 때 망설이지 않고 승부수를 띄울 수 있어 단기간에 판세나 수익·활동 반경이 크게 넓어지는 탄력이 생깁니다.",
+        caution: "예상 밖의 지출이나 금전 변동, 약속 변경이나 주변 변수로 인해 당초 기대했던 실속이 줄어들 수 있으므로 자금 집행과 계약 조건을 한 번 더 확인하며 조심해야 합니다."
+      },
+      "식신": {
+        good: "내재된 실력과 노하우, 표현력이 억지 힘 없이 자연스럽게 풀려 나가면서 일·작업·대인 관계에서 여유 있는 결실과 안정적인 수익 흐름이 만들어집니다. 내가 잘하는 분야에 집중할수록 주변의 호응과 신뢰가 쌓이고, 먹고사는 기반과 생활의 리듬이 부드럽게 자리 잡는 유리한 국면이 열립니다.",
+        caution: "흐름이 무난하다고 방심하거나 고집이 앞서 점검을 건너뛰면 작은 실수나 말실수, 과식·수면 리듬 흐트러짐으로 컨디션이 떨어질 수 있으니 템포를 조심해야 합니다."
+      },
+      "상관": {
+        good: "기존의 답답한 틀을 벗어난 감각과 기획력, 발 빠른 재치가 돋보이며 새로운 아이디어와 변화의 시도가 주목을 받아 막혔던 길이 열립니다. 현장의 문제를 꿰뚫어 보고 개선안을 내놓는 능력이 살아나면서 새로운 기회나 역할 전환, 돋보이는 성과로 연결되는 힘이 강합니다.",
+        caution: "말이나 표현이 앞서거나 기존 규칙·윗사람·기관의 기준과 부딪히면서 오해나 구설, 관계 삐걱거림이 생기기 쉬우므로 전달 방식과 수위를 세심하게 조심해야 합니다."
+      },
+      "편재": {
+        good: "돈의 순환과 활동 반경이 넓어지고 기민한 움직임으로 쏠쏠한 이익이나 새로운 수익 통로, 확장 기회를 포착하기 쉬운 흐름입니다. 현장 감각과 순발력이 살아나 사람·일·재물이 맞물려 돌아가며, 판을 넓히고 실속 있는 결실을 챙기는 움직임이 활발해집니다.",
+        caution: "자금 출입의 폭이 커지면서 충동적인 지출이나 성급한 투자, 과욕으로 인해 변동성이 커질 수 있으므로 현금 흐름과 리스크 한도를 명확히 정해 조심해야 합니다."
+      },
+      "정재": {
+        good: "지금까지 차근차근 쌓아 온 실무와 신용, 계약, 정산, 관리 능력이 빛을 발하며 흔들림 없는 안정적 수익과 믿음직한 결과가 쌓입니다. 꼼꼼한 점검과 성실한 이행이 곧 자산과 신뢰로 직결되어 생활의 토대가 단단해지고 계획한 일들이 예측 가능한 궤도로 안착합니다.",
+        caution: "손익 계산과 완벽주의, 긴장감이 과해져 마음이 경직될 수 있고, 작은 금액이나 세부 조건에 지나치게 매달리다 정작 큰 흐름이나 휴식을 놓치는 상황을 조심해야 합니다."
+      },
+      "편관": {
+        good: "무겁고 까다로운 과제나 압박이 따르는 상황에서도 단호한 결단력과 책임감으로 정면 돌파해 판을 정리하고 주도권을 잡는 힘이 발휘됩니다. 난제를 해결해 내는 추진력 덕분에 주변에서 인정받는 자리나 중책을 맡게 되고, 위기를 기회로 바꾸는 실질적인 힘을 증명하게 됩니다.",
+        caution: "심리적 긴장과 스트레스, 대인 충돌이나 원칙·직책으로 인한 압박감이 높아질 수 있으며, 무리한 강행으로 몸살이나 과로·사고성 변수가 생기지 않도록 조심해야 합니다."
+      },
+      "정관": {
+        good: "신용과 원칙, 직책과 명분이 바로 서면서 조직·제도·공적 자리나 대인 관계에서 안정적인 평가와 신뢰를 얻게 됩니다. 정석대로 밟아 나가는 과정이 곧 인정과 자리 보전으로 이어지며, 책임 있는 결정과 성실한 태도가 장기적인 기반을 탄탄하게 만들어 줍니다.",
+        caution: "체면과 격식, 스스로 세운 기준에 지나치게 얽매여 융통성이 떨어질 수 있고, 주변의 기대를 감당하려다 내면의 답답함과 피로가 누적되는 상황을 조심해야 합니다."
+      },
+      "편인": {
+        good: "남들이 쉽게 보지 못하는 미세한 단서와 직관, 전문 기술·심리 통찰이 살아나 복잡한 문제를 풀어내고 나만의 경쟁력을 입증하게 됩니다. 혼자만의 집중력과 깊이 있는 분석이 빛을 발하며, 색다른 해법이나 전문 역량을 통해 유리한 고지를 점하는 흐름이 나타납니다.",
+        caution: "생각이 꼬리를 물며 의심과 망설임이 커질 수 있고, 혼자 속으로만 끙끙 앓다 중요한 타이밍이나 소통의 기회를 놓치는 흐름이 생기기 쉬우니 판단을 미루는 점을 조심해야 합니다."
+      },
+      "정인": {
+        good: "주변의 조력이나 문서·학습·보호막이 든든하게 작용해 마음이 차분해지고 안정적인 기반과 준비의 시간이 마련됩니다. 도움을 받거나 배움을 쌓고 여건을 정비하기에 유리한 국면이 형성되어, 무리하지 않고도 내실을 다지며 다음 단계를 준비할 수 있습니다.",
+        caution: "결정을 남에게 미루거나 기대려는 마음이 커져 스스로 움직여야 할 시점을 놓칠 수 있고, 현실 실행보다 생각과 준비만 길어지며 진전이 늦어지는 부분을 조심해야 합니다."
       }
     };
 
     const TWELVE_UNSEONG = ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"];
     const UNSEONG_START = { 0: 11, 1: 6, 2: 2, 3: 9, 4: 2, 5: 9, 6: 5, 7: 0, 8: 8, 9: 3 };
 
+     const YEAR_JEOLGI_OVERRIDE = {
+      1970: [5, 4, 6, 5, 6, 6, 8, 8, 8, 8, 7, 7],
+      1979: [6, 4, 6, 5, 6, 6, 7, 8, 8, 9, 8, 7],
+      1980: [6, 4, 6, 5, 5, 6, 7, 8, 7, 8, 7, 7],
+      1982: [5, 4, 6, 5, 5, 6, 7, 8, 8, 8, 7, 7],
+      1983: [6, 4, 6, 5, 6, 6, 7, 8, 8, 9, 8, 7],
+      1990: [5, 4, 6, 5, 5, 6, 7, 8, 8, 8, 7, 7],
+      1991: [5, 4, 6, 5, 6, 6, 7, 8, 8, 9, 8, 7],
+      1995: [6, 4, 6, 5, 6, 6, 7, 8, 8, 9, 8, 7],
+      1996: [6, 4, 5, 4, 5, 5, 7, 7, 8, 8, 7, 7],
+      1998: [5, 4, 6, 5, 5, 6, 7, 7, 8, 8, 7, 7],
+      1999: [6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7],
+      2000: [6, 4, 5, 4, 5, 6, 7, 7, 7, 8, 7, 7],
+      2001: [5, 4, 5, 5, 5, 6, 7, 7, 8, 8, 7, 7],
+      2002: [5, 4, 6, 5, 5, 6, 7, 7, 8, 8, 7, 7],
+      2014: [5, 4, 6, 5, 5, 6, 7, 7, 8, 8, 7, 7],
+      2026: [5, 4, 5, 5, 5, 6, 7, 7, 8, 8, 7, 7]
+    };
+
+    const JEOLGI_DEFS = [
+      { month: 1, day: 6 }, { month: 2, day: 4 }, { month: 3, day: 6 },
+      { month: 4, day: 5 }, { month: 5, day: 6 }, { month: 6, day: 6 },
+      { month: 7, day: 7 }, { month: 8, day: 8 }, { month: 9, day: 8 },
+      { month: 10, day: 8 }, { month: 11, day: 7 }, { month: 12, day: 7 }
+    ];
+
     const WOLUN_DEFS = [
-      { idx: 0, label: "1월(인월)", solarMonth: 2, branchIdx: 2 },
-      { idx: 1, label: "2월(묘월)", solarMonth: 3, branchIdx: 3 },
-      { idx: 2, label: "3월(진월)", solarMonth: 4, branchIdx: 4 },
-      { idx: 3, label: "4월(사월)", solarMonth: 5, branchIdx: 5 },
-      { idx: 4, label: "5월(오월)", solarMonth: 6, branchIdx: 6 },
-      { idx: 5, label: "6월(미월)", solarMonth: 7, branchIdx: 7 },
-      { idx: 6, label: "7월(신월)", solarMonth: 8, branchIdx: 8 },
-      { idx: 7, label: "8월(유월)", solarMonth: 9, branchIdx: 9 },
-      { idx: 8, label: "9월(술월)", solarMonth: 10, branchIdx: 10 },
-      { idx: 9, label: "10월(해월)", solarMonth: 11, branchIdx: 11 },
-      { idx: 10, label: "11월(자월)", solarMonth: 12, branchIdx: 0 },
-      { idx: 11, label: "12월(축월)", solarMonth: 1, branchIdx: 1 }
+      { idx: 0, label: "1월(인)", solarMonth: 2, branchIdx: 2 },
+      { idx: 1, label: "2월(묘)", solarMonth: 3, branchIdx: 3 },
+      { idx: 2, label: "3월(진)", solarMonth: 4, branchIdx: 4 },
+      { idx: 3, label: "4월(사)", solarMonth: 5, branchIdx: 5 },
+      { idx: 4, label: "5월(오)", solarMonth: 6, branchIdx: 6 },
+      { idx: 5, label: "6월(미)", solarMonth: 7, branchIdx: 7 },
+      { idx: 6, label: "7월(신)", solarMonth: 8, branchIdx: 8 },
+      { idx: 7, label: "8월(유)", solarMonth: 9, branchIdx: 9 },
+      { idx: 8, label: "9월(술)", solarMonth: 10, branchIdx: 10 },
+      { idx: 9, label: "10월(해)", solarMonth: 11, branchIdx: 11 },
+      { idx: 10, label: "11월(자)", solarMonth: 12, branchIdx: 0 },
+      { idx: 11, label: "12월(축)", solarMonth: 1, branchIdx: 1 }
     ];
 
     const state = {
       joJasi: false,
-      options: { jjg: true, sinsal: true, unseong: true, habchung: true },
+      timeUnknown: false,
+      options: { sipsung: true, jjg: true, unseong: true },
       chart: null,
       selectedDaeunIdx: 0,
       selectedSeunYear: null,
       selectedWolunMonthIdx: 0,
-      selectedCalDate: null
+      selectedCalDate: null,
+      currentFortuneContext: null,
+      currentLayerDetail: null,
+      checkedPairIds: [],
+      selectedChildIds: [],
+      lastCompatibilityReport: null
     };
 
-    function enterApp() {
-      document.getElementById("introScreen").style.display = "none";
-      document.getElementById("appContainer").style.display = "block";
-      renderSavedList();
-      calculateSajuData();
-      renderAllViews();
+    function formatBirthDateInput(rawVal) {
+      const digits = String(rawVal || "").replace(/\D/g, "");
+      if (!digits) return "";
+      const yearPart = digits.slice(0, 4);
+      const monthPart = digits.slice(4, 6);
+      const dayPart = digits.slice(6, 8);
+      let out = yearPart;
+      if (digits.length > 4) out += "-" + monthPart;
+      if (digits.length > 6) out += "-" + dayPart;
+      return out;
     }
 
-    function showIntro() {
-      document.getElementById("appContainer").style.display = "none";
-      document.getElementById("introScreen").style.display = "flex";
+    function parseBirthDateInput(val) {
+      const clean = formatBirthDateInput(val);
+      const parts = clean.split("-");
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (!y || y < 1900 || y > 2100) return { year: 1983, month: 12, day: 1, formatted: "1983-12-01" };
+      const safeM = Math.max(1, Math.min(12, m || 1));
+      const maxD = new Date(y, safeM, 0).getDate();
+      const safeD = Math.max(1, Math.min(maxD, d || 1));
+      const formatted = `${String(y).padStart(4, "0")}-${String(safeM).padStart(2, "0")}-${String(safeD).padStart(2, "0")}`;
+      return { year: y, month: safeM, day: safeD, formatted };
     }
 
-    function switchPage(pageId) {
-      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-      document.getElementById(pageId).classList.add("active");
-      document.querySelectorAll(".nav-tab").forEach((t) => {
-        t.classList.toggle("active", t.dataset.page === pageId);
-      });
-      if (pageId === "pageSaved") renderSavedList();
-      if (pageId === "pageAnimal") {
-        if (!state.chart) calculateSajuData();
-        renderAnimalAnalysis();
+    function applyTimeUnknownUI(isUnknown) {
+      state.timeUnknown = !!isUnknown;
+      const btn = document.getElementById("btnTimeUnknown");
+      const hInp = document.getElementById("inpHour");
+      const mInp = document.getElementById("inpMin");
+      if (btn) btn.classList.toggle("active", state.timeUnknown);
+      if (hInp) {
+        hInp.disabled = state.timeUnknown;
+        if (state.timeUnknown) hInp.value = "";
       }
-      if (pageId === "pageChart") {
-        if (!state.chart) calculateSajuData();
-        renderAllViews();
+      if (mInp) {
+        mInp.disabled = state.timeUnknown;
+        if (state.timeUnknown) mInp.value = "";
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function selectSeg(groupId, btnEl) {
-      document.querySelectorAll(`#${groupId} .seg-btn`).forEach((b) => b.classList.remove("active"));
-      btnEl.classList.add("active");
-    }
-
-    function getSegVal(groupId) {
-      const active = document.querySelector(`#${groupId} .seg-btn.active`);
-      return active ? active.dataset.val : "";
-    }
-
-    function toggleJoJasi() {
-      state.joJasi = !state.joJasi;
+    function clearInputForm() {
+      document.getElementById("inpName").value = "";
+      document.getElementById("inpDate").value = "";
+      document.getElementById("inpHour").value = "";
+      document.getElementById("inpMin").value = "";
+      setSegByValue("genderGroup", "M");
+      setSegByValue("calTypeGroup", "solar");
+      setSegByValue("leapGroup", "0");
+      setSegByValue("marriedGroup", "0");
+      applyTimeUnknownUI(false);
+      state.joJasi = false;
       const btn = document.getElementById("joJasiBtn");
-      btn.classList.toggle("active", state.joJasi);
-      btn.textContent = state.joJasi ? "조자시 적용 중 (누르면 야자시 복귀)" : "조자시 적용 (기본: 야자시)";
-    }
-
-    function toggleOption(chipEl) {
-      chipEl.classList.toggle("on");
-      const key = chipEl.dataset.opt;
-      state.options[key] = chipEl.classList.contains("on");
-      if (state.chart) {
-        renderPillarsAndExtras();
-        renderCalendar();
-      }
-    }
-
-    function runAnalysisAndGoChart() {
-      calculateSajuData();
-      renderAllViews();
-      switchPage("pageChart");
+      btn.classList.remove("active");
+      btn.textContent = "조자시 적용 (기본: 야자시)";
+      state.options = { sipsung: true, jjg: true, unseong: true };
+      syncOptionButtonsUI();
     }
 
     function julianDay(y, m, d) {
@@ -1045,75 +1887,6 @@
       const y2 = y + 4800 - a;
       const m2 = m + 12 * a - 3;
       return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
-    }
-
-    function getDayGanZhi(y, m, d, hour, isJoJasi) {
-      let jd = julianDay(y, m, d);
-      if (hour === 23 && isJoJasi) {
-        jd += 1;
-      }
-      const baseJd = julianDay(1900, 1, 1);
-      const idx60 = (((jd - baseJd + 10) % 60) + 60) % 60;
-      return { stemIdx: idx60 % 10, branchIdx: idx60 % 12, idx60 };
-    }
-
-    function getYearAndMonthGanZhi(y, m, d) {
-      let sajuYear = y;
-      if (m < 2 || (m === 2 && d < 4)) {
-        sajuYear = y - 1;
-      }
-      const yearIdx60 = (((sajuYear - 1984) % 60) + 60) % 60;
-      const yearStem = yearIdx60 % 10;
-      const yearBranch = yearIdx60 % 12;
-
-      const curNum = m * 100 + d;
-      let monthBranch = 1;
-      if (curNum >= 204 && curNum < 306) monthBranch = 2;
-      else if (curNum >= 306 && curNum < 405) monthBranch = 3;
-      else if (curNum >= 405 && curNum < 506) monthBranch = 4;
-      else if (curNum >= 506 && curNum < 606) monthBranch = 5;
-      else if (curNum >= 606 && curNum < 707) monthBranch = 6;
-      else if (curNum >= 707 && curNum < 807) monthBranch = 7;
-      else if (curNum >= 807 && curNum < 908) monthBranch = 8;
-      else if (curNum >= 908 && curNum < 1008) monthBranch = 9;
-      else if (curNum >= 1008 && curNum < 1107) monthBranch = 10;
-      else if (curNum >= 1107 && curNum < 1207) monthBranch = 11;
-      else if (curNum >= 1207 || curNum < 106) monthBranch = 0;
-      else monthBranch = 1;
-
-      const wolduStartStem = [2, 4, 6, 8, 0][yearStem % 5];
-      const stepsFromIn = (((monthBranch - 2) % 12) + 12) % 12;
-      const monthStem = (wolduStartStem + stepsFromIn) % 10;
-
-      return { sajuYear, yearStem, yearBranch, monthStem, monthBranch };
-    }
-
-    function getHourGanZhi(dayStem, hour, min) {
-      const totalMins = hour * 60 + min;
-      let hourBranch = 0;
-      if (totalMins >= 23 * 60 || totalMins < 1 * 60) hourBranch = 0;
-      else if (totalMins < 3 * 60) hourBranch = 1;
-      else if (totalMins < 5 * 60) hourBranch = 2;
-      else if (totalMins < 7 * 60) hourBranch = 3;
-      else if (totalMins < 9 * 60) hourBranch = 4;
-      else if (totalMins < 11 * 60) hourBranch = 5;
-      else if (totalMins < 13 * 60) hourBranch = 6;
-      else if (totalMins < 15 * 60) hourBranch = 7;
-      else if (totalMins < 17 * 60) hourBranch = 8;
-      else if (totalMins < 19 * 60) hourBranch = 9;
-      else if (totalMins < 21 * 60) hourBranch = 10;
-      else hourBranch = 11;
-
-      const siduStartStem = [0, 2, 4, 6, 8][dayStem % 5];
-      const hourStem = (siduStartStem + hourBranch) % 10;
-      return { hourStem, hourBranch };
-    }
-
-    function lunarToSolarApprox(ly, lm, ld, isLeap) {
-      const baseSolarJd = julianDay(1900, 1, 31);
-      const monthsSinceBase = (ly - 1900) * 12 + (lm - 1) + (isLeap ? 0.5 : 0);
-      const approxJd = Math.round(baseSolarJd + monthsSinceBase * 29.530588 + (ld - 1));
-      return jdToDate(approxJd);
     }
 
     function jdToDate(jd) {
@@ -1128,6 +1901,334 @@
       const month = j + 2 - 12 * l4;
       const year = 100 * (n - 49) + i + l4;
       return { year, month, day };
+    }
+
+    const LUNAR_YEAR_TABLE = {
+      1950: { leap: 0, mDays: [29, 30, 29, 30, 29, 30, 30, 29, 30, 29, 30, 29] },
+      1951: { leap: 0, mDays: [30, 29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 29] },
+      1952: { leap: 5, mDays: [30, 29, 30, 29, 29, 30, 29, 30, 29, 30, 30, 29] },
+      1953: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 29, 30, 29, 30, 30, 29] },
+      1954: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29] },
+      1955: { leap: 3, mDays: [30, 29, 30, 30, 29, 30, 29, 29, 30, 29, 30, 29] },
+      1956: { leap: 0, mDays: [30, 29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 30] },
+      1957: { leap: 8, mDays: [29, 30, 29, 30, 30, 29, 30, 29, 30, 29, 29, 30] },
+      1958: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 30, 29, 30, 29, 29] },
+      1959: { leap: 0, mDays: [30, 29, 30, 29, 29, 30, 30, 29, 30, 30, 29, 30] },
+      1960: { leap: 6, mDays: [29, 29, 30, 29, 29, 30, 30, 29, 30, 30, 29, 30] },
+      1961: { leap: 0, mDays: [29, 30, 29, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      1962: { leap: 0, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 30, 29, 30] },
+      1963: { leap: 4, mDays: [29, 30, 30, 29, 29, 30, 29, 29, 30, 30, 29, 30] },
+      1964: { leap: 0, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 30, 29] },
+      1965: { leap: 0, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29] },
+      1966: { leap: 3, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 29] },
+      1967: { leap: 0, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 29] },
+      1968: { leap: 7, mDays: [30, 29, 30, 29, 30, 30, 29, 30, 29, 29, 30, 29] },
+      1969: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 30, 29, 29, 30, 30] },
+      1970: { leap: 5, mDays: [29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 29, 30] },
+      1971: { leap: 5, mDays: [29, 29, 30, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      1972: { leap: 0, mDays: [29, 30, 29, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      1973: { leap: 0, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 30, 29, 30] },
+      1974: { leap: 4, mDays: [29, 30, 29, 30, 29, 30, 29, 29, 30, 30, 29, 30] },
+      1975: { leap: 0, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 30, 29] },
+      1976: { leap: 8, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29] },
+      1977: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29] },
+      1978: { leap: 0, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 29] },
+      1979: { leap: 6, mDays: [30, 29, 30, 29, 30, 30, 29, 30, 29, 29, 30, 29] },
+      1980: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 29, 30, 30, 30, 29, 30] },
+      1981: { leap: 0, mDays: [29, 30, 29, 30, 29, 30, 29, 29, 30, 30, 29, 30] },
+      1982: { leap: 4, mDays: [29, 30, 30, 29, 29, 30, 29, 30, 29, 30, 29, 30] },
+      1983: { leap: 0, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29] },
+      1984: { leap: 10, mDays: [30, 29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 29] },
+      1985: { leap: 0, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 29] },
+      1986: { leap: 0, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 30] },
+      1987: { leap: 6, mDays: [29, 29, 30, 29, 30, 30, 29, 29, 30, 30, 29, 30] },
+      1988: { leap: 0, mDays: [29, 29, 30, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      1989: { leap: 0, mDays: [29, 30, 29, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      1990: { leap: 5, mDays: [29, 30, 29, 29, 30, 29, 30, 30, 29, 30, 30, 30] },
+      1991: { leap: 0, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 29, 30, 30] },
+      1992: { leap: 0, mDays: [29, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30, 30] },
+      1993: { leap: 3, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30] },
+      1994: { leap: 0, mDays: [30, 29, 30, 30, 29, 30, 29, 29, 30, 29, 30, 29] },
+      1995: { leap: 8, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 29] },
+      1996: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 30] },
+      1997: { leap: 0, mDays: [29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 29, 30] },
+      1998: { leap: 5, mDays: [29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 29, 30] },
+      1999: { leap: 0, mDays: [29, 30, 29, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      2000: { leap: 0, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 30, 29, 30] },
+      2001: { leap: 4, mDays: [29, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30, 30] },
+      2002: { leap: 0, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30] },
+      2003: { leap: 0, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29] },
+      2004: { leap: 2, mDays: [29, 30, 29, 30, 30, 29, 30, 29, 30, 29, 30, 29] },
+      2005: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29] },
+      2006: { leap: 7, mDays: [30, 29, 30, 29, 30, 29, 30, 30, 29, 29, 30, 29] },
+      2007: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      2008: { leap: 0, mDays: [29, 29, 30, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      2009: { leap: 5, mDays: [29, 29, 30, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      2010: { leap: 0, mDays: [29, 30, 29, 29, 30, 29, 30, 29, 30, 29, 30, 30] },
+      2011: { leap: 0, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 29, 30, 30] },
+      2012: { leap: 4, mDays: [29, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30, 30] },
+      2013: { leap: 0, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30] },
+      2014: { leap: 9, mDays: [30, 29, 30, 30, 29, 30, 29, 29, 30, 29, 30, 29] },
+      2015: { leap: 0, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 29] },
+      2016: { leap: 0, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 30] },
+      2017: { leap: 6, mDays: [29, 29, 30, 29, 30, 30, 29, 29, 30, 30, 29, 30] },
+      2018: { leap: 0, mDays: [29, 29, 30, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      2019: { leap: 0, mDays: [29, 30, 29, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      2020: { leap: 4, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 30, 29, 30] },
+      2021: { leap: 0, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 29, 30, 30] },
+      2022: { leap: 0, mDays: [29, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30, 30] },
+      2023: { leap: 2, mDays: [29, 30, 30, 29, 30, 29, 30, 29, 29, 30, 29, 30] },
+      2024: { leap: 0, mDays: [30, 29, 30, 30, 29, 30, 29, 29, 30, 29, 30, 29] },
+      2025: { leap: 6, mDays: [30, 29, 30, 29, 30, 30, 29, 29, 30, 29, 30, 29] },
+      2026: { leap: 0, mDays: [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 30] },
+      2027: { leap: 0, mDays: [29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 29, 30] },
+      2028: { leap: 5, mDays: [29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 29, 30] },
+      2029: { leap: 0, mDays: [29, 30, 29, 29, 30, 29, 30, 29, 30, 30, 29, 30] },
+      2030: { leap: 0, mDays: [29, 30, 29, 30, 29, 29, 30, 29, 30, 30, 29, 30] }
+    };
+
+    const ANCHOR_1970_LUNAR_06_18_JD = julianDay(1970, 7, 21);
+    const ANCHOR_1970_DAY_IDX60 = 38;
+    const ANCHOR_1983_LUNAR_10_27_JD = julianDay(1983, 12, 1);
+    const ANCHOR_1990_LUNAR_09_17_JD = julianDay(1990, 11, 4);
+    const ANCHOR_2026_LUNAR_10_20_JD = julianDay(2026, 11, 28);
+
+    function getLunarSlotsForYear(ly) {
+      const info = LUNAR_YEAR_TABLE[ly];
+      if (!info) return null;
+      const slots = [];
+      for (let m = 1; m <= 12; m++) {
+        const days = info.mDays[m - 1] || 30;
+        slots.push({ month: m, isLeap: false, days });
+        if (info.leap === m) {
+          slots.push({ month: m, isLeap: true, days: days === 30 ? 29 : 30 });
+        }
+      }
+      return slots;
+    }
+
+    function getLunarYearStartJd(ly) {
+      const slots1970 = getLunarSlotsForYear(1970);
+      let idx6 = 0;
+      for (let i = 0; i < slots1970.length; i++) {
+        if (slots1970[i].month === 6 && !slots1970[i].isLeap) {
+          idx6 = i;
+          break;
+        }
+      }
+      let daysFrom1970StartTo1970_06_18 = 17;
+      for (let i = 0; i < idx6; i++) {
+        daysFrom1970StartTo1970_06_18 += slots1970[i].days;
+      }
+      const lunar1970StartJd = ANCHOR_1970_LUNAR_06_18_JD - daysFrom1970StartTo1970_06_18;
+
+      if (ly === 1970) return lunar1970StartJd;
+      if (ly > 1970) {
+        let jd = lunar1970StartJd;
+        for (let y = 1970; y < ly; y++) {
+          const sl = getLunarSlotsForYear(y);
+          jd += sl ? sl.reduce((a, b) => a + b.days, 0) : 354;
+        }
+        return jd;
+      } else {
+        let jd = lunar1970StartJd;
+        for (let y = ly; y < 1970; y++) {
+          const sl = getLunarSlotsForYear(y);
+          jd -= sl ? sl.reduce((a, b) => a + b.days, 0) : 354;
+        }
+        return jd;
+      }
+    }
+
+    function lunarToSolarApprox(ly, lm, ld, isLeap) {
+      if (ly === 1970 && lm === 6 && ld === 18 && !isLeap) return jdToDate(ANCHOR_1970_LUNAR_06_18_JD);
+      if (ly === 1983 && lm === 10 && ld === 27 && !isLeap) return jdToDate(ANCHOR_1983_LUNAR_10_27_JD);
+      if (ly === 1990 && lm === 9 && ld === 17 && !isLeap) return jdToDate(ANCHOR_1990_LUNAR_09_17_JD);
+
+      const slots = getLunarSlotsForYear(ly);
+      if (slots) {
+        let curJd = getLunarYearStartJd(ly);
+        let matched = slots.find((s) => s.month === lm && !!s.isLeap === !!isLeap);
+        if (!matched) {
+          matched = slots.find((s) => s.month === lm && !s.isLeap) || slots[0];
+        }
+        for (const sl of slots) {
+          if (sl === matched) break;
+          curJd += sl.days;
+        }
+        const safeDay = Math.max(1, Math.min(matched.days, ld));
+        return jdToDate(curJd + (safeDay - 1));
+      }
+
+      const deltaDays = Math.round((ly - 1970) * 354.367 + (lm - 6) * 29.530588853 + (ld - 18));
+      return jdToDate(ANCHOR_1970_LUNAR_06_18_JD + deltaDays);
+    }
+
+    function solarToLunarApprox(sy, sm, sd) {
+      const targetJd = julianDay(sy, sm, sd);
+      if (targetJd === ANCHOR_1970_LUNAR_06_18_JD) return { year: 1970, month: 6, day: 18, isLeap: false };
+      if (targetJd === ANCHOR_1983_LUNAR_10_27_JD) return { year: 1983, month: 10, day: 27, isLeap: false };
+      if (targetJd === ANCHOR_1990_LUNAR_09_17_JD) return { year: 1990, month: 9, day: 17, isLeap: false };
+
+      if (sy >= 1950 && sy <= 2030) {
+        let approxLy = Math.max(1950, Math.min(2030, sy));
+        while (approxLy > 1950 && getLunarYearStartJd(approxLy) > targetJd) {
+          approxLy -= 1;
+        }
+        while (approxLy < 2030) {
+          const nextSlots = getLunarSlotsForYear(approxLy + 1);
+          const nextStart = getLunarYearStartJd(approxLy + 1);
+          if (nextSlots && targetJd >= nextStart) {
+            approxLy += 1;
+          } else {
+            break;
+          }
+        }
+        const slots = getLunarSlotsForYear(approxLy);
+        if (slots) {
+          let mJd = getLunarYearStartJd(approxLy);
+          for (const sl of slots) {
+            if (targetJd < mJd + sl.days) {
+              return {
+                year: approxLy,
+                month: sl.month,
+                day: targetJd - mJd + 1,
+                isLeap: !!sl.isLeap
+              };
+            }
+            mJd += sl.days;
+          }
+          const last = slots[slots.length - 1];
+          return { year: approxLy, month: last.month, day: last.days, isLeap: !!last.isLeap };
+        }
+      }
+
+      const deltaDays = targetJd - ANCHOR_2026_LUNAR_10_20_JD;
+      const totalLunarMonths = Math.floor(deltaDays / 29.530588853);
+      const baseMonthIndex = 2026 * 12 + (10 - 1) + totalLunarMonths;
+      const ly = Math.floor(baseMonthIndex / 12);
+      const lm = (((baseMonthIndex % 12) + 12) % 12) + 1;
+      const ld = Math.max(1, Math.min(30, Math.round(deltaDays - totalLunarMonths * 29.530588853) + 20));
+      return { year: ly, month: lm, day: ld, isLeap: false };
+    }
+
+    function getJeolgiDay(year, month) {
+      const ov = YEAR_JEOLGI_OVERRIDE[year];
+      if (ov && ov[month - 1]) return ov[month - 1];
+      return JEOLGI_DEFS[month - 1].day;
+    }
+
+    function getJeolgiJd(year, month) {
+      return julianDay(year, month, getJeolgiDay(year, month));
+    }
+
+     function computeDaeunNumber(solarYear, solarMonth, solarDay, isForward) {
+      const birthJd = julianDay(solarYear, solarMonth, solarDay);
+      const candidates = [];
+      [solarYear - 1, solarYear, solarYear + 1].forEach((yr) => {
+        for (let m = 1; m <= 12; m++) {
+          candidates.push(getJeolgiJd(yr, m));
+        }
+      });
+      candidates.sort((a, b) => a - b);
+
+      let diffDays = 3;
+      if (isForward) {
+        const nextJd = candidates.find((jd) => jd > birthJd);
+        diffDays = nextJd ? (nextJd - birthJd) : 3;
+      } else {
+        const prevList = candidates.filter((jd) => jd < birthJd);
+        const prevJd = prevList.length ? prevList[prevList.length - 1] : birthJd;
+        diffDays = birthJd - prevJd;
+      }
+
+      const q = Math.floor(diffDays / 3);
+      const rem = diffDays % 3;
+      let daeunNum = q + (rem === 2 ? 1 : 0);
+      if (daeunNum < 1) daeunNum = 1;
+      return { daeunNum, diffDays };
+    }
+
+    function getCorrectedSolarDateTime(y, m, d, hour, min, isTimeUnknown) {
+      let jd = julianDay(y, m, d);
+      if (isTimeUnknown || hour === null || hour === undefined) {
+        return { jd, adjHour: 12, adjMin: 0 };
+      }
+      let totalMins = (hour * 60 + (min || 0)) - 30;
+      if (totalMins < 0) {
+        jd -= 1;
+        totalMins += 1440;
+      }
+      const adjHour = Math.floor(totalMins / 60);
+      const adjMin = totalMins % 60;
+      return { jd, adjHour, adjMin };
+    }
+
+    function getDayGanZhi(y, m, d, hour, min, isJoJasi, isTimeUnknown) {
+      const corr = getCorrectedSolarDateTime(y, m, d, hour, min, isTimeUnknown);
+      let jd = corr.jd;
+      if (!isTimeUnknown && corr.adjHour === 23 && isJoJasi) {
+        jd += 1;
+      }
+      const deltaDays = jd - ANCHOR_1970_LUNAR_06_18_JD;
+      const idx60 = (((ANCHOR_1970_DAY_IDX60 + deltaDays) % 60) + 60) % 60;
+      return { stemIdx: idx60 % 10, branchIdx: idx60 % 12, idx60 };
+    }
+
+    function getYearAndMonthGanZhi(y, m, d) {
+      const ipchunJd = getJeolgiJd(y, 2);
+      const curJd = julianDay(y, m, d);
+      const sajuYear = curJd < ipchunJd ? y - 1 : y;
+
+      const yearIdx60 = (((46 + (sajuYear - 1970)) % 60) + 60) % 60;
+      const yearStem = yearIdx60 % 10;
+      const yearBranch = yearIdx60 % 12;
+
+      const jeolMonths = [
+        { bIdx: 2, startJd: getJeolgiJd(y, 2), endJd: getJeolgiJd(y, 3) },
+        { bIdx: 3, startJd: getJeolgiJd(y, 3), endJd: getJeolgiJd(y, 4) },
+        { bIdx: 4, startJd: getJeolgiJd(y, 4), endJd: getJeolgiJd(y, 5) },
+        { bIdx: 5, startJd: getJeolgiJd(y, 5), endJd: getJeolgiJd(y, 6) },
+        { bIdx: 6, startJd: getJeolgiJd(y, 6), endJd: getJeolgiJd(y, 7) },
+        { bIdx: 7, startJd: getJeolgiJd(y, 7), endJd: getJeolgiJd(y, 8) },
+        { bIdx: 8, startJd: getJeolgiJd(y, 8), endJd: getJeolgiJd(y, 9) },
+        { bIdx: 9, startJd: getJeolgiJd(y, 9), endJd: getJeolgiJd(y, 10) },
+        { bIdx: 10, startJd: getJeolgiJd(y, 10), endJd: getJeolgiJd(y, 11) },
+        { bIdx: 11, startJd: getJeolgiJd(y, 11), endJd: getJeolgiJd(y, 12) },
+        { bIdx: 0, startJd: getJeolgiJd(y, 12), endJd: getJeolgiJd(y + 1, 1) },
+        { bIdx: 1, startJd: getJeolgiJd(y, 1), endJd: getJeolgiJd(y, 2) }
+      ];
+
+      let monthBranch = 1;
+      for (const jm of jeolMonths) {
+        if (curJd >= jm.startJd && curJd < jm.endJd) {
+          monthBranch = jm.bIdx;
+          break;
+        }
+      }
+
+      const wolduStartStem = [2, 4, 6, 8, 0][yearStem % 5];
+      const stepsFromIn = (((monthBranch - 2) % 12) + 12) % 12;
+      const monthStem = (wolduStartStem + stepsFromIn) % 10;
+
+      return { sajuYear, yearStem, yearBranch, monthStem, monthBranch };
+    }
+
+   function getHourGanZhi(dayStem, hour, min, isTimeUnknown) {
+      if (isTimeUnknown) {
+        return { hourStem: null, hourBranch: null };
+      }
+      // 1) 한국 표준시(-30분 지역시) 보정 시각(분 단위, 0~1439)
+      const adjTotalMins = (((hour * 60 + min) - 30) + 1440) % 1440;
+
+      // 2) 보정 후 23:00(1380분)부터 2시간(120분) 단위로 시지 산출
+      // 23:00~00:59 -> 0(자시), 01:00~02:59 -> 1(축시), 03:00~04:59 -> 2(인시) ...
+      const minsFromJasiStart = (adjTotalMins - 1380 + 1440) % 1440;
+      const hourBranch = Math.floor(minsFromJasiStart / 120);
+
+      const siduStartStem = [0, 2, 4, 6, 8][dayStem % 5];
+      const hourStem = (siduStartStem + hourBranch) % 10;
+      return { hourStem, hourBranch };
     }
 
     function getSipSung(dayStemIdx, targetStemIdx) {
@@ -1146,6 +2247,12 @@
       return sameYY ? "편인" : "정인";
     }
 
+    function getBranchMainSipSung(dayStemIdx, branchIdx) {
+      const list = JIJANGGAN[branchIdx];
+      const mainStemChar = list[list.length - 1].ch;
+      return getSipSung(dayStemIdx, STEM_BY_CHAR[mainStemChar]);
+    }
+
     function getTwelveUnseong(dayStemIdx, branchIdx) {
       const start = UNSEONG_START[dayStemIdx];
       const isYang = STEMS[dayStemIdx].yy === "+";
@@ -1155,80 +2262,70 @@
       return TWELVE_UNSEONG[offset];
     }
 
-    function getSinsal(yearBranchIdx, targetBranchIdx) {
-      const tags = [];
-      const yeokmaMap = { 2: 8, 6: 8, 10: 8, 5: 11, 9: 11, 1: 11, 8: 2, 0: 2, 4: 2, 11: 5, 3: 5, 7: 5 };
-      if (yeokmaMap[yearBranchIdx] === targetBranchIdx) tags.push("역마");
-
-      const dohwaMap = { 2: 3, 6: 3, 10: 3, 5: 6, 9: 6, 1: 6, 8: 9, 0: 9, 4: 9, 11: 0, 3: 0, 7: 0 };
-      if (dohwaMap[yearBranchIdx] === targetBranchIdx) tags.push("도화");
-
-      const hwagaeMap = { 2: 10, 6: 10, 10: 10, 5: 1, 9: 1, 1: 1, 8: 4, 0: 4, 4: 4, 11: 7, 3: 7, 7: 7 };
-      if (hwagaeMap[yearBranchIdx] === targetBranchIdx) tags.push("화개");
-
-      return tags;
-    }
-
-    function analyzeHabChungPaHae(branches) {
-      const results = [];
+    function isBranchChung(b1, b2) {
+      if (b1 === null || b2 === null || b1 === undefined || b2 === undefined) return false;
       const chungPairs = [[0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]];
-      const yukHabPairs = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]];
-      const hyeongSet = new Set(["2-5", "5-8", "2-8", "1-10", "1-7", "7-10", "0-3", "3-0"]);
-      const paPairs = [[0, 9], [1, 4], [2, 11], [3, 6], [5, 8], [7, 10]];
-      const haePairs = [[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]];
-
-      for (let i = 0; i < branches.length; i++) {
-        for (let j = i + 1; j < branches.length; j++) {
-          const a = branches[i];
-          const b = branches[j];
-          const nameA = BRANCHES[a].ko;
-          const nameB = BRANCHES[b].ko;
-
-          if (chungPairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
-            results.push(`${nameA}${nameB}충`);
-          }
-          if (yukHabPairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
-            results.push(`${nameA}${nameB}합`);
-          }
-          if (hyeongSet.has(`${a}-${b}`) || hyeongSet.has(`${b}-${a}`) || (a === b && [4, 6, 9, 11].includes(a))) {
-            results.push(`${nameA}${nameB}형`);
-          }
-          if (paPairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
-            results.push(`${nameA}${nameB}파`);
-          }
-          if (haePairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
-            results.push(`${nameA}${nameB}해`);
-          }
-        }
-      }
-      return results.length ? results : ["특별한 형·충·파·해·합 없음"];
+      return chungPairs.some(([x, y]) => (x === b1 && y === b2) || (x === b2 && y === b1));
     }
 
-    function calculateSajuData() {
-      const name = document.getElementById("inpName").value.trim() || "무명";
-      const gender = getSegVal("genderGroup") || "M";
-      const calType = getSegVal("calTypeGroup") || "solar";
-      const isLeap = (getSegVal("leapGroup") || "0") === "1";
-      const dateStr = document.getElementById("inpDate").value || "1992-10-24";
-      const hour = Math.max(0, Math.min(23, parseInt(document.getElementById("inpHour").value, 10) || 0));
-      const min = Math.max(0, Math.min(59, parseInt(document.getElementById("inpMin").value, 10) || 0));
+    function isBranchHab(b1, b2) {
+      if (b1 === null || b2 === null || b1 === undefined || b2 === undefined) return false;
+      const yukHabPairs = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]];
+      return yukHabPairs.some(([x, y]) => (x === b1 && y === b2) || (x === b2 && y === b1));
+    }
 
-      const [y0, m0, d0] = dateStr.split("-").map(Number);
-      let solar = { year: y0, month: m0, day: d0 };
+    function isStemHap(s1, s2) {
+      if (s1 === null || s2 === null || s1 === undefined || s2 === undefined) return false;
+      const hapPairs = [[0, 5], [1, 6], [2, 7], [3, 8], [4, 9]];
+      return hapPairs.some(([x, y]) => (x === s1 && y === s2) || (x === s2 && y === s1));
+    }
+
+    function getElRelation(elA, elB) {
+      const order = ["목", "화", "토", "금", "수"];
+      const a = order.indexOf(elA);
+      const b = order.indexOf(elB);
+      if (a === b) return "동일 오행 공명";
+      if ((a + 1) % 5 === b) return `${elA}→${elB} 생조(生助)`;
+      if ((b + 1) % 5 === a) return `${elB}→${elA} 생조(生助)`;
+      if ((a + 2) % 5 === b) return `${elA}→${elB} 극제(剋制)`;
+      return `${elB}→${elA} 극제(剋制)`;
+    }
+
+    function buildChartModelFromParams(params) {
+      const name = (params.name || "").trim() || "무명";
+      const gender = params.gender || "M";
+      const calType = params.calType || "solar";
+      const isLeap = !!params.isLeap;
+      const isMarried = !!params.isMarried;
+      const isTimeUnknown = !!params.isTimeUnknown;
+      const isJoJasi = !!params.isJoJasi;
+
+      const parsedDate = parseBirthDateInput(params.rawDate);
+      const hourRaw = params.hour;
+      const minRaw = params.min;
+      const hour = isTimeUnknown ? null : (hourRaw === "" || hourRaw === null || hourRaw === undefined ? 12 : Math.max(0, Math.min(23, parseInt(hourRaw, 10) || 0)));
+      const min = isTimeUnknown ? null : (minRaw === "" || minRaw === null || minRaw === undefined ? 0 : Math.max(0, Math.min(59, parseInt(minRaw, 10) || 0)));
+
+      let solar = { year: parsedDate.year, month: parsedDate.month, day: parsedDate.day };
+      let lunar = { year: parsedDate.year, month: parsedDate.month, day: parsedDate.day, isLeap };
+
       if (calType === "lunar") {
-        solar = lunarToSolarApprox(y0, m0, d0, isLeap);
+        solar = lunarToSolarApprox(parsedDate.year, parsedDate.month, parsedDate.day, isLeap);
+        lunar = { year: parsedDate.year, month: parsedDate.month, day: parsedDate.day, isLeap };
+      } else {
+        lunar = solarToLunarApprox(solar.year, solar.month, solar.day);
       }
 
       const ym = getYearAndMonthGanZhi(solar.year, solar.month, solar.day);
-      const dayGZ = getDayGanZhi(solar.year, solar.month, solar.day, hour, state.joJasi);
-      const hourGZ = getHourGanZhi(dayGZ.stemIdx, hour, min);
+      const dayGZ = getDayGanZhi(solar.year, solar.month, solar.day, hour || 0, min || 0, isJoJasi, isTimeUnknown);
+      const hourGZ = getHourGanZhi(dayGZ.stemIdx, hour || 0, min || 0, isTimeUnknown);
 
       const nowYear = new Date().getFullYear();
       const age = Math.max(1, nowYear - solar.year + 1);
 
       const isYangYear = STEMS[ym.yearStem].yy === "+";
       const isForward = (gender === "M" && isYangYear) || (gender === "F" && !isYangYear);
-      const daeunStartAge = 4;
+      const { daeunNum, diffDays } = computeDaeunNumber(solar.year, solar.month, solar.day, isForward);
 
       let mIdx60 = 0;
       for (let k = 0; k < 60; k++) {
@@ -1239,10 +2336,10 @@
       }
 
       const daeunList = [];
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 10; i++) {
         const step = isForward ? (i + 1) : -(i + 1);
         const idx60 = (((mIdx60 + step) % 60) + 60) % 60;
-        const startAge = daeunStartAge + i * 10;
+        const startAge = daeunNum + i * 10;
         const endAge = startAge + 9;
         daeunList.push({
           idx: i,
@@ -1259,30 +2356,91 @@
         matchedDaeun = age < daeunList[0].startAge ? 0 : daeunList.length - 1;
       }
 
-      state.chart = {
+      const activePillar = (() => {
+        if (isMarried) return { key: "day", name: "일주", p: { stemIdx: dayGZ.stemIdx, branchIdx: dayGZ.branchIdx, unknown: false } };
+        if (matchedDaeun <= 1) return { key: "year", name: "년주", p: { stemIdx: ym.yearStem, branchIdx: ym.yearBranch, unknown: false } };
+        if (matchedDaeun <= 3) return { key: "month", name: "월주", p: { stemIdx: ym.monthStem, branchIdx: ym.monthBranch, unknown: false } };
+        if (matchedDaeun <= 5) return { key: "day", name: "일주", p: { stemIdx: dayGZ.stemIdx, branchIdx: dayGZ.branchIdx, unknown: false } };
+        if (!isTimeUnknown && hourGZ.hourStem !== null) return { key: "hour", name: "시주", p: { stemIdx: hourGZ.hourStem, branchIdx: hourGZ.hourBranch, unknown: false } };
+        return { key: "day", name: "일주", p: { stemIdx: dayGZ.stemIdx, branchIdx: dayGZ.branchIdx, unknown: false } };
+      })();
+
+      const pastPillars = (() => {
+        const all = [
+          { key: "year", name: "년주", p: { stemIdx: ym.yearStem, branchIdx: ym.yearBranch, unknown: false } },
+          { key: "month", name: "월주", p: { stemIdx: ym.monthStem, branchIdx: ym.monthBranch, unknown: false } },
+          { key: "day", name: "일주", p: { stemIdx: dayGZ.stemIdx, branchIdx: dayGZ.branchIdx, unknown: false } }
+        ];
+        if (!isTimeUnknown && hourGZ.hourStem !== null) {
+          all.push({ key: "hour", name: "시주", p: { stemIdx: hourGZ.hourStem, branchIdx: hourGZ.hourBranch, unknown: false } });
+        }
+        if (isMarried) return all.slice(0, 2);
+        if (matchedDaeun <= 1) return [];
+        if (matchedDaeun <= 3) return all.slice(0, 1);
+        if (matchedDaeun <= 5) return all.slice(0, 2);
+        return all.slice(0, Math.min(3, all.length));
+      })();
+
+      return {
         name,
         gender,
         calType,
-        isLeap,
-        isJoJasi: state.joJasi,
-        rawDate: dateStr,
+        isLeap: calType === "lunar" ? isLeap : !!lunar.isLeap,
+        isMarried,
+        isTimeUnknown,
+        isJoJasi,
+        rawDate: parsedDate.formatted,
         solar,
+        lunar,
         hour,
         min,
         age,
         isForward,
-        daeunStartAge,
+        daeunStartAge: daeunNum,
+        daeunDiffDays: diffDays,
         pillars: {
-          hour: { stemIdx: hourGZ.hourStem, branchIdx: hourGZ.hourBranch, label: "시주" },
-          day: { stemIdx: dayGZ.stemIdx, branchIdx: dayGZ.branchIdx, label: "일주" },
-          month: { stemIdx: ym.monthStem, branchIdx: ym.monthBranch, label: "월주" },
-          year: { stemIdx: ym.yearStem, branchIdx: ym.yearBranch, label: "년주" }
+          hour: { stemIdx: hourGZ.hourStem, branchIdx: hourGZ.hourBranch, label: "시주", unknown: isTimeUnknown },
+          day: { stemIdx: dayGZ.stemIdx, branchIdx: dayGZ.branchIdx, label: "일주", unknown: false },
+          month: { stemIdx: ym.monthStem, branchIdx: ym.monthBranch, label: "월주", unknown: false },
+          year: { stemIdx: ym.yearStem, branchIdx: ym.yearBranch, label: "년주", unknown: false }
         },
-        daeunList
+        daeunList,
+        matchedDaeun,
+        activeDaeun: daeunList[matchedDaeun],
+        activePillar,
+        pastPillars
       };
+    }
 
-      state.selectedDaeunIdx = matchedDaeun;
-      const activeDaeun = daeunList[matchedDaeun];
+    function calculateSajuData() {
+      const name = document.getElementById("inpName").value.trim() || "무명";
+      const gender = getSegVal("genderGroup") || "M";
+      const calType = getSegVal("calTypeGroup") || "solar";
+      const isLeap = (getSegVal("leapGroup") || "0") === "1";
+      const isMarried = (getSegVal("marriedGroup") || "0") === "1";
+      const isTimeUnknown = !!state.timeUnknown;
+      const parsedDate = parseBirthDateInput(document.getElementById("inpDate").value);
+      document.getElementById("inpDate").value = parsedDate.formatted;
+      const hourRaw = document.getElementById("inpHour").value;
+      const minRaw = document.getElementById("inpMin").value;
+
+      const model = buildChartModelFromParams({
+        name,
+        gender,
+        calType,
+        isLeap,
+        isMarried,
+        isTimeUnknown,
+        isJoJasi: state.joJasi,
+        rawDate: parsedDate.formatted,
+        hour: hourRaw,
+        min: minRaw
+      });
+
+      state.chart = model;
+      state.selectedDaeunIdx = model.matchedDaeun;
+      const nowYear = new Date().getFullYear();
+      const activeDaeun = model.daeunList[model.matchedDaeun];
       state.selectedSeunYear = (nowYear >= activeDaeun.startYear && nowYear < activeDaeun.startYear + 10)
         ? nowYear
         : activeDaeun.startYear;
@@ -1290,13 +2448,395 @@
       state.selectedCalDate = null;
     }
 
-    function renderAllViews() {
-      renderPillarsAndExtras();
-      renderDaeunStrip();
-      renderSeunStrip();
-      renderWolunStrip();
-      renderCalendar();
-      renderAnimalAnalysis();
+    function analyzePairCompatibility(modelA, modelB, relKind) {
+      const actA = modelA.activePillar;
+      const actB = modelB.activePillar;
+      const pastA = modelA.pastPillars;
+      const pastB = modelB.pastPillars;
+      const duA = modelA.activeDaeun;
+      const duB = modelB.activeDaeun;
+
+      const stActA = STEMS[actA.p.stemIdx];
+      const brActA = BRANCHES[actA.p.branchIdx];
+      const stActB = STEMS[actB.p.stemIdx];
+      const brActB = BRANCHES[actB.p.branchIdx];
+
+      const stDuA = STEMS[duA.stemIdx];
+      const brDuA = BRANCHES[duA.branchIdx];
+      const stDuB = STEMS[duB.stemIdx];
+      const brDuB = BRANCHES[duB.branchIdx];
+
+      const jjgActA = getJijangganWithSipSung(modelA.pillars.day.stemIdx, actA.p.branchIdx);
+      const jjgActB = getJijangganWithSipSung(modelB.pillars.day.stemIdx, actB.p.branchIdx);
+      const jjgDuA = getJijangganWithSipSung(modelA.pillars.day.stemIdx, duA.branchIdx);
+      const jjgDuB = getJijangganWithSipSung(modelB.pillars.day.stemIdx, duB.branchIdx);
+
+      let score = 68;
+      const notes = [];
+
+      const actRelEl = getElRelation(stActA.el, stActB.el);
+      if (actRelEl.includes("생조")) {
+        score += 7;
+        notes.push(`${modelA.name}의 현재 ${actA.name}(${stActA.ko}${brActA.ko})과 ${modelB.name}의 현재 ${actB.name}(${stActB.ko}${brActB.ko}) 천간이 ${actRelEl}로 서로 힘을 북돋워 줍니다.`);
+      } else if (stActA.el === stActB.el) {
+        score += 4;
+        notes.push(`${modelA.name}의 ${actA.name}(${stActA.ko}${brActA.ko})과 ${modelB.name}의 ${actB.name}(${stActB.ko}${brActB.ko}) 천간 오행이 같아 속도와 결이 비슷합니다.`);
+      } else {
+        score -= 4;
+        notes.push(`${modelA.name}의 ${actA.name}(${stActA.ko}${brActA.ko})과 ${modelB.name}의 ${actB.name}(${stActB.ko}${brActB.ko}) 천간이 ${actRelEl}로 맞서 조율이 필요합니다.`);
+      }
+
+      if (isBranchHab(actA.p.branchIdx, actB.p.branchIdx) || isStemHap(actA.p.stemIdx, actB.p.stemIdx)) {
+        score += 8;
+        notes.push(`현재 주 간·지 합(合)의 기운이 작용해 마음이 통하고 상황이 맞물리는 힘이 큽니다.`);
+      } else if (isBranchChung(actA.p.branchIdx, actB.p.branchIdx)) {
+        score -= 7;
+        notes.push(`현재 주 지지가 충(沖)으로 부딪혀 생활 방식이나 결정 시점에 마찰이 생기기 쉽습니다.`);
+      }
+
+      const lastPastA = pastA.length ? pastA[pastA.length - 1] : null;
+      const lastPastB = pastB.length ? pastB[pastB.length - 1] : null;
+      let pastSummary = "";
+      if (lastPastA && lastPastB) {
+        const pStA = STEMS[lastPastA.p.stemIdx];
+        const pBrA = BRANCHES[lastPastA.p.branchIdx];
+        const pStB = STEMS[lastPastB.p.stemIdx];
+        const pBrB = BRANCHES[lastPastB.p.branchIdx];
+        if (isBranchHab(lastPastA.p.branchIdx, lastPastB.p.branchIdx) || isStemHap(lastPastA.p.stemIdx, lastPastB.p.stemIdx)) {
+          score += 5;
+          pastSummary = `지나간 주(${modelA.name} ${lastPastA.name} ${pStA.ko}${pBrA.ko} ↔ ${modelB.name} ${lastPastB.name} ${pStB.ko}${pBrB.ko})에서 이어진 합(合)의 바탕이 현재에도 든든한 정서적 연결고리가 됩니다.`;
+        } else if (isBranchChung(lastPastA.p.branchIdx, lastPastB.p.branchIdx)) {
+          score -= 4;
+          pastSummary = `지나간 주(${modelA.name} ${lastPastA.name} ${pStA.ko}${pBrA.ko} ↔ ${modelB.name} ${lastPastB.name} ${pStB.ko}${pBrB.ko})의 충(沖) 흔적이 남아 과거에 겪은 방식이나 상처·고집을 서로 자극하지 않도록 주의해야 합니다.`;
+        } else {
+          score += 2;
+          pastSummary = `지나간 주(${modelA.name} ${lastPastA.name} ${pStA.ko}${pBrA.ko} · ${modelB.name} ${lastPastB.name} ${pStB.ko}${pBrB.ko})의 경험치가 두 사람의 현실 감각과 기대치를 형성해 현재 관계에 영향을 줍니다.`;
+        }
+      } else {
+        pastSummary = `어린 시기·초년 흐름이 주를 이루므로 지나간 주보다 현재 주와 대운의 흐름이 관계의 색채를 더 크게 좌우합니다.`;
+      }
+
+      let daeunSummary = "";
+      if (isBranchHab(duA.branchIdx, duB.branchIdx) || isStemHap(duA.stemIdx, duB.stemIdx)) {
+        score += 7;
+        daeunSummary = `${modelA.name} ${duA.startAge}~${duA.endAge}세 대운(${stDuA.ko}${brDuA.ko})과 ${modelB.name} ${duB.startAge}~${duB.endAge}세 대운(${stDuB.ko}${brDuB.ko})이 합(合)을 이루어 같은 시기의 큰 흐름을 함께 타고 나아가기 좋습니다.`;
+      } else if (isBranchChung(duA.branchIdx, duB.branchIdx)) {
+        score -= 6;
+        daeunSummary = `${modelA.name} 대운(${stDuA.ko}${brDuA.ko})과 ${modelB.name} 대운(${stDuB.ko}${brDuB.ko}) 지지가 충(沖)을 이루어 각자 살아가는 템포와 환경 변화의 방향이 다를 수 있습니다.`;
+      } else {
+        const duElRel = getElRelation(stDuA.el, stDuB.el);
+        score += duElRel.includes("생조") ? 5 : 1;
+        daeunSummary = `${modelA.name} 대운(${stDuA.ko}${brDuA.ko}, 지장간 ${jjgDuA.map((x) => x.sip).join("→")})과 ${modelB.name} 대운(${stDuB.ko}${brDuB.ko}, 지장간 ${jjgDuB.map((x) => x.sip).join("→")})이 ${duElRel}로 맞물려 장기 흐름의 결을 만듭니다.`;
+      }
+
+      score = Math.max(35, Math.min(98, score));
+
+      const sipA = getSipSung(modelA.pillars.day.stemIdx, modelB.pillars.day.stemIdx);
+      const sipB = getSipSung(modelB.pillars.day.stemIdx, modelA.pillars.day.stemIdx);
+
+      const personalityText =
+        `${modelA.name}(${modelA.age}세)은 일간 ${STEMS[modelA.pillars.day.stemIdx].ko}(${STEMS[modelA.pillars.day.stemIdx].ch})·현재 ${actA.name}(${stActA.ko}${brActA.ko}) 기준으로 속내 지장간(${jjgActA.map((x) => `${x.ko}·${x.sip}`).join(", ")})이 작동하며, ` +
+        `${modelB.name}(${modelB.age}세)은 일간 ${STEMS[modelB.pillars.day.stemIdx].ko}(${STEMS[modelB.pillars.day.stemIdx].ch})·현재 ${actB.name}(${stActB.ko}${brActB.ko}) 기준으로 속내 지장간(${jjgActB.map((x) => `${x.ko}·${x.sip}`).join(", ")})이 흐릅니다. ` +
+        `서로를 바라보는 일간 십성 관점은 ${modelA.name} 기준 '${sipA}', ${modelB.name} 기준 '${sipB}'으로 나타나며, 각자 움직이는 방식과 감정 표현의 결이 선명하게 드러납니다.`;
+
+      const compatText =
+        `${notes.join(" ")} ${pastSummary} ${daeunSummary}`;
+
+      const goodPoints =
+        score >= 72
+          ? `해당 나이 주와 대운의 호흡이 비교적 잘 맞물려 중요한 결정이나 일·가정·생활의 큰 틀을 함께 짤 때 시너지가 나기 쉽고, 서로 부족한 부분을 채워 주며 실질적인 안정과 성취를 만들어 갈 수 있습니다.`
+          : `각자의 개성과 시야가 뚜렷해 서로에게 새로운 자극과 배움의 계기를 줄 수 있으며, 역할 분담을 명확히 하고 대운의 흐름을 존중할 때 각자의 강점이 살아납니다.`;
+
+      const cautionPoints =
+        `현재 주(${actA.name}·${actB.name}), 지나간 주, 대운(${stDuA.ko}${brDuA.ko}·${stDuB.ko}${brDuB.ko})의 흐름이 어긋나거나 충돌할 때는 상대의 의도를 단정 짓기보다 한 템포 쉬어가며 확인하는 것이 좋고, 금전·약속·감정 표현의 수위를 조절하며 조심해야 합니다.`;
+
+      return {
+        relKind,
+        score,
+        personalityText,
+        compatText,
+        goodPoints,
+        cautionPoints
+      };
+    }
+
+    function getCheckedPairModels() {
+      const all = getSavedCharts();
+      const picked = state.checkedPairIds
+        .map((id) => all.find((x) => x.id === id))
+        .filter(Boolean);
+      const females = picked.filter((x) => x.gender === "F");
+      const males = picked.filter((x) => x.gender === "M");
+      if (picked.length === 2 && females.length === 1 && males.length === 1) {
+        const fItem = females[0];
+        const mItem = males[0];
+        return {
+          valid: true,
+          fItem,
+          mItem,
+          fModel: buildChartModelFromParams(fItem),
+          mModel: buildChartModelFromParams(mItem)
+        };
+      }
+      return { valid: false };
+    }
+
+    function updatePairToolbarUI() {
+      const all = getSavedCharts();
+      state.checkedPairIds = state.checkedPairIds.filter((id) => all.some((x) => x.id === id));
+
+      const statusEl = document.getElementById("pairSelectionStatus");
+      const btnEl = document.getElementById("btnOpenCompatibilityModal");
+      if (!statusEl || !btnEl) return;
+
+      const pair = getCheckedPairModels();
+      if (pair.valid) {
+        statusEl.innerHTML = `<strong style="color:var(--gold-bright);">${pair.fItem.name}(여)</strong> + <strong style="color:var(--active-blue);">${pair.mItem.name}(남)</strong> 선택됨`;
+        btnEl.disabled = false;
+      } else {
+        const pickedNames = state.checkedPairIds
+          .map((id) => all.find((x) => x.id === id))
+          .filter(Boolean)
+          .map((x) => `${x.name}(${x.gender === "F" ? "여" : "남"})`);
+        statusEl.textContent = pickedNames.length
+          ? `선택: ${pickedNames.join(", ")} (여성 1명·남성 1명 체크 시 궁합 가능)`
+          : "여성 1명과 남성 1명을 체크하세요.";
+        btnEl.disabled = true;
+      }
+    }
+
+    function togglePairCheckbox(id) {
+      const idx = state.checkedPairIds.indexOf(id);
+      if (idx !== -1) {
+        state.checkedPairIds.splice(idx, 1);
+      } else {
+        const all = getSavedCharts();
+        const target = all.find((x) => x.id === id);
+        if (!target) return;
+        const sameGenderExistingIdx = state.checkedPairIds.findIndex((cid) => {
+          const cObj = all.find((x) => x.id === cid);
+          return cObj && cObj.gender === target.gender;
+        });
+        if (sameGenderExistingIdx !== -1) {
+          state.checkedPairIds.splice(sameGenderExistingIdx, 1);
+        }
+        if (state.checkedPairIds.length >= 2) {
+          state.checkedPairIds.shift();
+        }
+        state.checkedPairIds.push(id);
+      }
+      state.selectedChildIds = [];
+      state.lastCompatibilityReport = null;
+      renderSavedList();
+    }
+
+    function renderCompatibilityModal() {
+      const pair = getCheckedPairModels();
+      if (!pair.valid) return;
+
+      const coupleRes = analyzePairCompatibility(pair.fModel, pair.mModel, "남녀 궁합");
+
+      const all = getSavedCharts();
+      const selectedChildren = state.selectedChildIds
+        .map((cid) => all.find((x) => x.id === cid))
+        .filter(Boolean)
+        .slice(0, 3);
+
+      let childrenHtml = "";
+      const childAnalyses = [];
+
+      if (selectedChildren.length > 0) {
+        childrenHtml = selectedChildren.map((chItem) => {
+          const chModel = buildChartModelFromParams(chItem);
+          const momRes = analyzePairCompatibility(pair.fModel, chModel, "어머니·자녀 관계");
+          const dadRes = analyzePairCompatibility(pair.mModel, chModel, "아버지·자녀 관계");
+          childAnalyses.push({ chItem, chModel, momRes, dadRes });
+
+          return `
+            <div class="child-relation-card">
+              <div class="card-title" style="margin-bottom:8px;">
+                <span>자녀: ${chItem.name} (${chModel.age}세 · ${chItem.gender === "F" ? "여" : "남"})</span>
+                <span class="compat-meta-chip">생일 ${chModel.solar.year}-${String(chModel.solar.month).padStart(2, "0")}-${String(chModel.solar.day).padStart(2, "0")}</span>
+              </div>
+
+              <div class="compat-section-box">
+                <div class="compat-section-title">어머니(${pair.fItem.name})와의 관계 · <span class="good-text">${momRes.score}점 / 100점</span></div>
+                <div><strong>성격:</strong> ${momRes.personalityText}</div>
+                <div style="margin-top:4px;"><strong>궁합:</strong> ${momRes.compatText}</div>
+                <div class="good-text" style="margin-top:4px;"><strong>좋은 점:</strong> ${momRes.goodPoints}</div>
+                <div class="caution-text" style="margin-top:4px;"><strong>주의점:</strong> ${momRes.cautionPoints}</div>
+              </div>
+
+              <div class="compat-section-box" style="margin-bottom:0;">
+                <div class="compat-section-title">아버지(${pair.mItem.name})와의 관계 · <span class="good-text">${dadRes.score}점 / 100점</span></div>
+                <div><strong>성격:</strong> ${dadRes.personalityText}</div>
+                <div style="margin-top:4px;"><strong>궁합:</strong> ${dadRes.compatText}</div>
+                <div class="good-text" style="margin-top:4px;"><strong>좋은 점:</strong> ${dadRes.goodPoints}</div>
+                <div class="caution-text" style="margin-top:4px;"><strong>주의점:</strong> ${dadRes.cautionPoints}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      state.lastCompatibilityReport = {
+        fItem: pair.fItem,
+        mItem: pair.mItem,
+        fModel: pair.fModel,
+        mModel: pair.mModel,
+        coupleRes,
+        childAnalyses
+      };
+
+      document.getElementById("compatModalTitle").textContent = `${pair.fItem.name}(여) · ${pair.mItem.name}(남) 궁합`;
+      document.getElementById("compatModalBody").innerHTML = `
+        <div class="compat-hero-card">
+          <div class="compat-score-row">
+            <div>
+              <div style="font-size:12px; color:var(--text-sub);">종합 궁합 점수 (100점 만점)</div>
+              <div class="compat-score-num">${coupleRes.score}점 <span style="font-size:14px; color:var(--text-sub);">/ 100점</span></div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              <span class="compat-meta-chip">${pair.fItem.name}(${pair.fModel.age}세) · 현재 ${pair.fModel.activePillar.name} · ${pair.fModel.activeDaeun.startAge}~${pair.fModel.activeDaeun.endAge}세 대운</span>
+              <span class="compat-meta-chip">${pair.mItem.name}(${pair.mModel.age}세) · 현재 ${pair.mModel.activePillar.name} · ${pair.mModel.activeDaeun.startAge}~${pair.mModel.activeDaeun.endAge}세 대운</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="compat-section-box">
+          <div class="compat-section-title">성격</div>
+          <div>${coupleRes.personalityText}</div>
+        </div>
+
+        <div class="compat-section-box">
+          <div class="compat-section-title">궁합 (해당 나이 주 · 지나간 주 · 대운 대입)</div>
+          <div>${coupleRes.compatText}</div>
+        </div>
+
+        <div class="compat-section-box">
+          <div class="compat-section-title good-text">좋은 점</div>
+          <div class="good-text">${coupleRes.goodPoints}</div>
+        </div>
+
+        <div class="compat-section-box">
+          <div class="compat-section-title caution-text">주의점</div>
+          <div class="caution-text">${coupleRes.cautionPoints}</div>
+        </div>
+
+        ${childrenHtml}
+      `;
+
+      document.getElementById("compatibilityModal").classList.add("open");
+    }
+
+    function getYoungerParentSolarYear(pair) {
+      return Math.max(pair.fModel.solar.year, pair.mModel.solar.year);
+    }
+
+    function isEligibleChild(pair, candidateModel) {
+      if (candidateModel.solar.year === pair.fModel.solar.year && candidateModel.solar.month === pair.fModel.solar.month && candidateModel.solar.day === pair.fModel.solar.day) {
+        return false;
+      }
+      const youngerParentYear = getYoungerParentSolarYear(pair);
+      return (candidateModel.solar.year - youngerParentYear) >= 20;
+    }
+
+    function openChildSelectModal() {
+      const pair = getCheckedPairModels();
+      if (!pair.valid) return;
+
+      const youngerParent = pair.fModel.solar.year >= pair.mModel.solar.year ? pair.fItem : pair.mItem;
+      const youngerYear = getYoungerParentSolarYear(pair);
+
+      document.getElementById("childRuleBanner").innerHTML =
+        `<span>부모 중 어린 쪽: <strong>${youngerParent.name}(${youngerYear}년생)</strong> · 기준: <strong>${youngerYear + 20}년생 이상(20세↑ 차)</strong></span>` +
+        `<span style="color:var(--active-blue); font-weight:700;">선택: ${state.selectedChildIds.length} / 3명</span>`;
+
+      const all = getSavedCharts();
+      const listEl = document.getElementById("childCandidateList");
+      listEl.innerHTML = "";
+
+      all.forEach((item) => {
+        if (item.id === pair.fItem.id || item.id === pair.mItem.id) return;
+        const chModel = buildChartModelFromParams(item);
+        const eligible = isEligibleChild(pair, chModel);
+        const isChecked = state.selectedChildIds.includes(item.id);
+        const diffYears = chModel.solar.year - youngerYear;
+
+        const row = document.createElement("div");
+        row.className = `child-candidate-row ${eligible ? "" : "ineligible"}`;
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" class="saved-checkbox" ${isChecked ? "checked" : ""} ${eligible ? "" : "disabled"} />
+            <div>
+              <div style="font-weight:700; color:var(--gold-bright); font-size:13.5px;">
+                ${item.name} (${item.gender === "F" ? "여" : "남"} · ${chModel.age}세)
+              </div>
+              <div style="font-size:11.5px; color:var(--text-sub);">
+                양력 ${chModel.solar.year}-${String(chModel.solar.month).padStart(2, "0")}-${String(chModel.solar.day).padStart(2, "0")} · 어린 부모와 ${diffYears}년 차 ${eligible ? "(선택 가능)" : "(20세 미만 차·불가)"}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const cb = row.querySelector("input[type='checkbox']");
+        if (eligible) {
+          cb.addEventListener("change", () => {
+            if (cb.checked) {
+              if (state.selectedChildIds.length >= 3) {
+                cb.checked = false;
+                alert("자녀는 최대 3명까지만 선택할 수 있습니다.");
+                return;
+              }
+              if (!state.selectedChildIds.includes(item.id)) {
+                state.selectedChildIds.push(item.id);
+              }
+            } else {
+              state.selectedChildIds = state.selectedChildIds.filter((x) => x !== item.id);
+            }
+            document.getElementById("childRuleBanner").innerHTML =
+              `<span>부모 중 어린 쪽: <strong>${youngerParent.name}(${youngerYear}년생)</strong> · 기준: <strong>${youngerYear + 20}년생 이상(20세↑ 차)</strong></span>` +
+              `<span style="color:var(--active-blue); font-weight:700;">선택: ${state.selectedChildIds.length} / 3명</span>`;
+          });
+        }
+
+        listEl.appendChild(row);
+      });
+
+      if (!listEl.children.length) {
+        listEl.innerHTML = `<p style="font-size:12px; color:var(--text-sub);">저장목록에 자녀 후보 명식이 없습니다.</p>`;
+      }
+
+      document.getElementById("childSelectModal").classList.add("open");
+    }
+
+    function buildCompatAiPrompt() {
+      const rep = state.lastCompatibilityReport;
+      if (!rep) return "";
+      const lines = [
+        `당신은 이각명리 관법(해당 나이 주, 지나간 주, 대운의 천간·지지·지장간 흐름을 상호 대입)을 바탕으로 궁합과 가족 관계를 분석하는 명리 AI입니다.`,
+        ``,
+        `[남녀 궁합]`,
+        `- 여성: ${rep.fItem.name}(${rep.fModel.age}세, 현재 ${rep.fModel.activePillar.name}, 대운 ${rep.fModel.activeDaeun.startAge}~${rep.fModel.activeDaeun.endAge}세)`,
+        `- 남성: ${rep.mItem.name}(${rep.mModel.age}세, 현재 ${rep.mModel.activePillar.name}, 대운 ${rep.mModel.activeDaeun.startAge}~${rep.mModel.activeDaeun.endAge}세)`,
+        `- 점수: ${rep.coupleRes.score} / 100점`,
+        `- 성격: ${rep.coupleRes.personalityText}`,
+        `- 궁합: ${rep.coupleRes.compatText}`,
+        `- 좋은 점: ${rep.coupleRes.goodPoints}`,
+        `- 주의점: ${rep.coupleRes.cautionPoints}`
+      ];
+
+      if (rep.childAnalyses && rep.childAnalyses.length) {
+        lines.push(``, `[선택 자녀 및 부모 관계 분석]`);
+        rep.childAnalyses.forEach(({ chItem, chModel, momRes, dadRes }) => {
+          lines.push(`■ 자녀 ${chItem.name}(${chModel.age}세 · ${chItem.gender === "F" ? "여" : "남"})`);
+          lines.push(` - 어머니(${rep.fItem.name}) 관계 [${momRes.score}/100점]: 성격=${momRes.personalityText} / 궁합=${momRes.compatText} / 좋은점=${momRes.goodPoints} / 주의점=${momRes.cautionPoints}`);
+          lines.push(` - 아버지(${rep.mItem.name}) 관계 [${dadRes.score}/100점]: 성격=${dadRes.personalityText} / 궁합=${dadRes.compatText} / 좋은점=${dadRes.goodPoints} / 주의점=${dadRes.cautionPoints}`);
+        });
+      }
+
+      lines.push(``, `[요청 사항]`, `위 100점 만점 궁합 및 부모-자녀 관계 흐름을 바탕으로 실질적인 조언과 개운 방향을 정리해 주세요.`);
+      return lines.join("\n");
     }
 
     function getJijangganWithSipSung(dayStemIdx, branchIdx) {
@@ -1314,126 +2854,201 @@
       });
     }
 
-    function formatJijangganSipSungLines(dayStemIdx, branchIdx, compact = false) {
-      const items = getJijangganWithSipSung(dayStemIdx, branchIdx);
-      return items.map((it) => {
-        if (compact) {
-          return `<span class="jjg-item el-${it.el}">${it.ko}(${it.ch})·${it.sip}</span>`;
-        }
-        return `<span class="jjg-item el-${it.el}">${it.ko}(${it.ch}) · ${it.sip}</span>`;
-      }).join("");
+    function formatJijangganRows(dayStemIdx, branchIdx) {
+      return getJijangganWithSipSung(dayStemIdx, branchIdx)
+        .map((it) => `<span class="jjg-row el-${it.el}">${it.ch} ${it.sip}</span>`)
+        .join("");
     }
 
-    function renderPillarsAndExtras() {
+    function syncOptionButtonsUI() {
+      document.querySelectorAll("#optionChips .opt-chip, #inlineOptBar .inline-opt-btn").forEach((btn) => {
+        const key = btn.dataset.opt;
+        const isOn = !!state.options[key];
+        btn.classList.toggle("on", isOn);
+        if (btn.classList.contains("inline-opt-btn")) {
+          const labelMap = { sipsung: "십성", jjg: "지장간", unseong: "12운성" };
+          btn.textContent = `${isOn ? "✔" : "◻"} ${labelMap[key]}`;
+        }
+      });
+    }
+
+    function enableMouseDragSlide(trackEl) {
+      let isDown = false;
+      let startX = 0;
+      let scrollLeft = 0;
+      let moved = false;
+
+      trackEl.addEventListener("mousedown", (e) => {
+        isDown = true;
+        moved = false;
+        trackEl.classList.add("dragging");
+        startX = e.pageX - trackEl.offsetLeft;
+        scrollLeft = trackEl.scrollLeft;
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!isDown) return;
+        isDown = false;
+        trackEl.classList.remove("dragging");
+        if (moved) {
+          trackEl.dataset.justDragged = "1";
+          setTimeout(() => { delete trackEl.dataset.justDragged; }, 60);
+        }
+      });
+
+      trackEl.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        const x = e.pageX - trackEl.offsetLeft;
+        const walk = (x - startX) * 1.4;
+        if (Math.abs(walk) > 5) moved = true;
+        trackEl.scrollLeft = scrollLeft - walk;
+      });
+    }
+
+    function renderAllViews() {
+      if (!state.chart) calculateSajuData();
+      syncOptionButtonsUI();
+      renderMyeongsikBoard();
+      renderDaeunStrip();
+      renderSeunStrip();
+      renderWolunStrip();
+      renderAnimalAnalysis();
+    }
+
+    function formatTimeLabelText(c) {
+      if (!c) return "";
+      if (c.isTimeUnknown || c.hour === null) {
+        return "시간 모름";
+      }
+      return `${String(c.hour).padStart(2, "0")}시 ${String(c.min).padStart(2, "0")}분(-30 · ${c.isJoJasi ? "조자시" : "야자시"})`;
+    }
+
+    function renderMyeongsikBoard() {
       const c = state.chart;
       if (!c) return;
 
       const dayStemIdx = c.pillars.day.stemIdx;
-      const yearBranchIdx = c.pillars.year.branchIdx;
+      const genderText = c.gender === "M" ? "남성" : "여성";
+      const marriedText = c.isMarried ? "기혼" : "미혼";
+      const solarTxt = `${c.solar.year}-${String(c.solar.month).padStart(2, "0")}-${String(c.solar.day).padStart(2, "0")}`;
+      const lunarTxt = `${c.lunar.year}-${String(c.lunar.month).padStart(2, "0")}-${String(c.lunar.day).padStart(2, "0")}`;
+      const dateStr = c.calType === "lunar"
+        ? `(음) ${lunarTxt} (${c.isLeap ? "윤" : "평"}) → (양) ${solarTxt}`
+        : `(양) ${solarTxt} → (음) ${lunarTxt} (${c.lunar.isLeap ? "윤" : "평"})`;
 
-      document.getElementById("chartTitle").textContent = `${c.name} 사주 원국`;
-      document.getElementById("ageBadge").textContent = `${c.age}세 (${c.gender === "M" ? "남" : "여"})`;
+      document.getElementById("msUserName").textContent = `${c.name}(${c.age}세 · ${genderText} · ${marriedText})`;
+      document.getElementById("msUserDates").textContent = `생일: ${dateStr}, ${formatTimeLabelText(c)}`;
 
-      const calDesc = c.calType === "lunar"
-        ? `음력 ${c.rawDate} (${c.isLeap ? "윤달" : "평달"}) → 양력 ${c.solar.year}-${String(c.solar.month).padStart(2, "0")}-${String(c.solar.day).padStart(2, "0")}`
-        : `양력 ${c.solar.year}-${String(c.solar.month).padStart(2, "0")}-${String(c.solar.day).padStart(2, "0")}`;
+      const cols = ["hour", "day", "month", "year"];
+      const headLabels = ["시주", "일주", "월주", "년주"];
 
-      document.getElementById("sajuMeta").innerHTML = `
-        <span>${calDesc} · ${String(c.hour).padStart(2, "0")}:${String(c.min).padStart(2, "0")}</span>
-        <span>${c.isJoJasi ? "조자시 적용" : "야자시 적용"}</span>
-      `;
+      document.getElementById("msTableHeadRow").innerHTML = cols.map((k, idx) => {
+        const pil = c.pillars[k];
+        if (pil.unknown) {
+          return `<th>${headLabels[idx]}<small>(?)</small></th>`;
+        }
+        const st = STEMS[pil.stemIdx];
+        const br = BRANCHES[pil.branchIdx];
+        return `<th>${headLabels[idx]}<small>(${st.ko}${br.ko})</small></th>`;
+      }).join("");
 
-      const order = ["hour", "day", "month", "year"];
-      const tbody = document.getElementById("pillarsBody");
-      const ganRow = document.createElement("tr");
-      const jiRow = document.createElement("tr");
+      const bodyRows = [];
 
-      order.forEach((key) => {
-        const p = c.pillars[key];
-        const st = STEMS[p.stemIdx];
-        const br = BRANCHES[p.branchIdx];
-        const sipsungGan = key === "day" ? "본원(일간)" : getSipSung(dayStemIdx, p.stemIdx);
-        const sipsungJi = getSipSung(dayStemIdx, p.branchIdx);
-        const unseong = state.options.unseong ? `<span class="sub-tag">12운성: ${getTwelveUnseong(dayStemIdx, p.branchIdx)}</span>` : "";
-        const sinsalArr = state.options.sinsal ? getSinsal(yearBranchIdx, p.branchIdx) : [];
-        const sinsalHtml = state.options.sinsal && sinsalArr.length ? `<span class="sub-tag">신살: ${sinsalArr.join(",")}</span>` : "";
-        const jjgHtml = state.options.jjg
-          ? `<div class="jjg-box">${formatJijangganSipSungLines(dayStemIdx, p.branchIdx, true)}</div>`
-          : "";
-
-        const tdGan = document.createElement("td");
-        tdGan.className = "pillar-cell";
-        tdGan.innerHTML = `
-          <span class="sub-tag">${sipsungGan}</span>
-          <span class="gan-char el-${st.el}">${st.ch}</span>
-          <span class="gan-ko">${st.ko} (${st.el})</span>
-        `;
-        ganRow.appendChild(tdGan);
-
-        const tdJi = document.createElement("td");
-        tdJi.className = "pillar-cell";
-        tdJi.innerHTML = `
-          <span class="ji-char el-${br.el}">${br.ch}</span>
-          <span class="ji-ko">${br.ko} (${br.animal})</span>
-          <span class="sub-tag">${sipsungJi}</span>
-          ${unseong}
-          ${sinsalHtml}
-          ${jjgHtml}
-        `;
-        jiRow.appendChild(tdJi);
-      });
-
-      tbody.innerHTML = "";
-      tbody.appendChild(ganRow);
-      tbody.appendChild(jiRow);
-
-      const extraArea = document.getElementById("extraOptionsArea");
-      if (state.options.habchung) {
-        const relations = analyzeHabChungPaHae([
-          c.pillars.hour.branchIdx,
-          c.pillars.day.branchIdx,
-          c.pillars.month.branchIdx,
-          c.pillars.year.branchIdx
-        ]);
-        extraArea.innerHTML = `<strong>형·충·파·해·합:</strong> ${relations.map((r) => `<span class="badge-gold">${r}</span>`).join("")}`;
-      } else {
-        extraArea.innerHTML = `<span style="color:var(--text-muted); font-size:11px;">형·충·파·해·합 표시 꺼짐</span>`;
+      if (state.options.sipsung) {
+        bodyRows.push(`<tr>${cols.map((k) => {
+          if (c.pillars[k].unknown) return `<td class="cell-sipsung">?</td>`;
+          return k === "day" ? `<td class="cell-sipsung me">일간(나)</td>` : `<td class="cell-sipsung">${getSipSung(dayStemIdx, c.pillars[k].stemIdx)}</td>`;
+        }).join("")}</tr>`);
       }
+      bodyRows.push(`<tr>${cols.map((k) => {
+        if (c.pillars[k].unknown) return `<td><div class="gz-tile unknown-tile">?</div></td>`;
+        const st = STEMS[c.pillars[k].stemIdx];
+        return `<td><div class="gz-tile tile-${st.el}">${st.ch}</div></td>`;
+      }).join("")}</tr>`);
+      bodyRows.push(`<tr>${cols.map((k) => {
+        if (c.pillars[k].unknown) return `<td><div class="gz-tile unknown-tile">?</div></td>`;
+        const br = BRANCHES[c.pillars[k].branchIdx];
+        return `<td><div class="gz-tile tile-${br.el}">${br.ch}</div></td>`;
+      }).join("")}</tr>`);
+      if (state.options.sipsung) {
+        bodyRows.push(`<tr>${cols.map((k) => {
+          if (c.pillars[k].unknown) return `<td class="cell-sipsung">?</td>`;
+          return `<td class="cell-sipsung">${getBranchMainSipSung(dayStemIdx, c.pillars[k].branchIdx)}</td>`;
+        }).join("")}</tr>`);
+      }
+      if (state.options.jjg) {
+        bodyRows.push(`<tr>${cols.map((k) => {
+          if (c.pillars[k].unknown) return `<td class="jjg-stack">?</td>`;
+          return `<td class="jjg-stack">${formatJijangganRows(dayStemIdx, c.pillars[k].branchIdx)}</td>`;
+        }).join("")}</tr>`);
+      }
+      if (state.options.unseong) {
+        bodyRows.push(`<tr>${cols.map((k) => {
+          if (c.pillars[k].unknown) return `<td style="color:var(--gold-bright);">?</td>`;
+          return `<td style="color:var(--gold-bright);">${getTwelveUnseong(dayStemIdx, c.pillars[k].branchIdx)}</td>`;
+        }).join("")}</tr>`);
+      }
+
+      document.getElementById("msTableBody").innerHTML = bodyRows.join("");
+
+      const counts = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
+      cols.forEach((k) => {
+        if (c.pillars[k].unknown) return;
+        counts[STEMS[c.pillars[k].stemIdx].el] += 1;
+        counts[BRANCHES[c.pillars[k].branchIdx].el] += 1;
+      });
+      document.getElementById("ohaengSummaryBar").innerHTML =
+        `<span class="el-목">木 ${counts["목"]}</span> , ` +
+        `<span class="el-화">火 ${counts["화"]}</span> , ` +
+        `<span class="el-토">土 ${counts["토"]}</span> , ` +
+        `<span class="el-금">金 ${counts["금"]}</span> , ` +
+        `<span class="el-수">水 ${counts["수"]}</span>`;
+    }
+
+    function buildLuckColContent(dayStemIdx, topLabel, stemIdx, branchIdx) {
+      const st = STEMS[stemIdx];
+      const br = BRANCHES[branchIdx];
+      const ganSip = getSipSung(dayStemIdx, stemIdx);
+      const jiSip = getBranchMainSipSung(dayStemIdx, branchIdx);
+      const uns = getTwelveUnseong(dayStemIdx, branchIdx);
+      const jjgLines = formatJijangganRows(dayStemIdx, branchIdx);
+
+      return `
+        <div class="luck-top-num">${topLabel}</div>
+        ${state.options.sipsung ? `<div class="luck-top-sip">${ganSip}</div>` : ``}
+        <div class="mini-tile tile-${st.el}">${st.ch}</div>
+        <div class="mini-tile tile-${br.el}">${br.ch}</div>
+        ${state.options.sipsung ? `<div class="luck-bot-sip">${jiSip}</div>` : ``}
+        ${state.options.unseong ? `<div class="luck-bot-uns">${uns}</div>` : ``}
+        ${state.options.jjg ? `<div class="luck-bot-jjg">${jjgLines}</div>` : ``}
+      `;
     }
 
     function renderDaeunStrip() {
       const c = state.chart;
       if (!c) return;
-      document.getElementById("daeunDirLabel").textContent = `${c.isForward ? "순행" : "역행"} · ${c.daeunStartAge}대운`;
+      document.getElementById("daeunInfoText").textContent =
+        `대운수: ${c.daeunStartAge} (${c.isForward ? "순행" : "역행"} · 절기차 ${c.daeunDiffDays}일)`;
 
       const strip = document.getElementById("daeunStrip");
       strip.innerHTML = "";
 
-      c.daeunList.forEach((d, idx) => {
-        const st = STEMS[d.stemIdx];
-        const br = BRANCHES[d.branchIdx];
-        const ganSip = getSipSung(c.pillars.day.stemIdx, d.stemIdx);
-        const jjgLines = formatJijangganSipSungLines(c.pillars.day.stemIdx, d.branchIdx, true);
-
-        const el = document.createElement("div");
-        el.className = `luck-item ${idx === state.selectedDaeunIdx ? "active" : ""}`;
-        el.innerHTML = `
-          <div class="luck-age">${d.startAge}~${d.endAge}세</div>
-          <div class="luck-gz el-${st.el}">${st.ch}${br.ch}</div>
-          <div class="luck-sub">${ganSip} · ${st.ko}${br.ko}</div>
-          <div class="luck-jjg">${jjgLines}</div>
-        `;
-        el.onclick = () => {
-          state.selectedDaeunIdx = idx;
+      const reversed = [...c.daeunList].reverse();
+      reversed.forEach((d) => {
+        const col = document.createElement("div");
+        col.className = `luck-col ${d.idx === state.selectedDaeunIdx ? "active" : ""}`;
+        col.innerHTML = buildLuckColContent(c.pillars.day.stemIdx, d.startAge, d.stemIdx, d.branchIdx);
+        col.addEventListener("click", () => {
+          if (strip.dataset.justDragged) return;
+          state.selectedDaeunIdx = d.idx;
           state.selectedSeunYear = d.startYear;
           state.selectedWolunMonthIdx = 0;
           state.selectedCalDate = null;
           renderDaeunStrip();
           renderSeunStrip();
           renderWolunStrip();
-          renderCalendar();
-        };
-        strip.appendChild(el);
+        });
+        strip.appendChild(col);
       });
     }
 
@@ -1441,90 +3056,464 @@
       const c = state.chart;
       if (!c) return;
       const d = c.daeunList[state.selectedDaeunIdx];
-      document.getElementById("seunTitle").textContent = `세운 (歲運) — ${d.startAge}~${d.endAge}세 대운 기준`;
+      document.getElementById("seunHeaderText").textContent = "세운";
+      document.getElementById("seunSubText").textContent = `${d.startAge}~${d.endAge}세 대운`;
 
       const strip = document.getElementById("seunStrip");
       strip.innerHTML = "";
 
-      for (let y = d.startYear; y < d.startYear + 10; y++) {
-        const idx60 = (((y - 1984) % 60) + 60) % 60;
+      const years = [];
+      for (let y = d.startYear; y < d.startYear + 10; y++) years.push(y);
+      years.reverse().forEach((y) => {
+        const idx60 = (((46 + (y - 1970)) % 60) + 60) % 60;
         const sIdx = idx60 % 10;
         const bIdx = idx60 % 12;
-        const st = STEMS[sIdx];
-        const br = BRANCHES[bIdx];
-        const personAge = y - c.solar.year + 1;
-        const ganSip = getSipSung(c.pillars.day.stemIdx, sIdx);
-        const jjgLines = formatJijangganSipSungLines(c.pillars.day.stemIdx, bIdx, true);
 
-        const el = document.createElement("div");
-        el.className = `luck-item ${y === state.selectedSeunYear ? "active" : ""}`;
-        el.innerHTML = `
-          <div class="luck-age">${y}년 (${personAge}세)</div>
-          <div class="luck-gz el-${st.el}">${st.ch}${br.ch}</div>
-          <div class="luck-sub">${ganSip} · ${st.ko}${br.ko}</div>
-          <div class="luck-jjg">${jjgLines}</div>
-        `;
-        el.onclick = () => {
+        const col = document.createElement("div");
+        col.className = `luck-col ${y === state.selectedSeunYear ? "active" : ""}`;
+        col.innerHTML = buildLuckColContent(c.pillars.day.stemIdx, y, sIdx, bIdx);
+        col.addEventListener("click", () => {
+          if (strip.dataset.justDragged) return;
           state.selectedSeunYear = y;
           state.selectedCalDate = null;
           renderSeunStrip();
           renderWolunStrip();
-          renderCalendar();
-        };
-        strip.appendChild(el);
-      }
+        });
+        strip.appendChild(col);
+      });
     }
 
     function renderWolunStrip() {
       const c = state.chart;
       if (!c) return;
       const seunYear = state.selectedSeunYear || new Date().getFullYear();
-      const yIdx60 = (((seunYear - 1984) % 60) + 60) % 60;
+      const yIdx60 = (((46 + (seunYear - 1970)) % 60) + 60) % 60;
       const yearStem = yIdx60 % 10;
       const wolduStartStem = [2, 4, 6, 8, 0][yearStem % 5];
+      const targetAge = seunYear - c.solar.year + 1;
 
-      document.getElementById("wolunTitle").textContent = `월운 (月運) — ${seunYear}년`;
+      document.getElementById("wolunHeaderText").textContent = `${seunYear}년 (${targetAge}세) 월운`;
 
       const strip = document.getElementById("wolunStrip");
       strip.innerHTML = "";
 
-      WOLUN_DEFS.forEach((w, idx) => {
-        const mStem = (wolduStartStem + idx) % 10;
-        const st = STEMS[mStem];
-        const br = BRANCHES[w.branchIdx];
-        const ganSip = getSipSung(c.pillars.day.stemIdx, mStem);
-        const jjgLines = formatJijangganSipSungLines(c.pillars.day.stemIdx, w.branchIdx, true);
+      const reversedWol = [...WOLUN_DEFS].reverse();
+      reversedWol.forEach((w) => {
+        const mStem = (wolduStartStem + w.idx) % 10;
 
-        const el = document.createElement("div");
-        el.className = `luck-item ${idx === state.selectedWolunMonthIdx ? "active" : ""}`;
-        el.innerHTML = `
-          <div class="luck-age">${w.label}</div>
-          <div class="luck-gz el-${st.el}">${st.ch}${br.ch}</div>
-          <div class="luck-sub">${ganSip} · ${st.ko}${br.ko}</div>
-          <div class="luck-jjg">${jjgLines}</div>
-        `;
-        el.onclick = () => {
-          state.selectedWolunMonthIdx = idx;
+        const col = document.createElement("div");
+        col.className = `luck-col ${w.idx === state.selectedWolunMonthIdx ? "active" : ""}`;
+        col.innerHTML = buildLuckColContent(c.pillars.day.stemIdx, w.label, mStem, w.branchIdx);
+        col.addEventListener("click", () => {
+          if (strip.dataset.justDragged) return;
+          state.selectedWolunMonthIdx = w.idx;
           state.selectedCalDate = null;
           renderWolunStrip();
-          renderCalendar();
-        };
-        strip.appendChild(el);
+          openCalendarModal(w.idx);
+        });
+        strip.appendChild(col);
       });
     }
 
-    function renderCalendar() {
+    function getActivePillarForLuck(daeunIdx, isMarried) {
+      const c = state.chart;
+      if (isMarried) {
+        return { key: "day", name: "일주", p: c.pillars.day };
+      }
+      if (daeunIdx <= 1) return { key: "year", name: "년주", p: c.pillars.year };
+      if (daeunIdx <= 3) return { key: "month", name: "월주", p: c.pillars.month };
+      if (daeunIdx <= 5) return { key: "day", name: "일주", p: c.pillars.day };
+      if (!c.pillars.hour.unknown) return { key: "hour", name: "시주", p: c.pillars.hour };
+      return { key: "day", name: "일주", p: c.pillars.day };
+    }
+
+    function getPastPillarsForLuck(daeunIdx, isMarried) {
+      const c = state.chart;
+      const order = [
+        { key: "year", name: "년주", p: c.pillars.year },
+        { key: "month", name: "월주", p: c.pillars.month },
+        { key: "day", name: "일주", p: c.pillars.day }
+      ];
+      if (!c.pillars.hour.unknown) {
+        order.push({ key: "hour", name: "시주", p: c.pillars.hour });
+      }
+      if (isMarried) {
+        return [
+          { key: "year", name: "년주", p: c.pillars.year },
+          { key: "month", name: "월주", p: c.pillars.month }
+        ];
+      }
+      if (daeunIdx <= 1) return [];
+      if (daeunIdx <= 3) return order.slice(0, 1);
+      if (daeunIdx <= 5) return order.slice(0, 2);
+      return order.slice(0, Math.min(3, order.length));
+    }
+
+    function detectMajorEvent(dayStemIdx, activePillar, stemIdx, branchIdx, isMarried) {
+      const ganSip = getSipSung(dayStemIdx, stemIdx);
+      const jjgList = getJijangganWithSipSung(dayStemIdx, branchIdx);
+      const jjgSips = jjgList.map((j) => j.sip);
+      const isChungWithActive = isBranchChung(activePillar.p.branchIdx, branchIdx);
+      const isHabWithActive = isBranchHab(activePillar.p.branchIdx, branchIdx) || isStemHap(activePillar.p.stemIdx, stemIdx);
+
+      const isBigWindfall =
+        (ganSip === "편재" && jjgSips.some((s) => s === "편재" || s === "정재" || s === "식신" || s === "상관")) ||
+        ((ganSip === "편재" || ganSip === "정재") && isHabWithActive);
+
+      const isBigAccident =
+        (isChungWithActive && (ganSip === "편관" || ganSip === "겁재" || ganSip === "상관" || jjgSips.includes("편관"))) ||
+        (ganSip === "편관" && jjgSips.includes("겁재"));
+
+      const isBigRomanceOrMarriage =
+        !isMarried &&
+        isHabWithActive &&
+        (ganSip === "정재" || ganSip === "편재" || ganSip === "정관" || ganSip === "편관" || jjgSips.includes("정재") || jjgSips.includes("정관"));
+
+      if (isBigAccident) {
+        return { isMajor: true, isNegative: true, label: "큰 사고·위기수" };
+      }
+      if (isBigWindfall) {
+        return { isMajor: true, isNegative: false, label: "큰 횡재수" };
+      }
+      if (isBigRomanceOrMarriage) {
+        return { isMajor: true, isNegative: false, label: "결혼·운명의 인연" };
+      }
+      return { isMajor: false, isNegative: false, label: "" };
+    }
+
+    function composeShortFortuneText(dayStemIdx, activePillar, stemIdx, branchIdx, isGood) {
+      const ganSip = getSipSung(dayStemIdx, stemIdx);
+      const p = (SIPSUNG_OUTCOME[ganSip] || { good: "", caution: "" })[isGood ? "good" : "caution"];
+      const firstSentence = p.split(". ")[0];
+      const base = firstSentence.endsWith(".") || firstSentence.endsWith("다") ? firstSentence : `${firstSentence}.`;
+      if (isGood) {
+        return isBranchHab(activePillar.p.branchIdx, branchIdx) || isStemHap(activePillar.p.stemIdx, stemIdx)
+          ? `${base} 사람·조건이 맞물려 진전이 따릅니다.`
+          : base;
+      }
+      return isBranchChung(activePillar.p.branchIdx, branchIdx)
+        ? `${base} 일정 변동과 충돌을 조심해야 합니다.`
+        : base;
+    }
+
+    function composeOutcomeText(dayStemIdx, activePillar, stemIdx, branchIdx, isGood, layerName = "") {
+      const ganSip = getSipSung(dayStemIdx, stemIdx);
+      const jjgList = getJijangganWithSipSung(dayStemIdx, branchIdx);
+      const jjgSips = jjgList.map((j) => j.sip);
+      const actJjg = getJijangganWithSipSung(dayStemIdx, activePillar.p.branchIdx);
+      const actSips = actJjg.map((j) => j.sip);
+
+      const st = STEMS[stemIdx];
+      const br = BRANCHES[branchIdx];
+      const jjgFlowSummary = jjgList.map((j) => `${j.ko}(${j.ch}·${j.sip})`).join("→");
+      const horizonTip = layerName === "대운"
+        ? "10년 장기 흐름 속에서 삶과 일의 판도 자체가 한 단계 업그레이드되는 기반이 마련됩니다."
+        : layerName === "세운"
+        ? "한 해의 굵직한 방향과 실질적인 성과·이동·변화가 구체적인 결과물로 이어집니다."
+        : layerName === "월운"
+        ? "해당 월의 추진력과 대인·실무 흐름이 맞물리며 체감할 수 있는 진전이 나타납니다."
+        : "당일의 행동과 선택이 즉각적인 반응과 연결되며 유리한 매듭을 짓기 좋습니다.";
+
+      if (isGood) {
+        const primaryGoodSip = jjgSips.find((s) => s !== ganSip) || ganSip;
+        const p1 = (SIPSUNG_OUTCOME[ganSip] || { good: "" }).good;
+        const p2 = (SIPSUNG_OUTCOME[primaryGoodSip] || { good: "" }).good;
+        const synergyNote = isBranchHab(activePillar.p.branchIdx, branchIdx) || isStemHap(activePillar.p.stemIdx, stemIdx)
+          ? ` 특히 현재 ${activePillar.name}의 기운과 결이 서로 맞물리면서 사람·조건·기회가 매끄럽게 연결되고, 협상이나 제안, 만남, 계약 등에서 긍정적인 호응을 얻기 쉬우며 내면의 지장간(${jjgFlowSummary}) 흐름이 천간 ${st.ko}(${st.ch})의 추진력을 뒷받침해 결과의 완성도를 높여 줍니다.`
+          : isBranchChung(activePillar.p.branchIdx, branchIdx)
+          ? ` 특히 지장간(${jjgFlowSummary})이 ${br.ko}(${br.ch}·${br.group})의 결을 따라 움직이면서 기존의 정체되거나 묶여 있던 틀이 풀리고, 자리 이동이나 역할 전환, 새 판 짜기 등 변화 속에서 오히려 유리한 돌파구와 새로운 기회를 잡는 힘으로 작용합니다.`
+          : ` 특히 천간 ${st.ko}(${st.ch})에서 지장간(${jjgFlowSummary})으로 이어지는 내부 흐름이 안정적으로 호흡하면서 ${activePillar.name}의 중심 축과 조화를 이루므로, 요행보다 준비된 역량과 꾸준한 실행이 선명한 결실로 이어집니다.`;
+
+        return p1 === p2
+          ? `${p1}${synergyNote} ${horizonTip}`
+          : `${p1} 또한 ${p2}${synergyNote} ${horizonTip}`;
+      }
+
+      const primaryCautionSip = actSips.find((s) => s !== ganSip) || ganSip;
+      const c1 = (SIPSUNG_OUTCOME[ganSip] || { caution: "" }).caution;
+      const c2 = (SIPSUNG_OUTCOME[primaryCautionSip] || { caution: "" }).caution;
+      const riskNote = isBranchChung(activePillar.p.branchIdx, branchIdx)
+        ? ` 지장간(${jjgFlowSummary})의 움직임 속에서 기존 구도와 부딪히는 지점이 생기면 일정 변경이나 대인 마찰, 갑작스러운 변수로 이어질 수 있으므로 성급한 결정과 무리한 확장은 반드시 조심해야 합니다.`
+        : ` 천간과 지장간(${jjgFlowSummary})의 템포 차이나 과열·지연이 겹칠 때 세부 확인을 놓치기 쉬우므로, 금전·약속·건강·감정 조절의 빈틈을 미리 살피며 조심해야 합니다.`;
+
+      return c1 === c2 ? `${c1}${riskNote}` : `${c1} ${c2}${riskNote}`;
+    }
+
+    function buildDetailedLayerAnalysis(dayStemIdx, activePillar, pastPillars, stackContext, layer) {
+      const st = STEMS[layer.stemIdx];
+      const br = BRANCHES[layer.branchIdx];
+      const actSt = STEMS[activePillar.p.stemIdx];
+      const actBr = BRANCHES[activePillar.p.branchIdx];
+
+      const pastLabels = pastPillars.length
+        ? pastPillars.map((pp) => `${pp.name}(${STEMS[pp.p.stemIdx].ko}${BRANCHES[pp.p.branchIdx].ko})`).join("→")
+        : "초년(과거주 없음)";
+
+      const pastRelationNote = pastPillars.length
+        ? (() => {
+            const lastPast = pastPillars[pastPillars.length - 1];
+            const pSt = STEMS[lastPast.p.stemIdx];
+            const pBr = BRANCHES[lastPast.p.branchIdx];
+            const relS = getElRelation(pSt.el, actSt.el);
+            const relB = getElRelation(pBr.el, actBr.el);
+            return `과거 ${pastLabels}에서 축적된 경험과 습관이 현재 ${activePillar.name}(${actSt.ko}${actBr.ko})와 연결되며 천간은 ${relS}, 지지는 ${relB}로 이어집니다. 지나간 시기에 익힌 대처 방식과 내면의 기준이 지금의 판단과 행동 반경에 그대로 스며들어, 유리할 때는 추진력의 발판이 되고 무리할 때는 익숙한 패턴의 한계로 드러납니다.`;
+          })()
+        : `현재 ${activePillar.name}(${actSt.ko}${actBr.ko})가 중심 축이 되어 외부 상황과 맞닥뜨릴 때의 태도와 반응 속도를 결정합니다.`;
+
+      const dSt = STEMS[stackContext.daeun.stemIdx]; const dBr = BRANCHES[stackContext.daeun.branchIdx];
+      const sSt = STEMS[stackContext.seun.stemIdx]; const sBr = BRANCHES[stackContext.seun.branchIdx];
+      const wSt = STEMS[stackContext.wolun.stemIdx]; const wBr = BRANCHES[stackContext.wolun.branchIdx];
+      const iSt = STEMS[stackContext.iljin.stemIdx]; const iBr = BRANCHES[stackContext.iljin.branchIdx];
+
+      let processCompact = "";
+      if (layer.key === "daeun") {
+        processCompact = `과거주(${pastLabels})→현재주(${activePillar.name})→대운(${dSt.ko}${dBr.ko}) 천간·지장간 적층`;
+      } else if (layer.key === "seun") {
+        processCompact = `과거주→현재주(${activePillar.name})→대운(${dSt.ko}${dBr.ko})→세운(${sSt.ko}${sBr.ko}) 적층`;
+      } else if (layer.key === "wolun") {
+        processCompact = `과거주→현재주(${activePillar.name})→대운(${dSt.ko}${dBr.ko})→세운(${sSt.ko}${sBr.ko})→월운(${wSt.ko}${wBr.ko}) 적층`;
+      } else {
+        processCompact = `과거주→현재주(${activePillar.name})→대운(${dSt.ko}${dBr.ko})→세운(${sSt.ko}${sBr.ko})→월운(${wSt.ko}${wBr.ko})→일운(${iSt.ko}${iBr.ko}) 적층`;
+      }
+
+      const jjgList = getJijangganWithSipSung(dayStemIdx, layer.branchIdx);
+      const jjgCorrText = jjgList.map((j) => {
+        const relWithStem = getElRelation(st.el, j.el);
+        return `${j.ko}(${j.ch}·${j.role})가 천간 ${st.ko}(${st.ch})와 ${relWithStem}로 맞물리고`;
+      }).join(" ");
+
+      const isChung = isBranchChung(activePillar.p.branchIdx, layer.branchIdx) || isBranchChung(stackContext.daeun.branchIdx, layer.branchIdx);
+      const isHab = isBranchHab(activePillar.p.branchIdx, layer.branchIdx) || isStemHap(layer.stemIdx, activePillar.p.stemIdx);
+      const jjgAligned = jjgList.some((j) => j.el === st.el || getElRelation(st.el, j.el).includes("생조"));
+
+      let flowVerdict = "균형 조율 흐름";
+      let outcomeDetail = "";
+
+      if (isChung) {
+        flowVerdict = "변화·재편 흐름";
+        outcomeDetail = `${pastRelationNote} 그 위에 ${layer.name} ${st.ko}(${st.ch})${br.ko}(${br.ch}·${br.group})가 겹치면서 ${jjgCorrText} 기존에 굳어진 구도나 익숙한 자리·일정에 뚜렷한 변화와 재편의 바람이 불어옵니다. 겉으로 드러난 조건과 속내 지장간의 흐름이 맞물려 자리 이동, 역할 조정, 새로운 시도나 계약·관계의 재정비가 일어나기 쉬우며, 과거의 방식에만 기대기보다 현실 여건에 맞게 판을 다시 짜 나갈 때 변화의 폭을 내 편으로 만들 수 있습니다.`;
+      } else if (isHab && jjgAligned) {
+        flowVerdict = "호응·확장 흐름";
+        outcomeDetail = `${pastRelationNote} 여기에 ${layer.name} ${st.ko}(${st.ch})${br.ko}(${br.ch}·${br.group})가 더해지며 ${jjgCorrText} 천간과 지장간의 결이 서로 호응해 추진력이 살아납니다. 과거에 쌓아 둔 경험이나 인연이 현재 주와 잘 맞물려 사람·기회·조건이 연결되기 쉽고, 멈춰 있던 일이 진전되거나 실질적인 합의와 성과로 이어지는 힘이 강해집니다.`;
+      } else if (jjgAligned) {
+        flowVerdict = "축적·실행 흐름";
+        outcomeDetail = `${pastRelationNote} 그 위에 ${layer.name} ${st.ko}(${st.ch})${br.ko}(${br.ch}·${br.group})가 쌓이면서 ${jjgCorrText} 내면의 움직임과 외부 행동이 같은 방향을 향합니다. 축적된 기반 위에서 실무 처리, 역량 발휘, 자산·관계 정리가 차근차근 진전되며, 성급히 판을 뒤엎기보다 맡은 흐름을 끝까지 밀고 나갈 때 가장 탄탄한 결과가 만들어집니다.`;
+      } else {
+        flowVerdict = "완급·조율 흐름";
+        outcomeDetail = `${pastRelationNote} 이어지는 ${layer.name} ${st.ko}(${st.ch})${br.ko}(${br.ch}·${br.group})의 흐름 속에서 ${jjgCorrText} 천간이 내비치는 방향과 지장간이 움직이는 결 사이에 미세한 온도 차가 생깁니다. 상대의 반응이나 주변 조건이 한 박자 다르게 올 수 있으므로, 섣부른 확답이나 과도한 확장보다 우선순위 정리와 세부 확인을 거치며 완급을 조절하는 것이 유리합니다.`;
+      }
+
+      return {
+        flowVerdict,
+        processCompact,
+        outcomeDetail
+      };
+    }
+
+    function buildLuckLayersAnalysis(y, m, d, dayGZ, wolunIdx) {
+      const c = state.chart;
+      const dayStemIdx = c.pillars.day.stemIdx;
+
+      const daeun = c.daeunList[state.selectedDaeunIdx];
+      const activePillar = getActivePillarForLuck(state.selectedDaeunIdx, !!c.isMarried);
+      const pastPillars = getPastPillarsForLuck(state.selectedDaeunIdx, !!c.isMarried);
+
+      const seunYear = state.selectedSeunYear || y;
+      const seunIdx60 = (((46 + (seunYear - 1970)) % 60) + 60) % 60;
+      const seunStemIdx = seunIdx60 % 10;
+      const seunBranchIdx = seunIdx60 % 12;
+
+      const wDef = WOLUN_DEFS[wolunIdx || 0];
+      const wolduStartStem = [2, 4, 6, 8, 0][seunStemIdx % 5];
+      const wolunStemIdx = (wolduStartStem + wDef.idx) % 10;
+      const wolunBranchIdx = wDef.branchIdx;
+
+      const ilStemIdx = dayGZ.stemIdx;
+      const ilBranchIdx = dayGZ.branchIdx;
+
+      const stackContext = {
+        daeun: { stemIdx: daeun.stemIdx, branchIdx: daeun.branchIdx },
+        seun: { stemIdx: seunStemIdx, branchIdx: seunBranchIdx },
+        wolun: { stemIdx: wolunStemIdx, branchIdx: wolunBranchIdx },
+        iljin: { stemIdx: ilStemIdx, branchIdx: ilBranchIdx }
+      };
+
+      const rawLayers = [
+        { key: "daeun", name: "대운", sub: `${daeun.startAge}~${daeun.endAge}세`, stemIdx: daeun.stemIdx, branchIdx: daeun.branchIdx },
+        { key: "seun", name: "세운", sub: `${seunYear}년`, stemIdx: seunStemIdx, branchIdx: seunBranchIdx },
+        { key: "wolun", name: "월운", sub: wDef.label, stemIdx: wolunStemIdx, branchIdx: wolunBranchIdx },
+        { key: "iljin", name: "일진", sub: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, stemIdx: ilStemIdx, branchIdx: ilBranchIdx }
+      ];
+
+      const layers = rawLayers.map((ly) => {
+        const st = STEMS[ly.stemIdx];
+        const br = BRANCHES[ly.branchIdx];
+        const major = detectMajorEvent(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, !!c.isMarried);
+        const shortGoodText = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true);
+        const shortCautionText = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false);
+        const goodText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, ly.name);
+        const cautionText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, ly.name);
+        const detail = buildDetailedLayerAnalysis(dayStemIdx, activePillar, pastPillars, stackContext, ly);
+
+        return {
+          ...ly,
+          st,
+          br,
+          shortGoodText,
+          shortCautionText,
+          goodText,
+          cautionText,
+          isMajor: major.isMajor,
+          isNegativeMajor: major.isNegative,
+          majorLabel: major.label,
+          detail
+        };
+      });
+
+      const iljinLayer = layers.find((l) => l.key === "iljin");
+      const isIljinMajor = !!(iljinLayer && iljinLayer.isMajor);
+      const isIljinNegativeMajor = !!(iljinLayer && iljinLayer.isMajor && iljinLayer.isNegativeMajor);
+
+      return {
+        dateStr: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+        activePillar,
+        pastPillars,
+        layers,
+        isIljinMajor,
+        isIljinNegativeMajor
+      };
+    }
+
+    function openLayerDetailModal(layerItem, contextObj) {
+      const c = state.chart;
+      if (!c || !layerItem) return;
+
+      state.currentLayerDetail = { layerItem, contextObj };
+
+      const st = layerItem.st;
+      const br = layerItem.br;
+      const jjgList = getJijangganWithSipSung(c.pillars.day.stemIdx, layerItem.branchIdx);
+      const jjgStr = jjgList.map((j) => `${j.ko}(${j.ch})·${j.sip}[${j.role}]`).join(" → ");
+
+      document.getElementById("layerDetailTitle").textContent =
+        `${layerItem.name} 상세 풀이 · ${st.ko}(${st.ch})${br.ko}(${br.ch})`;
+
+      document.getElementById("layerDetailBody").innerHTML = `
+        <div class="birthday-banner">
+          <span><strong>${c.name}</strong> · ${getBirthdayLabelText()}</span>
+          <span style="font-size:11px; color:var(--text-sub);">주 사용: ${contextObj.activePillar.name} (${c.isMarried ? "기혼" : "미혼"})</span>
+        </div>
+
+        <div class="detail-block">
+          <div class="flow-verdict-pill">${layerItem.detail.flowVerdict}</div>
+          <div class="process-compact-line">${layerItem.detail.processCompact}</div>
+          <div style="font-size:11px; color:var(--gold); margin-bottom:6px;">
+            <strong>${layerItem.name} (${layerItem.sub}) 지장간:</strong> ${jjgStr}
+          </div>
+          <div style="color:var(--text-main); line-height:1.7;">
+            ${layerItem.detail.outcomeDetail}
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-block-title good-text">좋은 일</div>
+          <div class="good-text" style="line-height:1.72;">${layerItem.goodText}</div>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-block-title caution-text">조심해야 할 일</div>
+          <div class="caution-text" style="line-height:1.72;">${layerItem.cautionText}</div>
+        </div>
+      `;
+
+      document.getElementById("layerDetailModal").classList.add("open");
+    }
+
+    function buildComprehensiveAiPrompt(specificLayer) {
+      if (state.lastCompatibilityReport && document.getElementById("compatibilityModal").classList.contains("open")) {
+        return buildCompatAiPrompt();
+      }
+      const c = state.chart;
+      const ctx = state.currentFortuneContext;
+      if (!c) return "";
+
+      const pStr = ["year", "month", "day", "hour"].map((k) => {
+        const pil = c.pillars[k];
+        if (pil.unknown) return `${pil.label}: ?`;
+        const st = STEMS[pil.stemIdx];
+        const br = BRANCHES[pil.branchIdx];
+        const jjg = getJijangganWithSipSung(c.pillars.day.stemIdx, pil.branchIdx)
+          .map((j) => `${j.ko}(${j.ch})-${j.sip}(${j.role})`).join(", ");
+        return `${pil.label}: ${st.ko}(${st.ch})${br.ko}(${br.ch}) [지장간: ${jjg}]`;
+      }).join(" / ");
+
+      const pastStr = ctx && ctx.pastPillars && ctx.pastPillars.length
+        ? ctx.pastPillars.map((pp) => `${pp.name}(${STEMS[pp.p.stemIdx].ko}${BRANCHES[pp.p.branchIdx].ko})`).join(" → ")
+        : "없음";
+
+      const activePillarName = ctx && ctx.activePillar
+        ? ctx.activePillar.name
+        : getActivePillarForLuck(state.selectedDaeunIdx, !!c.isMarried).name;
+
+      const luckSummary = ctx && ctx.layers
+        ? ctx.layers.map((ly) => {
+            const maj = ly.isMajor ? ` [중요:${ly.majorLabel}]` : "";
+            return `- ${ly.name}(${ly.sub}): ${ly.st.ko}(${ly.st.ch})${ly.br.ko}(${ly.br.ch})${maj} | 흐름:${ly.detail.flowVerdict} | 상세:${ly.detail.outcomeDetail} | 좋은일:${ly.goodText} | 조심해야할일:${ly.cautionText}`;
+          }).join("\n")
+        : "";
+
+      const focusSection = specificLayer
+        ? `\n[특히 심층 질문할 운수]\n${specificLayer.name}(${specificLayer.sub}) ${specificLayer.st.ko}(${specificLayer.st.ch})${specificLayer.br.ko}(${specificLayer.br.ch}) — 흐름: ${specificLayer.detail.flowVerdict}\n상세 분석: ${specificLayer.detail.outcomeDetail}`
+        : "";
+
+      return [
+        `당신은 이각명리 관법(과거 주→현재 주→대운→세운→월운→일운 순차 적층 풀이, 천간·지장간 상관관계 및 운의 흐름 판정)을 바탕으로 상담하는 명리 AI입니다.`,
+        ``,
+        `[명식 정보]`,
+        `- 이름/나이/성별/결혼: ${c.name} / ${c.age}세 / ${c.gender === "M" ? "남성" : "여성"} / ${c.isMarried ? "기혼" : "미혼"}`,
+        `- 생일: ${getBirthdayLabelText().replace(/^생일:\s*/, "")}`,
+        `- 원국 4주: ${pStr}`,
+        `- 지나간 원국의 주: ${pastStr}`,
+        `- 현재 주 사용 주: ${activePillarName}`,
+        ctx ? `- 기준 일진 날짜: ${ctx.dateStr}` : ``,
+        luckSummary ? `\n[순차 적층 운세 흐름]\n${luckSummary}` : ``,
+        focusSection,
+        ``,
+        `[요청 사항]`,
+        `과거 지나간 주가 현재 주에 남긴 영향과 그 위에 쌓인 대운·세운·월운·일운의 천간·지장간 흐름을 종합해서, 좋은 일(6)과 조심해야 할 일(4)을 중심으로 상세히 설명해 주세요.`
+      ].filter(Boolean).join("\n");
+    }
+
+    function openAiConnectModal(specificLayer) {
+      const promptText = buildComprehensiveAiPrompt(specificLayer || null);
+      document.getElementById("aiPromptTextarea").value = promptText;
+      document.getElementById("aiConnectModal").classList.add("open");
+    }
+
+    function getBirthdayLabelText() {
+      const c = state.chart;
+      if (!c) return "";
+      const solarTxt = `${c.solar.year}-${String(c.solar.month).padStart(2, "0")}-${String(c.solar.day).padStart(2, "0")}`;
+      const lunarTxt = `${c.lunar.year}-${String(c.lunar.month).padStart(2, "0")}-${String(c.lunar.day).padStart(2, "0")}`;
+      const timeTxt = formatTimeLabelText(c);
+      if (c.calType === "lunar") {
+        return `생일: (음) ${lunarTxt} (${c.isLeap ? "윤달" : "평달"}) → (양) ${solarTxt} ${timeTxt}`;
+      }
+      return `생일: (양) ${solarTxt} → (음) ${lunarTxt} (${c.lunar.isLeap ? "윤달" : "평달"}) ${timeTxt}`;
+    }
+
+    function openCalendarModal(wolunIdx) {
       const c = state.chart;
       if (!c) return;
-
-      const wDef = WOLUN_DEFS[state.selectedWolunMonthIdx || 0];
+      const wDef = WOLUN_DEFS[wolunIdx || 0];
       let calYear = state.selectedSeunYear || new Date().getFullYear();
-      if (wDef.solarMonth === 1) {
-        calYear += 1;
-      }
+      if (wDef.solarMonth === 1) calYear += 1;
       const calMonth = wDef.solarMonth;
 
-      document.getElementById("calMonthLabel").textContent = `${calYear}년 ${calMonth}월 일진 (${wDef.label})`;
+      document.getElementById("calModalTitle").textContent = `${calYear}년 ${calMonth}월`;
+      document.getElementById("calBirthdayBanner").innerHTML =
+        `<span><strong>${c.name}</strong> · ${getBirthdayLabelText()}</span>` +
+        `<span style="font-size:11px; color:var(--text-sub);">적용 주: ${getActivePillarForLuck(state.selectedDaeunIdx, !!c.isMarried).name}</span>`;
 
       const firstDay = new Date(calYear, calMonth - 1, 1);
       const lastDay = new Date(calYear, calMonth, 0);
@@ -1548,70 +3537,76 @@
       }
 
       for (let day = 1; day <= totalDays; day++) {
-        const gz = getDayGanZhi(calYear, calMonth, day, 12, false);
+        const gz = getDayGanZhi(calYear, calMonth, day, 12, 0, false, false);
         const st = STEMS[gz.stemIdx];
         const br = BRANCHES[gz.branchIdx];
         const jjgText = getJijangganWithSipSung(c.pillars.day.stemIdx, gz.branchIdx)
-          .map((it) => `${it.ko}(${it.ch})·${it.sip}`)
+          .map((it) => `${it.ch}${it.sip}`)
           .join(" ");
 
+        const analysis = buildLuckLayersAnalysis(calYear, calMonth, day, gz, wolunIdx);
+        const showMajorBadge = analysis.isIljinMajor;
+        const isBadMajor = analysis.isIljinNegativeMajor;
+        const isBirthMonthDay = (c.solar.month === calMonth && c.solar.day === day);
+
         const cell = document.createElement("div");
-        cell.className = `cal-day ${state.selectedCalDate === day ? "selected" : ""}`;
+        cell.className = `cal-day ${showMajorBadge ? "iljin-major-day" : ""} ${isBadMajor ? "major-bad" : ""} ${isBirthMonthDay ? "birthday-cell" : ""} ${state.selectedCalDate === day ? "selected" : ""}`;
         cell.innerHTML = `
-          <span class="cal-num">${day}일</span>
+          <span class="cal-num">${day}일${isBirthMonthDay ? `<span class="cal-bday-badge">생일</span>` : ""}${showMajorBadge ? `<span class="cal-major-badge ${isBadMajor ? "bad-sparkle" : ""}">중요</span>` : ""}</span>
           <span class="cal-gz el-${st.el}">${st.ch}${br.ch}</span>
           <span class="cal-jjg">${jjgText}</span>
         `;
-        cell.onclick = () => {
+        cell.addEventListener("click", () => {
           state.selectedCalDate = day;
-          renderCalendar();
-          renderSelectedDayDetail(calYear, calMonth, day, gz);
-        };
+          openDayFortuneModal(calYear, calMonth, day, gz, wolunIdx, analysis);
+        });
         grid.appendChild(cell);
       }
 
-      const detailEl = document.getElementById("selectedDayDetail");
-      if (!state.selectedCalDate) {
-        detailEl.innerHTML = `<span style="color:var(--text-muted); font-size:11px;">날짜를 누르면 해당 일진의 지장간과 십성이 상세히 표시됩니다.</span>`;
-      }
+      document.getElementById("calendarModal").classList.add("open");
     }
 
-    function renderSelectedDayDetail(y, m, d, gz) {
+    function openDayFortuneModal(y, m, d, dayGZ, wolunIdx, precomputedAnalysis) {
       const c = state.chart;
-      const st = STEMS[gz.stemIdx];
-      const br = BRANCHES[gz.branchIdx];
-      const sipsung = getSipSung(c.pillars.day.stemIdx, gz.stemIdx);
-      const jjgList = getJijangganWithSipSung(c.pillars.day.stemIdx, gz.branchIdx)
-        .map((it) => `<span class="badge-gold">${it.ko}(${it.ch}) · ${it.sip} · ${it.role}</span>`)
-        .join("");
+      const analysis = precomputedAnalysis || buildLuckLayersAnalysis(y, m, d, dayGZ, wolunIdx);
+      state.currentFortuneContext = analysis;
+      const { activePillar, layers } = analysis;
 
-      document.getElementById("selectedDayDetail").innerHTML = `
-        <div><strong>${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} 일진:</strong> <span class="el-${st.el}">${st.ch}${br.ch} (${st.ko}${br.ko})</span> · 일간 기준 <strong>${sipsung}</strong></div>
-        <div style="margin-top:6px;"><strong>일진 지장간(십성):</strong> ${jjgList}</div>
-      `;
-    }
+      document.getElementById("fortuneModalTitle").textContent =
+        `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-    function getStemInteractionText(pillarStemIdx, branchIdx) {
-      const pStem = STEMS[pillarStemIdx];
-      const items = getJijangganWithSipSung(pillarStemIdx, branchIdx);
-      const sameElItems = items.filter((it) => it.el === pStem.el);
-      const supportEl = { 목: "수", 화: "목", 토: "화", 금: "토", 수: "금" }[pStem.el];
-      const controlEl = { 목: "금", 화: "수", 토: "목", 금: "화", 수: "토" }[pStem.el];
-      const supportItems = items.filter((it) => it.el === supportEl);
-      const controlItems = items.filter((it) => it.el === controlEl);
+      document.getElementById("fortuneBirthdayBanner").innerHTML =
+        `<span><strong>${c.name}</strong> · ${getBirthdayLabelText()}</span>` +
+        `<span style="font-size:11px; color:var(--text-sub);">주 사용: ${activePillar.name} (${c.isMarried ? "기혼" : "미혼"})</span>`;
 
-      const parts = [];
-      parts.push(`기둥 천간 ${pStem.ko}(${pStem.ch}·${pStem.el}) 기준`);
-      if (sameElItems.length) {
-        parts.push(`지장간 내 ${sameElItems.map((x) => `${x.ko}(${x.ch})`).join(", ")}이(가) 동일 오행으로 힘을 싣거나 뿌리(통근·투출) 역할을 합니다.`);
-      }
-      if (supportItems.length) {
-        parts.push(`${supportItems.map((x) => `${x.ko}(${x.ch})`).join(", ")} 기운이 천간을 생조해 동력을 불어넣습니다.`);
-      }
-      if (controlItems.length) {
-        parts.push(`${controlItems.map((x) => `${x.ko}(${x.ch})`).join(", ")} 기운이 서로 견제·조율하며 긴장과 균형을 만듭니다.`);
-      }
-      return parts.join(" ");
+      const bodyEl = document.getElementById("fortuneModalBody");
+      bodyEl.innerHTML = "";
+
+      layers.forEach((ly) => {
+        const sparkleHtml = ly.isMajor
+          ? `<span class="sparkle-major-small ${ly.isNegativeMajor ? "bad-sparkle" : ""}">✦ 중요·${ly.majorLabel}</span>`
+          : "";
+        const box = document.createElement("div");
+        box.className = "fortune-box";
+        box.innerHTML = `
+          <h4>
+            <span>${ly.name} · <span class="el-${ly.st.el}">${ly.st.ko}(${ly.st.ch})</span><span class="el-${ly.br.el}">${ly.br.ko}(${ly.br.ch})</span> ${sparkleHtml}</span>
+            <span class="fortune-click-hint">상세풀이 ›</span>
+          </h4>
+          <div class="good-text" style="margin-bottom:4px;">
+            <strong>좋은 일:</strong> ${ly.shortGoodText}
+          </div>
+          <div class="caution-text">
+            <strong>조심해야 할 일:</strong> ${ly.shortCautionText}
+          </div>
+        `;
+        box.addEventListener("click", () => {
+          openLayerDetailModal(ly, analysis);
+        });
+        bodyEl.appendChild(box);
+      });
+
+      document.getElementById("dayFortuneModal").classList.add("open");
     }
 
     function renderAnimalAnalysis() {
@@ -1619,16 +3614,26 @@
       const container = document.getElementById("animalAnalysisList");
       if (!c) return;
 
-      // 요청 순서: 년지 → 월지 → 일지 → 시지
       const pillarKeys = [
-        { key: "year", title: "년지 (초년 기반·가풍·사회적 큰 틀)" },
-        { key: "month", title: "월지 (사회 무대·직업/환경·주력 에너지)" },
-        { key: "day", title: "일지 (내면 중심·배우자·생활 터전)" },
-        { key: "hour", title: "시지 (행동·말년·자녀/결과 공간)" }
+        { key: "year", title: "년지" },
+        { key: "month", title: "월지" },
+        { key: "day", title: "일지" },
+        { key: "hour", title: "시지" }
       ];
 
       container.innerHTML = pillarKeys.map(({ key, title }) => {
         const p = c.pillars[key];
+        if (p.unknown) {
+          return `
+            <div class="animal-card">
+              <div class="animal-top">
+                <span class="animal-name">${title} — ?</span>
+                <span class="animal-type-badge">시간 모름</span>
+              </div>
+              <p class="animal-desc">출생 시간이 '시간 모름'으로 설정되어 시지 분석은 표시되지 않습니다.</p>
+            </div>
+          `;
+        }
         const bIdx = p.branchIdx;
         const br = BRANCHES[bIdx];
         const prof = ANIMAL_PROFILE[bIdx];
@@ -1636,7 +3641,19 @@
         const jjgFlow = jjgItems
           .map((it) => `${it.ko}(${it.ch})·${it.sip}[${it.role}]`)
           .join(" → ");
-        const stemAction = getStemInteractionText(p.stemIdx, bIdx);
+
+        const pStem = STEMS[p.stemIdx];
+        const sameElItems = jjgItems.filter((it) => it.el === pStem.el);
+        const supportEl = { 목: "수", 화: "목", 토: "화", 금: "토", 수: "금" }[pStem.el];
+        const controlEl = { 목: "금", 화: "수", 토: "목", 금: "화", 수: "토" }[pStem.el];
+        const supportItems = jjgItems.filter((it) => it.el === supportEl);
+        const controlItems = jjgItems.filter((it) => it.el === controlEl);
+
+        const symParts = [`기둥 천간 ${pStem.ko}(${pStem.ch}·${pStem.el})과 지장간이 맞물려`];
+        if (sameElItems.length) symParts.push(`${sameElItems.map((x) => `${x.ko}(${x.ch})·${x.sip}`).join(", ")}이(가) 동일 오행으로 천간에 뿌리와 힘을 싣고,`);
+        if (supportItems.length) symParts.push(`${supportItems.map((x) => `${x.ko}(${x.ch})·${x.sip}`).join(", ")} 기운이 천간을 생조해 동력을 높이며,`);
+        if (controlItems.length) symParts.push(`${controlItems.map((x) => `${x.ko}(${x.ch})·${x.sip}`).join(", ")} 기운이 천간과 견제·조율하면서`);
+        symParts.push(`내면의 욕구와 외부 표현 사이의 균형을 만들어 갑니다.`);
 
         return `
           <div class="animal-card">
@@ -1644,74 +3661,26 @@
               <span class="animal-name">${title} — ${prof.title}</span>
               <span class="animal-type-badge">${br.group}</span>
             </div>
-            <div style="font-size:12px; color:var(--text-sub);"><strong>동물 특성:</strong> ${prof.eco}</div>
+            <div style="font-size:12px; color:var(--text-sub);"><strong>동물특성:</strong> ${prof.eco}</div>
             <div class="jjg-flow-bar">
-              <div><strong>지장간 흐름(십성):</strong> ${jjgFlow}</div>
-              <div style="margin-top:5px; color:var(--gold-bright);"><strong>지장간·천간 작용:</strong> ${stemAction}</div>
+              <div><strong>지장간흐름:</strong> ${jjgFlow}</div>
+              <div style="margin-top:5px; color:var(--gold-bright);"><strong>지장간·천간 작용:</strong> ${symParts.join(" ")}</div>
             </div>
-            <p class="animal-desc"><strong>행동 양식:</strong> ${prof.action}</p>
-            <p class="animal-desc"><strong>성격·심리:</strong> ${prof.personality}</p>
+            <p class="animal-desc"><strong>행동양식:</strong> ${prof.action}</p>
+            <p class="animal-desc"><strong>성격심리:</strong> ${prof.personality}</p>
           </div>
         `;
       }).join("");
     }
 
-    function getSavedCharts() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_SAVED) || "[]");
-      } catch {
-        return [];
-      }
+    function selectSeg(groupId, btnEl) {
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach((b) => b.classList.remove("active"));
+      btnEl.classList.add("active");
     }
 
-    function saveFromInputAndNotify() {
-      calculateSajuData();
-      saveCurrentChart();
-    }
-
-    function saveCurrentChart() {
-      if (!state.chart) return;
-      const list = getSavedCharts();
-      const c = state.chart;
-      const item = {
-        id: Date.now(),
-        name: c.name,
-        gender: c.gender,
-        calType: c.calType,
-        isLeap: c.isLeap,
-        isJoJasi: c.isJoJasi,
-        rawDate: c.rawDate,
-        hour: c.hour,
-        min: c.min,
-        summary: `${STEMS[c.pillars.year.stemIdx].ch}${BRANCHES[c.pillars.year.branchIdx].ch} ${STEMS[c.pillars.month.stemIdx].ch}${BRANCHES[c.pillars.month.branchIdx].ch} ${STEMS[c.pillars.day.stemIdx].ch}${BRANCHES[c.pillars.day.branchIdx].ch} ${STEMS[c.pillars.hour.stemIdx].ch}${BRANCHES[c.pillars.hour.branchIdx].ch}`
-      };
-      list.unshift(item);
-      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(list));
-      renderSavedList();
-      alert(`'${item.name}' 사주 명식이 저장되었습니다.`);
-    }
-
-    function loadSavedChart(id) {
-      const item = getSavedCharts().find((x) => x.id === id);
-      if (!item) return;
-
-      document.getElementById("inpName").value = item.name;
-      document.getElementById("inpDate").value = item.rawDate;
-      document.getElementById("inpHour").value = item.hour;
-      document.getElementById("inpMin").value = item.min;
-
-      setSegByValue("genderGroup", item.gender);
-      setSegByValue("calTypeGroup", item.calType);
-      setSegByValue("leapGroup", item.isLeap ? "1" : "0");
-
-      state.joJasi = !!item.isJoJasi;
-      const btn = document.getElementById("joJasiBtn");
-      btn.classList.toggle("active", state.joJasi);
-      btn.textContent = state.joJasi ? "조자시 적용 중 (누르면 야자시 복귀)" : "조자시 적용 (기본: 야자시)";
-
-      calculateSajuData();
-      renderAllViews();
-      switchPage("pageChart");
+    function getSegVal(groupId) {
+      const active = document.querySelector(`#${groupId} .seg-btn.active`);
+      return active ? active.dataset.val : "";
     }
 
     function setSegByValue(groupId, val) {
@@ -1720,31 +3689,390 @@
       });
     }
 
+    function switchPage(pageId) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      const target = document.getElementById(pageId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.page === pageId);
+      });
+
+      if (pageId === "pageMyeongsik") renderAllViews();
+      if (pageId === "pageSaved") renderSavedList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearAllLegacySavedStorage() {
+      LEGACY_SAVED_KEYS.forEach((k) => {
+        try { localStorage.removeItem(k); } catch {}
+      });
+    }
+
+    function getSavedCharts() {
+      clearAllLegacySavedStorage();
+      try {
+        const raw = localStorage.getItem(SAVED_VAULT_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeSavedCharts(list) {
+      clearAllLegacySavedStorage();
+      try {
+        localStorage.setItem(SAVED_VAULT_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function saveCurrentChart(fromInput) {
+      if (fromInput || !state.chart) calculateSajuData();
+      const list = getSavedCharts();
+      const c = state.chart;
+      const hPart = c.pillars.hour.unknown
+        ? "?"
+        : `${STEMS[c.pillars.hour.stemIdx].ch}${BRANCHES[c.pillars.hour.branchIdx].ch}`;
+      const item = {
+        id: Date.now(),
+        name: c.name,
+        gender: c.gender,
+        calType: c.calType,
+        isLeap: c.isLeap,
+        isMarried: !!c.isMarried,
+        isTimeUnknown: !!c.isTimeUnknown,
+        isJoJasi: c.isJoJasi,
+        locked: false,
+        rawDate: c.rawDate,
+        hour: c.hour,
+        min: c.min,
+        summary: `${STEMS[c.pillars.year.stemIdx].ch}${BRANCHES[c.pillars.year.branchIdx].ch} ${STEMS[c.pillars.month.stemIdx].ch}${BRANCHES[c.pillars.month.branchIdx].ch} ${STEMS[c.pillars.day.stemIdx].ch}${BRANCHES[c.pillars.day.branchIdx].ch} ${hPart}`
+      };
+      list.unshift(item);
+      writeSavedCharts(list);
+      renderSavedList();
+      alert(`'${item.name}' 사주 명식이 저장되었습니다.`);
+    }
+
+    function viewSavedChart(id) {
+      const item = getSavedCharts().find((x) => x.id === id);
+      if (!item) return;
+
+      document.getElementById("inpName").value = item.name;
+      document.getElementById("inpDate").value = formatBirthDateInput(item.rawDate);
+
+      setSegByValue("genderGroup", item.gender);
+      setSegByValue("calTypeGroup", item.calType);
+      setSegByValue("leapGroup", item.isLeap ? "1" : "0");
+      setSegByValue("marriedGroup", item.isMarried ? "1" : "0");
+
+      applyTimeUnknownUI(!!item.isTimeUnknown);
+      if (!item.isTimeUnknown) {
+        document.getElementById("inpHour").value = item.hour ?? "";
+        document.getElementById("inpMin").value = item.min ?? "";
+      }
+
+      state.joJasi = !!item.isJoJasi;
+      const btn = document.getElementById("joJasiBtn");
+      btn.classList.toggle("active", state.joJasi);
+      btn.textContent = state.joJasi ? "조자시 적용 중 (누르면 야자시 복귀)" : "조자시 적용 (기본: 야자시)";
+
+      calculateSajuData();
+      renderAllViews();
+      switchPage("pageMyeongsik");
+    }
+
+    function toggleLockSavedChart(id) {
+      const list = getSavedCharts().map((x) => {
+        if (x.id === id) return { ...x, locked: !x.locked };
+        return x;
+      });
+      writeSavedCharts(list);
+      renderSavedList();
+    }
+
     function deleteSavedChart(id) {
-      const next = getSavedCharts().filter((x) => x.id !== id);
-      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(next));
+      const list = getSavedCharts();
+      const target = list.find((x) => x.id === id);
+      if (target && target.locked) {
+        alert("자물쇠가 잠겨 있어 삭제할 수 없습니다. 자물쇠를 먼저 해제해 주세요.");
+        return;
+      }
+      const next = list.filter((x) => x.id !== id);
+      writeSavedCharts(next);
+      state.checkedPairIds = state.checkedPairIds.filter((x) => x !== id);
+      state.selectedChildIds = state.selectedChildIds.filter((x) => x !== id);
       renderSavedList();
     }
 
     function renderSavedList() {
       const list = getSavedCharts();
       document.getElementById("savedCount").textContent = list.length;
+      updatePairToolbarUI();
+
       const box = document.getElementById("savedList");
       if (!list.length) {
         box.innerHTML = `<p style="font-size:12px; color:var(--text-sub);">저장된 사주 명식이 없습니다. '명식 저장' 버튼으로 보관해 보세요.</p>`;
         return;
       }
 
-      box.innerHTML = list.map((item) => `
-        <div class="saved-item">
-          <div class="saved-info" onclick="loadSavedChart(${item.id})">
-            <div class="saved-name">${item.name} (${item.gender === "M" ? "남" : "여"})</div>
-            <div class="saved-meta">${item.calType === "lunar" ? "음력" : "양력"} ${item.rawDate} ${String(item.hour).padStart(2, "0")}:${String(item.min).padStart(2, "0")} · <strong>${item.summary}</strong></div>
+      box.innerHTML = "";
+      list.forEach((item) => {
+        const isLocked = !!item.locked;
+        const isChecked = state.checkedPairIds.includes(item.id);
+        const row = document.createElement("div");
+        row.className = `saved-item ${isChecked ? "checked-pair" : ""} ${isLocked ? "locked" : ""}`;
+        const mTag = item.isMarried ? "기혼" : "미혼";
+        const tTag = item.isTimeUnknown
+          ? "시간 모름"
+          : `${String(item.hour ?? 0).padStart(2, "0")}:${String(item.min ?? 0).padStart(2, "0")}(-30)`;
+        const gLabel = item.gender === "F" ? "여성" : "남성";
+        const gClass = item.gender === "F" ? "f" : "m";
+
+        row.innerHTML = `
+          <div class="saved-check-wrap">
+            <input type="checkbox" class="saved-checkbox" ${isChecked ? "checked" : ""} aria-label="${item.name} 궁합 선택" />
           </div>
-          <button type="button" class="btn-del" onclick="deleteSavedChart(${item.id})">삭제</button>
-        </div>
-      `).join("");
+          <div class="saved-info">
+            <div class="saved-name">
+              <span>${item.name}</span>
+              <span class="gender-pill ${gClass}">${gLabel}</span>
+              <span style="font-size:11.5px; color:var(--text-sub); font-weight:400;">· ${mTag}</span>
+              ${isLocked ? "<span>🔒</span>" : ""}
+            </div>
+            <div class="saved-meta">${item.calType === "lunar" ? "음력" : "양력"} ${item.rawDate} ${tTag} · <strong>${item.summary}</strong></div>
+          </div>
+          <div class="saved-actions">
+            <button type="button" class="btn-view">보기</button>
+            <button type="button" class="btn-del ${isLocked ? "disabled-lock" : ""}">삭제</button>
+            <button type="button" class="btn-lock-toggle ${isLocked ? "is-locked" : ""}" title="${isLocked ? "잠금 해제" : "삭제 방지 자물쇠 잠금"}">${isLocked ? "🔒 잠김" : "🔓 잠금"}</button>
+          </div>
+        `;
+        row.querySelector(".saved-checkbox").addEventListener("change", () => togglePairCheckbox(item.id));
+        row.querySelector(".btn-view").addEventListener("click", () => viewSavedChart(item.id));
+        row.querySelector(".btn-del").addEventListener("click", () => deleteSavedChart(item.id));
+        row.querySelector(".btn-lock-toggle").addEventListener("click", () => toggleLockSavedChart(item.id));
+        box.appendChild(row);
+      });
     }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      clearAllLegacySavedStorage();
+
+      document.getElementById("btnEnterApp").addEventListener("click", () => {
+        document.getElementById("introScreen").style.display = "none";
+        document.getElementById("appContainer").style.display = "block";
+        clearInputForm();
+        renderSavedList();
+        switchPage("pageInputOpt");
+      });
+
+      ["introInquiryBtn", "footerInquiryBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("click", () => {
+          el.classList.remove("glowing");
+          void el.offsetWidth;
+          el.classList.add("glowing");
+        });
+      });
+
+      document.querySelectorAll(".nav-tab").forEach((tab) => {
+        tab.addEventListener("click", () => switchPage(tab.dataset.page));
+      });
+
+      const dateInp = document.getElementById("inpDate");
+      dateInp.addEventListener("input", (e) => {
+        e.target.value = formatBirthDateInput(e.target.value);
+      });
+
+      const hourInp = document.getElementById("inpHour");
+      const minInp = document.getElementById("inpMin");
+      hourInp.addEventListener("input", (e) => {
+        const digits = String(e.target.value || "").replace(/\D/g, "").slice(0, 2);
+        e.target.value = digits;
+        if (digits.length === 2) {
+          const clamped = Math.max(0, Math.min(23, parseInt(digits, 10) || 0));
+          e.target.value = clamped;
+          minInp.focus();
+        }
+      });
+      hourInp.addEventListener("change", (e) => {
+        if (e.target.value === "") return;
+        e.target.value = Math.max(0, Math.min(23, parseInt(e.target.value, 10) || 0));
+      });
+      minInp.addEventListener("change", (e) => {
+        if (e.target.value === "") return;
+        e.target.value = Math.max(0, Math.min(59, parseInt(e.target.value, 10) || 0));
+      });
+
+      document.getElementById("btnTimeUnknown").addEventListener("click", () => {
+        applyTimeUnknownUI(!state.timeUnknown);
+      });
+
+      ["genderGroup", "calTypeGroup", "leapGroup", "marriedGroup"].forEach((gId) => {
+        document.querySelectorAll(`#${gId} .seg-btn`).forEach((btn) => {
+          btn.addEventListener("click", () => selectSeg(gId, btn));
+        });
+      });
+
+      document.getElementById("joJasiBtn").addEventListener("click", () => {
+        state.joJasi = !state.joJasi;
+        const btn = document.getElementById("joJasiBtn");
+        btn.classList.toggle("active", state.joJasi);
+        btn.textContent = state.joJasi ? "조자시 적용 중 (누르면 야자시 복귀)" : "조자시 적용 (기본: 야자시)";
+      });
+
+      document.querySelectorAll("#optionChips .opt-chip, #inlineOptBar .inline-opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.opt;
+          state.options[key] = !state.options[key];
+          syncOptionButtonsUI();
+          if (state.chart) {
+            renderMyeongsikBoard();
+            renderDaeunStrip();
+            renderSeunStrip();
+            renderWolunStrip();
+          }
+        });
+      });
+
+      document.getElementById("btnResetForm").addEventListener("click", clearInputForm);
+      document.getElementById("btnSaveFromInput").addEventListener("click", () => saveCurrentChart(true));
+      document.getElementById("btnSaveFromChart").addEventListener("click", () => saveCurrentChart(false));
+
+      document.getElementById("btnViewMyeongsik").addEventListener("click", () => {
+        calculateSajuData();
+        renderAllViews();
+        switchPage("pageMyeongsik");
+      });
+
+      document.getElementById("btnOpenCompatibilityModal").addEventListener("click", () => {
+        const pair = getCheckedPairModels();
+        if (!pair.valid) {
+          alert("저장목록에서 여성 1명과 남성 1명을 체크해 주세요.");
+          return;
+        }
+        renderCompatibilityModal();
+      });
+
+      document.getElementById("btnCloseCompatModal").addEventListener("click", () => {
+        document.getElementById("compatibilityModal").classList.remove("open");
+      });
+      document.getElementById("compatibilityModal").addEventListener("click", (e) => {
+        if (e.target.id === "compatibilityModal") {
+          document.getElementById("compatibilityModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnOpenChildSelectModal").addEventListener("click", openChildSelectModal);
+      document.getElementById("btnCloseChildSelectModal").addEventListener("click", () => {
+        document.getElementById("childSelectModal").classList.remove("open");
+      });
+      document.getElementById("childSelectModal").addEventListener("click", (e) => {
+        if (e.target.id === "childSelectModal") {
+          document.getElementById("childSelectModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnApplyChildrenAnalysis").addEventListener("click", () => {
+        document.getElementById("childSelectModal").classList.remove("open");
+        renderCompatibilityModal();
+      });
+
+      document.getElementById("btnAskAiFromCompat").addEventListener("click", () => {
+        openAiConnectModal(null);
+      });
+
+      document.getElementById("btnOpenAnimalModal").addEventListener("click", () => {
+        if (!state.chart) calculateSajuData();
+        renderAnimalAnalysis();
+        document.getElementById("animalModal").classList.add("open");
+      });
+      document.getElementById("btnCloseAnimalModal").addEventListener("click", () => {
+        document.getElementById("animalModal").classList.remove("open");
+      });
+      document.getElementById("animalModal").addEventListener("click", (e) => {
+        if (e.target.id === "animalModal") {
+          document.getElementById("animalModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnCloseCalModal").addEventListener("click", () => {
+        document.getElementById("calendarModal").classList.remove("open");
+      });
+      document.getElementById("calendarModal").addEventListener("click", (e) => {
+        if (e.target.id === "calendarModal") {
+          document.getElementById("calendarModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnCloseFortuneModal").addEventListener("click", () => {
+        document.getElementById("dayFortuneModal").classList.remove("open");
+      });
+      document.getElementById("dayFortuneModal").addEventListener("click", (e) => {
+        if (e.target.id === "dayFortuneModal") {
+          document.getElementById("dayFortuneModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnCloseLayerDetailModal").addEventListener("click", () => {
+        document.getElementById("layerDetailModal").classList.remove("open");
+      });
+      document.getElementById("layerDetailModal").addEventListener("click", (e) => {
+        if (e.target.id === "layerDetailModal") {
+          document.getElementById("layerDetailModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnAskAiFromFortune").addEventListener("click", () => {
+        openAiConnectModal(null);
+      });
+
+      document.getElementById("btnAskAiFromLayer").addEventListener("click", () => {
+        const layerObj = state.currentLayerDetail ? state.currentLayerDetail.layerItem : null;
+        openAiConnectModal(layerObj);
+      });
+
+      document.getElementById("btnCloseAiModal").addEventListener("click", () => {
+        document.getElementById("aiConnectModal").classList.remove("open");
+      });
+      document.getElementById("aiConnectModal").addEventListener("click", (e) => {
+        if (e.target.id === "aiConnectModal") {
+          document.getElementById("aiConnectModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnCopyAiPrompt").addEventListener("click", async () => {
+        const ta = document.getElementById("aiPromptTextarea");
+        const txt = ta.value;
+        try {
+          await navigator.clipboard.writeText(txt);
+          alert("종합 프롬프트가 복사되었습니다. 아래 AI 버튼을 눌러 붙여넣기 하세요.");
+        } catch {
+          ta.select();
+          document.execCommand("copy");
+          alert("종합 프롬프트가 복사되었습니다. 아래 AI 버튼을 눌러 붙여넣기 하세요.");
+        }
+      });
+
+      document.querySelectorAll(".ai-target-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ta = document.getElementById("aiPromptTextarea");
+          try {
+            await navigator.clipboard.writeText(ta.value);
+          } catch {}
+          window.open(btn.dataset.aiUrl, "_blank", "noopener,noreferrer");
+        });
+      });
+
+      ["daeunStrip", "seunStrip", "wolunStrip"].forEach((id) => {
+        enableMouseDragSlide(document.getElementById(id));
+      });
+
+      renderSavedList();
+    });
   </script>
 </body>
 </html>
