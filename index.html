@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>이각만세력</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-main: #09090b;
@@ -166,18 +165,35 @@
       }
     }
 
-    .btn-inquiry {
-      display: inline-block;
+    .brand-cta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       margin-top: 10px;
-      padding: 9px 20px;
+    }
+
+    .btn-inquiry,
+    .btn-youtube {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 190px;
+      padding: 10px 22px;
       border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      text-decoration: none;
+      text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-inquiry {
       border: 1px solid var(--gold-bright);
       background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(245, 215, 110, 0.14));
       color: var(--gold-bright);
-      font-weight: 600;
-      font-size: 13px;
-      letter-spacing: 1px;
-      text-decoration: none;
     }
 
     .btn-inquiry.glowing,
@@ -188,6 +204,19 @@
       animation: inquiryShine 0.9s ease-in-out 2;
     }
 
+    .btn-youtube {
+      border: 1px solid rgba(248, 113, 113, 0.75);
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(153, 27, 27, 0.2));
+      color: #fecaca;
+    }
+
+    .btn-youtube:hover,
+    .btn-youtube:active {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.42), rgba(185, 28, 28, 0.3));
+      color: #ffffff;
+      transform: scale(1.02);
+    }
+
     .intro-footer {
       margin-top: 22px;
       padding-top: 16px;
@@ -195,6 +224,141 @@
       font-size: 12.5px;
       color: var(--text-sub);
       line-height: 1.7;
+      text-align: center;
+    }
+
+    /* 이각만세력 맞춤형 광고 컨테이너 */
+    .igak-ad-wrap {
+      width: 100%;
+      max-width: 536px;
+      margin: 12px auto;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(18, 18, 22, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+    }
+
+    .igak-ad-inner {
+      width: 100%;
+      max-width: 524px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .igak-ad-link-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(26, 26, 32, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--text-main);
+      text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .igak-ad-link-card:hover {
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .igak-ad-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-border);
+      white-space: nowrap;
+    }
+
+    .igak-ad-url-text {
+      flex: 1;
+      font-size: 12px;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .igak-ad-cta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    /* 관리자 광고 주소 변경 페이지 스타일 */
+    .admin-sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .admin-sub-tab {
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: var(--bg-elevated);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-sub-tab.active {
+      background: var(--gold-dim);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .ad-url-list-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 8px;
+    }
+
+    .ad-url-row {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .ad-url-idx {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      text-align: center;
+    }
+
+    .ad-url-row input[type="text"] {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
     }
 
     #appContainer {
@@ -730,6 +894,7 @@
     #layerDetailModal { z-index: 1350; }
     #aiConnectModal { z-index: 1400; }
     #childSelectModal { z-index: 1380; }
+    #childRelationModal { z-index: 1390; }
     #adminCodeModal { z-index: 1500; }
 
     .modal-dialog {
@@ -1276,11 +1441,11 @@
       font-size: 12.2px;
       line-height: 1.65;
     }
- #childSelectModal { z-index: 1380; }
+
+    #childSelectModal { z-index: 1380; }
     #childRelationModal { z-index: 1390; }
     #aiConnectModal { z-index: 1400; }
     #adminCodeModal { z-index: 1500; }
-
 
     .compat-section-title {
       font-weight: 700;
@@ -1288,7 +1453,8 @@
       margin-bottom: 4px;
       font-size: 12.5px;
     }
-#compatibilityModal .compat-section-box,
+
+    #compatibilityModal .compat-section-box,
     #childRelationModal .compat-section-box {
       background: var(--bg-elevated);
       border: 1px solid rgba(212, 175, 55, 0.28);
@@ -1330,6 +1496,7 @@
     #childRelationModal .child-relation-card .card-title {
       font-size: 15.5px;
       line-height: 1.5;
+    }
 
     .child-candidate-row {
       display: flex;
@@ -1378,12 +1545,17 @@
     }
 
     .brand-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       padding: 18px 14px 12px;
       font-size: 12.5px;
       color: var(--text-sub);
       border-top: 1px solid rgba(212, 175, 55, 0.18);
       margin-top: 16px;
+      gap: 4px;
     }
   </style>
 </head>
@@ -1394,8 +1566,11 @@
       <h1 class="brand-title">이각만세력</h1>
       <button type="button" id="btnEnterApp" class="btn-gold">입장하기</button>
       <div class="intro-footer">
-        유튜브에서 <strong>이각명리</strong>를 검색하세요<br/>
-        <a class="btn-inquiry" id="introInquiryBtn" href="https://open.kakao.com/me/ykak" target="_blank" rel="noopener noreferrer">상담문의</a>
+        <div>유튜브에서 <strong>이각명리</strong>를 검색하세요</div>
+        <div class="brand-cta-stack">
+          <a class="btn-inquiry" id="introInquiryBtn" href="https://open.kakao.com/me/ykak" target="_blank" rel="noopener noreferrer">상담문의</a>
+          <a class="btn-youtube" id="introYoutubeBtn" href="https://www.youtube.com/@이각명리" target="_blank" rel="noopener noreferrer">유튜브 채널 바로가기</a>
+        </div>
         <div>
           <button type="button" id="btnTinyAdmin" class="btn-tiny-admin" title="관리자모드">관리자</button>
         </div>
@@ -1403,7 +1578,7 @@
     </div>
   </div>
 
-  <!-- 관리자 모드 모달 -->
+  <!-- 관리자 모드 모달 (소스코드 편집 + 광고 주소변경 페이지) -->
   <div id="adminCodeModal" class="modal-backdrop">
     <div class="modal-dialog">
       <div class="modal-top">
@@ -1413,20 +1588,41 @@
 
       <div id="adminAuthStep">
         <label class="lbl" for="adminPwInput">관리자 비밀번호 (6자리)</label>
-        <input type="password" id="adminPwInput" inputmode="numeric" maxlength="12" placeholder="비밀번호 입력" style="margin-top:8px;" />
+        <input type="password" id="adminPwInput" inputmode="numeric" maxlength="12" placeholder="비밀번호 입력" style="margin-top:8px;">
         <div style="margin-top:12px;">
           <button type="button" id="btnVerifyAdminPw" class="btn-gold">확인</button>
         </div>
       </div>
 
       <div id="adminEditorStep" style="display:none;">
-        <div style="font-size:12px; color:var(--text-sub); margin-bottom:8px;">
-          HTML/JS 소스코드를 수정한 뒤 <strong>코드 변경 적용</strong>을 누르면 즉시 반영 및 저장됩니다.
+        <div class="admin-sub-tabs">
+          <button type="button" id="btnAdminTabCode" class="admin-sub-tab active">소스코드 편집</button>
+          <button type="button" id="btnAdminTabAds" class="admin-sub-tab">광고 주소변경 (최대 30개)</button>
         </div>
-        <textarea id="adminCodeTextarea" class="code-editor" spellcheck="false"></textarea>
-        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          <button type="button" id="btnApplyAdminCode" class="btn-gold" style="flex:1; min-width:140px; font-size:13.5px;">코드 변경 적용</button>
-          <button type="button" id="btnResetAdminCode" class="btn-outline">원본 코드 복구</button>
+
+        <!-- 탭 1: 소스코드 편집기 -->
+        <div id="adminPanelCode">
+          <div style="font-size:12px; color:var(--text-sub); margin-bottom:8px;">
+            HTML/JS 소스코드를 수정한 뒤 <strong>코드 변경 적용</strong>을 누르면 즉시 반영 및 저장됩니다.
+          </div>
+          <textarea id="adminCodeTextarea" class="code-editor" spellcheck="false"></textarea>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" id="btnApplyAdminCode" class="btn-gold" style="flex:1; min-width:140px; font-size:13.5px;">코드 변경 적용</button>
+            <button type="button" id="btnResetAdminCode" class="btn-outline">원본 코드 복구</button>
+          </div>
+        </div>
+
+        <!-- 탭 2: 광고 주소변경 페이지 (최대 30개) -->
+        <div id="adminPanelAds" style="display:none;">
+          <div style="font-size:12px; color:var(--text-sub); margin-bottom:8px; line-height:1.6;">
+            광고 주소(URL 또는 텐핑/제휴 링크)를 <strong>최대 30개</strong>까지 입력하면 페이지 내 광고 영역이 입력한 주소 광고로 변환 적용됩니다.<br>
+            1번 주소를 비우면 기본 텐핑 광고 코드가 적용됩니다.
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <button type="button" id="btnSaveAdUrls" class="btn-gold" style="flex:1; min-width:150px; font-size:13px;">광고 주소 저장 및 즉시 적용</button>
+            <button type="button" id="btnClearAdUrls" class="btn-outline">30개 주소 초기화</button>
+          </div>
+          <div class="ad-url-list-grid" id="adUrlInputsContainer"></div>
         </div>
       </div>
     </div>
@@ -1455,7 +1651,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label class="lbl">이름</label>
-            <input type="text" id="inpName" placeholder="이름 입력" />
+            <input type="text" id="inpName" placeholder="이름 입력">
           </div>
 
           <div class="form-group">
@@ -1492,18 +1688,18 @@
 
           <div class="form-group">
             <label class="lbl">생년월일 (예: 19831201)</label>
-            <input type="text" id="inpDate" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" />
+            <input type="text" id="inpDate" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD">
           </div>
 
           <div class="form-group full">
             <label class="lbl">출생 시각 (한국 표준시 -30분 지역시 자동 보정)</label>
             <div class="time-stepper-row">
               <div class="time-box">
-                <input type="number" id="inpHour" inputmode="numeric" min="0" max="23" step="1" placeholder="0~23" />
+                <input type="number" id="inpHour" inputmode="numeric" min="0" max="23" step="1" placeholder="0~23">
                 <span class="time-unit">시</span>
               </div>
               <div class="time-box">
-                <input type="number" id="inpMin" inputmode="numeric" min="0" max="59" step="1" placeholder="0~59" />
+                <input type="number" id="inpMin" inputmode="numeric" min="0" max="59" step="1" placeholder="0~59">
                 <span class="time-unit">분</span>
               </div>
               <button type="button" id="btnTimeUnknown" class="btn-unknown-time">시간 모름</button>
@@ -1531,6 +1727,9 @@
           <button type="button" id="btnViewMyeongsik" class="btn-gold">명식 보기</button>
         </div>
       </div>
+
+      <!-- 광고 공간 1: 입력·옵션 하단 배너 영역 -->
+      <div class="igak-ad-wrap" data-ad-slot="input-bottom" data-ad-index="0"></div>
     </section>
 
     <section id="pageMyeongsik" class="page">
@@ -1560,6 +1759,9 @@
       <div class="animal-popup-trigger-wrap">
         <button type="button" id="btnOpenAnimalModal" class="btn-gold">지지 · 지장간 분석 보기</button>
       </div>
+
+      <!-- 광고 공간 2: 원국·지지분석 버튼 아래 배너 영역 -->
+      <div class="igak-ad-wrap" data-ad-slot="myeongsik-mid" data-ad-index="1"></div>
 
       <div class="luck-section">
         <div class="luck-section-header">
@@ -1591,16 +1793,22 @@
         <div class="card-title">저장된 사주 명식</div>
         <div class="saved-toolbar">
           <span id="pairSelectionStatus">여성 1명과 남성 1명을 체크하세요.</span>
-          <button type="button" id="btnOpenCompatibilityModal" class="btn-gold" style="width:auto; padding:8px 14px; font-size:12.5px;" disabled>궁합 보기</button>
+          <button type="button" id="btnOpenCompatibilityModal" class="btn-gold" style="width:auto; padding:8px 14px; font-size:12.5px;" disabled="">궁합 보기</button>
         </div>
         <div id="savedList"></div>
       </div>
+
+      <!-- 광고 공간 3: 저장 목록 하단 배너 영역 -->
+      <div class="igak-ad-wrap" data-ad-slot="saved-bottom" data-ad-index="2"></div>
     </section>
 
     <footer class="brand-footer">
       <div>사주 · 궁합 · 택일 · 작명</div>
       <div>유튜브에서 <strong>이각명리</strong>를 검색하세요</div>
-      <a class="btn-inquiry" id="footerInquiryBtn" href="https://open.kakao.com/me/ykak" target="_blank" rel="noopener noreferrer">상담문의</a>
+      <div class="brand-cta-stack">
+        <a class="btn-inquiry" id="footerInquiryBtn" href="https://open.kakao.com/me/ykak" target="_blank" rel="noopener noreferrer">상담문의</a>
+        <a class="btn-youtube" id="footerYoutubeBtn" href="https://www.youtube.com/@이각명리" target="_blank" rel="noopener noreferrer">유튜브 채널 바로가기</a>
+      </div>
     </footer>
   </div>
 
@@ -1633,7 +1841,7 @@
       </div>
     </div>
   </div>
- <!-- 자녀 관계 결과 전용 팝업 -->
+  <!-- 자녀 관계 결과 전용 팝업 -->
   <div id="childRelationModal" class="modal-backdrop">
     <div class="modal-dialog">
       <div class="modal-top">
@@ -1724,6 +1932,10 @@
   <script>
     const SAVED_VAULT_KEY = "igak_manse_saved_vault_v19";
     const ADMIN_CUSTOM_CODE_KEY = "igak_manse_admin_custom_code_v1";
+    const AD_URLS_STORAGE_KEY = "igak_manse_ad_urls_30_v1";
+    const MAX_AD_SLOTS = 30;
+    const DEFAULT_TENPING_CLIENT = "%2bXm7GAYcO47YqlSplj5MgMmEVtIKySqs4DAMdTqrcqDtGYSydrHFYFB%2f0cX6kqWq";
+    const DEFAULT_TENPING_DISPLAY_TYPE = "UD8Mia8gyIoT5Z2MT6VB3Q%3d%3d";
     const ADMIN_PW = "110711";
     const INITIAL_FULL_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     const LEGACY_SAVED_KEYS = [
@@ -1744,6 +1956,155 @@
       "igak_manse_saved_v5",
       "igak_manse_saved_v4"
     ];
+
+    let isAdminEditorUnlocked = false;
+
+    function getSavedAdUrls() {
+      try {
+        const raw = localStorage.getItem(AD_URLS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const arr = Array.isArray(parsed) ? parsed : [];
+        return Array.from({ length: MAX_AD_SLOTS }, (_, i) => String(arr[i] || "").trim());
+      } catch {
+        return Array.from({ length: MAX_AD_SLOTS }, () => "");
+      }
+    }
+
+    function writeSavedAdUrls(urlArray) {
+      const normalized = Array.from({ length: MAX_AD_SLOTS }, (_, i) => String((urlArray && urlArray[i]) || "").trim());
+      try {
+        localStorage.setItem(AD_URLS_STORAGE_KEY, JSON.stringify(normalized));
+      } catch {}
+      return normalized;
+    }
+
+    function normalizeAdHref(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      if (/^https?:\/\//i.test(val)) return val;
+      if (val.startsWith("//")) return "https:" + val;
+      return "https://" + val;
+    }
+
+    function ensureTenpingScriptLoaded() {
+      if (document.querySelector('script[src*="ads.tenping.kr/scripts/adsbytenping.min.js"]')) return;
+      const scr = document.createElement("script");
+      scr.async = true;
+      scr.src = "//ads.tenping.kr/scripts/adsbytenping.min.js";
+      document.body.appendChild(scr);
+    }
+
+    function renderAllAdSlots() {
+      const urls = getSavedAdUrls();
+      const activeUrls = urls.filter((u) => u.length > 0);
+      const wrappers = document.querySelectorAll(".igak-ad-wrap");
+      let hasTenping = false;
+
+      wrappers.forEach((wrap, idx) => {
+        const slotIdx = parseInt(wrap.dataset.adIndex || String(idx), 10);
+        const assignedUrl = urls[slotIdx] || (activeUrls.length ? activeUrls[slotIdx % activeUrls.length] : "");
+
+        wrap.innerHTML = "";
+        const inner = document.createElement("div");
+        inner.className = "igak-ad-inner";
+
+        if (!assignedUrl) {
+          hasTenping = true;
+          const tenpingEl = document.createElement("tenping");
+          tenpingEl.className = "adsbytenping";
+          tenpingEl.style.width = "100%";
+          tenpingEl.style.margin = "0px auto";
+          tenpingEl.style.display = "block";
+          tenpingEl.style.maxWidth = "524px";
+          tenpingEl.setAttribute("tenping-ad-client", DEFAULT_TENPING_CLIENT);
+          tenpingEl.setAttribute("tenping-ad-display-type", DEFAULT_TENPING_DISPLAY_TYPE);
+          inner.appendChild(tenpingEl);
+        } else {
+          const href = normalizeAdHref(assignedUrl);
+          const linkEl = document.createElement("a");
+          linkEl.className = "igak-ad-link-card";
+          linkEl.href = href;
+          linkEl.target = "_blank";
+          linkEl.rel = "noopener noreferrer sponsored";
+
+          const badge = document.createElement("span");
+          badge.className = "igak-ad-badge";
+          badge.textContent = `AD #${slotIdx + 1}`;
+
+          const urlText = document.createElement("span");
+          urlText.className = "igak-ad-url-text";
+          urlText.textContent = href;
+
+          const cta = document.createElement("span");
+          cta.className = "igak-ad-cta";
+          cta.textContent = "바로가기 ›";
+
+          linkEl.appendChild(badge);
+          linkEl.appendChild(urlText);
+          linkEl.appendChild(cta);
+          inner.appendChild(linkEl);
+        }
+
+        wrap.appendChild(inner);
+      });
+
+      if (hasTenping) {
+        ensureTenpingScriptLoaded();
+      }
+    }
+
+    function buildAdUrlInputsList() {
+      const container = document.getElementById("adUrlInputsContainer");
+      if (!container) return;
+      const urls = getSavedAdUrls();
+      container.innerHTML = "";
+
+      for (let i = 0; i < MAX_AD_SLOTS; i++) {
+        const row = document.createElement("div");
+        row.className = "ad-url-row";
+        row.innerHTML = `
+          <span class="ad-url-idx">${i + 1}</span>
+          <input type="text" class="ad-slot-url-input" data-slot="${i}" placeholder="광고 주소 #${i + 1} (예: https://...)" value="${urls[i].replace(/"/g, "&quot;")}" />
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    function switchAdminSubTab(tabName) {
+      const isCode = tabName === "code";
+      document.getElementById("btnAdminTabCode").classList.toggle("active", isCode);
+      document.getElementById("btnAdminTabAds").classList.toggle("active", !isCode);
+      document.getElementById("adminPanelCode").style.display = isCode ? "block" : "none";
+      document.getElementById("adminPanelAds").style.display = isCode ? "none" : "block";
+      if (!isCode) {
+        buildAdUrlInputsList();
+      }
+    }
+
+    function installCodeViewingGuard() {
+      document.addEventListener("contextmenu", (e) => {
+        if (isAdminEditorUnlocked && e.target && e.target.closest && e.target.closest("#adminEditorStep")) {
+          return;
+        }
+        e.preventDefault();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (isAdminEditorUnlocked && e.target && e.target.closest && e.target.closest("#adminEditorStep")) {
+          return;
+        }
+        const key = String(e.key || "").toLowerCase();
+        const isDevToolsShortcut =
+          e.key === "F12" ||
+          ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+          ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(key));
+
+        if (isDevToolsShortcut) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+    }
 
     const STEMS = [
       { ch: "甲", ko: "갑", el: "목", yy: "+" },
@@ -1940,7 +2301,7 @@
       { month: 10, day: 8 }, { month: 11, day: 7 }, { month: 12, day: 7 }
     ];
 
-     /* 월운 1월(축)~12월(자) 및 양력 월 매핑 */
+    /* 월운 1월(축)~12월(자) 및 양력 월 매핑 */
     const WOLUN_DEFS = [
       { idx: 0, label: "1월(축)", calMonth: 1, branchIdx: 1, stepFromIn: 11 },
       { idx: 1, label: "2월(인)", calMonth: 2, branchIdx: 2, stepFromIn: 0 },
@@ -1959,7 +2320,6 @@
     function getWolunGanZhiByYearStemAndIdx(yearStemIdx, wolunIdx) {
       const safeIdx = (((Number(wolunIdx) || 0) % 12) + 12) % 12;
       const wDef = WOLUN_DEFS[safeIdx];
-      // 연간(0:갑, 1:을, 2:병, 3:정, 4:무, 5:기, 6:경, 7:신, 8:임, 9:계) -> 인월 천간(2:병, 4:무, 6:경, 8:임, 0:갑)
       const inMonthStemByYearStem = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0];
       const safeYearStem = (((Number(yearStemIdx) || 0) % 10) + 10) % 10;
       const inMonthStem = inMonthStemByYearStem[safeYearStem];
@@ -1967,7 +2327,6 @@
       const branchIdx = wDef.branchIdx;
       return { stemIdx, branchIdx, wDef };
     }
-
 
     const state = {
       joJasi: false,
@@ -2782,7 +3141,7 @@
       renderSavedList();
     }
 
- function computeSelectedChildrenAnalyses(pair) {
+    function computeSelectedChildrenAnalyses(pair) {
       const all = getSavedCharts();
       const selectedChildren = state.selectedChildIds
         .map((cid) => all.find((x) => x.id === cid))
@@ -3148,6 +3507,7 @@
       renderSeunStrip();
       renderWolunStrip();
       renderAnimalAnalysis();
+      renderAllAdSlots();
     }
 
     function formatTimeLabelText(c) {
@@ -3318,8 +3678,7 @@
       });
     }
 
-    /* 월운 스트립 렌더링: 60갑자(연간 기준 인월~축월 순행) 및 절기월 달력 연동 */
-     function renderWolunStrip() {
+    function renderWolunStrip() {
       const c = state.chart;
       if (!c) return;
       const seunYear = state.selectedSeunYear || new Date().getFullYear();
@@ -3332,7 +3691,6 @@
       const strip = document.getElementById("wolunStrip");
       strip.innerHTML = "";
 
-      // 12월(자) ~ 1월(축) 역순 배치 유지하되, 각 항목의 실제 idx(0~11)를 그대로 사용
       [...WOLUN_DEFS].reverse().forEach((w) => {
         const { stemIdx: mStem, branchIdx: mBranch, wDef } = getWolunGanZhiByYearStemAndIdx(yearStem, w.idx);
 
@@ -3903,6 +4261,7 @@
 
       if (pageId === "pageMyeongsik") renderAllViews();
       if (pageId === "pageSaved") renderSavedList();
+      renderAllAdSlots();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -4061,6 +4420,7 @@
     }
 
     function openAdminModal() {
+      isAdminEditorUnlocked = false;
       document.getElementById("adminModalTitle").textContent = "관리자 모드 인증";
       document.getElementById("adminAuthStep").style.display = "block";
       document.getElementById("adminEditorStep").style.display = "none";
@@ -4082,49 +4442,47 @@
       document.close();
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      clearAllLegacySavedStorage();
-
-      const savedCustomCode = (() => {
-        try { return localStorage.getItem(ADMIN_CUSTOM_CODE_KEY); } catch { return null; }
-      })();
-      if (savedCustomCode && savedCustomCode.trim() && !window.__igakCustomApplied) {
-        window.__igakCustomApplied = true;
-        document.open();
-        document.write(savedCustomCode);
-        document.close();
-        return;
-      }
+    function bindEvents() {
+      installCodeViewingGuard();
 
       document.getElementById("btnEnterApp").addEventListener("click", () => {
         document.getElementById("introScreen").style.display = "none";
         document.getElementById("appContainer").style.display = "block";
-        clearInputForm();
-        renderSavedList();
-        switchPage("pageInputOpt");
+        calculateSajuData();
+        renderAllViews();
+      });
+
+      const inquiryBtns = [document.getElementById("introInquiryBtn"), document.getElementById("footerInquiryBtn")].filter(Boolean);
+      inquiryBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.classList.remove("glowing");
+          void btn.offsetWidth;
+          btn.classList.add("glowing");
+          setTimeout(() => btn.classList.remove("glowing"), 1900);
+        });
       });
 
       document.getElementById("btnTinyAdmin").addEventListener("click", openAdminModal);
-
       document.getElementById("btnCloseAdminModal").addEventListener("click", () => {
+        isAdminEditorUnlocked = false;
         document.getElementById("adminCodeModal").classList.remove("open");
-      });
-      document.getElementById("adminCodeModal").addEventListener("click", (e) => {
-        if (e.target.id === "adminCodeModal") {
-          document.getElementById("adminCodeModal").classList.remove("open");
-        }
       });
 
       document.getElementById("btnVerifyAdminPw").addEventListener("click", () => {
-        const pw = document.getElementById("adminPwInput").value.trim();
+        const pw = (document.getElementById("adminPwInput").value || "").trim();
         if (pw !== ADMIN_PW) {
           alert("비밀번호가 일치하지 않습니다.");
           return;
         }
-        document.getElementById("adminModalTitle").textContent = "관리자 코드 편집기";
+        isAdminEditorUnlocked = true;
+        document.getElementById("adminModalTitle").textContent = "관리자 모드 (코드 편집 · 광고 주소 30개)";
         document.getElementById("adminAuthStep").style.display = "none";
         document.getElementById("adminEditorStep").style.display = "block";
-        document.getElementById("adminCodeTextarea").value = savedCustomCode || INITIAL_FULL_SOURCE;
+        const savedCustom = (() => {
+          try { return localStorage.getItem(ADMIN_CUSTOM_CODE_KEY) || ""; } catch { return ""; }
+        })();
+        document.getElementById("adminCodeTextarea").value = savedCustom || INITIAL_FULL_SOURCE;
+        switchAdminSubTab("code");
       });
 
       document.getElementById("adminPwInput").addEventListener("keydown", (e) => {
@@ -4133,66 +4491,66 @@
         }
       });
 
+      document.getElementById("btnAdminTabCode").addEventListener("click", () => switchAdminSubTab("code"));
+      document.getElementById("btnAdminTabAds").addEventListener("click", () => switchAdminSubTab("ads"));
+
+      document.getElementById("btnSaveAdUrls").addEventListener("click", () => {
+        const inputs = Array.from(document.querySelectorAll(".ad-slot-url-input"));
+        const collected = inputs.map((inp) => String(inp.value || "").trim());
+        const saved = writeSavedAdUrls(collected);
+        const nonEmptyCount = saved.filter(Boolean).length;
+        renderAllAdSlots();
+        alert(`광고 주소 ${nonEmptyCount}개가 저장되고 페이지 광고 영역에 즉시 적용되었습니다.`);
+      });
+
+      document.getElementById("btnClearAdUrls").addEventListener("click", () => {
+        if (!confirm("입력된 최대 30개 광고 주소를 모두 비우고 기본 텐핑 광고로 되돌릴까요?")) return;
+        writeSavedAdUrls(Array.from({ length: MAX_AD_SLOTS }, () => ""));
+        buildAdUrlInputsList();
+        renderAllAdSlots();
+        alert("광고 주소가 초기화되어 기본 텐핑 광고가 적용되었습니다.");
+      });
+
       document.getElementById("btnApplyAdminCode").addEventListener("click", () => {
-        const updated = document.getElementById("adminCodeTextarea").value;
-        applySourceCode(updated);
+        applySourceCode(document.getElementById("adminCodeTextarea").value);
       });
 
       document.getElementById("btnResetAdminCode").addEventListener("click", () => {
+        if (!confirm("원본 코드로 복구하시겠습니까?")) return;
         try { localStorage.removeItem(ADMIN_CUSTOM_CODE_KEY); } catch {}
-        document.getElementById("adminCodeTextarea").value = INITIAL_FULL_SOURCE;
-        alert("원본 코드로 복구되었습니다. 바로 반영하려면 '코드 변경 적용'을 누르세요.");
-      });
-
-      ["introInquiryBtn", "footerInquiryBtn"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener("click", () => {
-          el.classList.remove("glowing");
-          void el.offsetWidth;
-          el.classList.add("glowing");
-        });
+        applySourceCode(INITIAL_FULL_SOURCE);
       });
 
       document.querySelectorAll(".nav-tab").forEach((tab) => {
         tab.addEventListener("click", () => switchPage(tab.dataset.page));
       });
 
-      const dateInp = document.getElementById("inpDate");
-      dateInp.addEventListener("input", (e) => {
-        e.target.value = formatBirthDateInput(e.target.value);
+      document.getElementById("btnResetForm").addEventListener("click", () => {
+        clearInputForm();
+        calculateSajuData();
+        renderAllViews();
       });
 
-      const hourInp = document.getElementById("inpHour");
+      document.getElementById("btnSaveFromInput").addEventListener("click", () => saveCurrentChart(true));
+      document.getElementById("btnSaveFromChart").addEventListener("click", () => saveCurrentChart(false));
+
+      document.querySelectorAll("#genderGroup .seg-btn").forEach((b) => b.addEventListener("click", () => selectSeg("genderGroup", b)));
+      document.querySelectorAll("#calTypeGroup .seg-btn").forEach((b) => b.addEventListener("click", () => selectSeg("calTypeGroup", b)));
+      document.querySelectorAll("#leapGroup .seg-btn").forEach((b) => b.addEventListener("click", () => selectSeg("leapGroup", b)));
+      document.querySelectorAll("#marriedGroup .seg-btn").forEach((b) => b.addEventListener("click", () => selectSeg("marriedGroup", b)));
+
+      const dateInp = document.getElementById("inpDate");
+      dateInp.addEventListener("input", () => {
+        dateInp.value = formatBirthDateInput(dateInp.value);
+      });
+
       const minInp = document.getElementById("inpMin");
-      hourInp.addEventListener("input", (e) => {
-        const digits = String(e.target.value || "").replace(/\D/g, "").slice(0, 2);
-        e.target.value = digits;
-        if (digits.length === 2) {
-          const clamped = Math.max(0, Math.min(23, parseInt(digits, 10) || 0));
-          e.target.value = clamped;
-          minInp.focus();
-        }
-      });
-      hourInp.addEventListener("change", (e) => {
-        if (e.target.value === "") return;
-        e.target.value = Math.max(0, Math.min(23, parseInt(e.target.value, 10) || 0));
-      });
-      minInp.addEventListener("input", (e) => {
-        e.target.value = sanitizeMinuteInput(e.target.value);
-      });
-      minInp.addEventListener("change", (e) => {
-        e.target.value = sanitizeMinuteInput(e.target.value);
+      minInp.addEventListener("input", () => {
+        minInp.value = sanitizeMinuteInput(minInp.value);
       });
 
       document.getElementById("btnTimeUnknown").addEventListener("click", () => {
         applyTimeUnknownUI(!state.timeUnknown);
-      });
-
-      ["genderGroup", "calTypeGroup", "leapGroup", "marriedGroup"].forEach((gId) => {
-        document.querySelectorAll(`#${gId} .seg-btn`).forEach((btn) => {
-          btn.addEventListener("click", () => selectSeg(gId, btn));
-        });
       });
 
       document.getElementById("joJasiBtn").addEventListener("click", () => {
@@ -4202,23 +4560,23 @@
         btn.textContent = state.joJasi ? "조자시 적용 중 (누르면 야자시 복귀)" : "조자시 적용 (기본: 야자시)";
       });
 
-      document.querySelectorAll("#optionChips .opt-chip, #inlineOptBar .inline-opt-btn").forEach((btn) => {
+      document.querySelectorAll("#optionChips .opt-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const key = chip.dataset.opt;
+          state.options[key] = !state.options[key];
+          syncOptionButtonsUI();
+          renderAllViews();
+        });
+      });
+
+      document.querySelectorAll("#inlineOptBar .inline-opt-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const key = btn.dataset.opt;
           state.options[key] = !state.options[key];
           syncOptionButtonsUI();
-          if (state.chart) {
-            renderMyeongsikBoard();
-            renderDaeunStrip();
-            renderSeunStrip();
-            renderWolunStrip();
-          }
+          renderAllViews();
         });
       });
-
-      document.getElementById("btnResetForm").addEventListener("click", clearInputForm);
-      document.getElementById("btnSaveFromInput").addEventListener("click", () => saveCurrentChart(true));
-      document.getElementById("btnSaveFromChart").addEventListener("click", () => saveCurrentChart(false));
 
       document.getElementById("btnViewMyeongsik").addEventListener("click", () => {
         calculateSajuData();
@@ -4226,35 +4584,17 @@
         switchPage("pageMyeongsik");
       });
 
-      document.getElementById("btnOpenCompatibilityModal").addEventListener("click", () => {
-        const pair = getCheckedPairModels();
-        if (!pair.valid) {
-          alert("저장목록에서 여성 1명과 남성 1명을 체크해 주세요.");
-          return;
-        }
-        renderCompatibilityModal();
-      });
-
+      document.getElementById("btnOpenCompatibilityModal").addEventListener("click", renderCompatibilityModal);
       document.getElementById("btnCloseCompatModal").addEventListener("click", () => {
         document.getElementById("compatibilityModal").classList.remove("open");
-      });
-      document.getElementById("compatibilityModal").addEventListener("click", (e) => {
-        if (e.target.id === "compatibilityModal") {
-          document.getElementById("compatibilityModal").classList.remove("open");
-        }
       });
 
       document.getElementById("btnOpenChildSelectModal").addEventListener("click", openChildSelectModal);
       document.getElementById("btnCloseChildSelectModal").addEventListener("click", () => {
         document.getElementById("childSelectModal").classList.remove("open");
       });
-      document.getElementById("childSelectModal").addEventListener("click", (e) => {
-        if (e.target.id === "childSelectModal") {
-          document.getElementById("childSelectModal").classList.remove("open");
-        }
-      });
 
-       document.getElementById("btnApplyChildrenAnalysis").addEventListener("click", () => {
+      document.getElementById("btnApplyChildrenAnalysis").addEventListener("click", () => {
         document.getElementById("childSelectModal").classList.remove("open");
         openChildRelationModal();
       });
@@ -4263,108 +4603,69 @@
         document.getElementById("childRelationModal").classList.remove("open");
       });
 
-      document.getElementById("childRelationModal").addEventListener("click", (e) => {
-        if (e.target.id === "childRelationModal") {
-          document.getElementById("childRelationModal").classList.remove("open");
-        }
-      });
-
-      document.getElementById("btnAskAiFromChildRelation").addEventListener("click", () => {
-        openAiConnectModal(null);
-      });
-
-      document.getElementById("btnAskAiFromCompat").addEventListener("click", () => {
-        openAiConnectModal(null);
-      });
+      document.getElementById("btnAskAiFromCompat").addEventListener("click", () => openAiConnectModal(null));
+      document.getElementById("btnAskAiFromChildRelation").addEventListener("click", () => openAiConnectModal(null));
 
       document.getElementById("btnOpenAnimalModal").addEventListener("click", () => {
-        if (!state.chart) calculateSajuData();
         renderAnimalAnalysis();
         document.getElementById("animalModal").classList.add("open");
       });
       document.getElementById("btnCloseAnimalModal").addEventListener("click", () => {
         document.getElementById("animalModal").classList.remove("open");
       });
-      document.getElementById("animalModal").addEventListener("click", (e) => {
-        if (e.target.id === "animalModal") {
-          document.getElementById("animalModal").classList.remove("open");
-        }
-      });
 
       document.getElementById("btnCloseCalModal").addEventListener("click", () => {
         document.getElementById("calendarModal").classList.remove("open");
-      });
-      document.getElementById("calendarModal").addEventListener("click", (e) => {
-        if (e.target.id === "calendarModal") {
-          document.getElementById("calendarModal").classList.remove("open");
-        }
       });
 
       document.getElementById("btnCloseFortuneModal").addEventListener("click", () => {
         document.getElementById("dayFortuneModal").classList.remove("open");
       });
-      document.getElementById("dayFortuneModal").addEventListener("click", (e) => {
-        if (e.target.id === "dayFortuneModal") {
-          document.getElementById("dayFortuneModal").classList.remove("open");
-        }
-      });
 
       document.getElementById("btnCloseLayerDetailModal").addEventListener("click", () => {
         document.getElementById("layerDetailModal").classList.remove("open");
       });
-      document.getElementById("layerDetailModal").addEventListener("click", (e) => {
-        if (e.target.id === "layerDetailModal") {
-          document.getElementById("layerDetailModal").classList.remove("open");
-        }
-      });
 
-      document.getElementById("btnAskAiFromFortune").addEventListener("click", () => {
-        openAiConnectModal(null);
-      });
-
+      document.getElementById("btnAskAiFromFortune").addEventListener("click", () => openAiConnectModal(null));
       document.getElementById("btnAskAiFromLayer").addEventListener("click", () => {
-        const layerObj = state.currentLayerDetail ? state.currentLayerDetail.layerItem : null;
-        openAiConnectModal(layerObj);
+        const specific = state.currentLayerDetail ? state.currentLayerDetail.layerItem : null;
+        openAiConnectModal(specific);
       });
 
       document.getElementById("btnCloseAiModal").addEventListener("click", () => {
         document.getElementById("aiConnectModal").classList.remove("open");
       });
-      document.getElementById("aiConnectModal").addEventListener("click", (e) => {
-        if (e.target.id === "aiConnectModal") {
-          document.getElementById("aiConnectModal").classList.remove("open");
-        }
-      });
 
       document.getElementById("btnCopyAiPrompt").addEventListener("click", async () => {
         const ta = document.getElementById("aiPromptTextarea");
-        const txt = ta.value;
         try {
-          await navigator.clipboard.writeText(txt);
-          alert("종합 프롬프트가 복사되었습니다. 아래 AI 버튼을 눌러 붙여넣기 하세요.");
+          await navigator.clipboard.writeText(ta.value);
+          alert("프롬프트가 복사되었습니다. AI 창에 붙여넣어 질문하세요.");
         } catch {
           ta.select();
           document.execCommand("copy");
-          alert("종합 프롬프트가 복사되었습니다. 아래 AI 버튼을 눌러 붙여넣기 하세요.");
+          alert("프롬프트가 복사되었습니다.");
         }
       });
 
-      document.querySelectorAll(".ai-target-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const ta = document.getElementById("aiPromptTextarea");
-          try {
-            await navigator.clipboard.writeText(ta.value);
-          } catch {}
-          window.open(btn.dataset.aiUrl, "_blank", "noopener,noreferrer");
+      document.querySelectorAll(".ai-target-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          window.open(b.dataset.aiUrl, "_blank", "noopener,noreferrer");
         });
       });
 
       ["daeunStrip", "seunStrip", "wolunStrip"].forEach((id) => {
-        enableMouseDragSlide(document.getElementById(id));
+        const el = document.getElementById(id);
+        if (el) enableMouseDragSlide(el);
       });
+    }
 
-      renderSavedList();
-    });
+    clearAllLegacySavedStorage();
+    bindEvents();
+    calculateSajuData();
+    renderAllViews();
+    renderSavedList();
   </script>
-</body>
-</html>
+
+
+</body></html>
