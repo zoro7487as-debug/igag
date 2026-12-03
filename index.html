@@ -1966,11 +1966,7 @@
   <!-- [레이블: 앱 메인 컨테이너] -->
   <div id="appContainer">
     <div style="display:flex;align-items:center;padding:4px 0 0 4px;">
-      <span id="igak-visitor-badge" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #8c6d28;border-radius:999px;font-size:11px;color:#e5c158;background:rgba(229,193,88,0.08);white-space:nowrap;">
-        <span>방문자</span>
-        <strong id="igak-visitor-count">-</strong>
-      </span>
-    </div>
+    <img src="https://visitor-badge.laobi.icu/badge?page_id=igak.manseryeok.app&left_color=%23222222&right_color=%23E5C158&left_text=%EB%B0%A9%EB%AC%B8%EC%9E%90" alt="방문자 수" style="height:20px;"/>    </div>
 
     <header class="app-header">
       <div class="header-spacer"></div>
@@ -6747,43 +6743,4 @@ const top10PairTopics = TOP10_FORTUNE_TOPICS.map((topic, idx) => {
     });
   </script>
 
-<!-- 방문자 수 카운터 뱃지 연동 (이각만세력) -->
-<script>
-(function() {
-  const countEl = document.getElementById('igak-visitor-count');
-  const badgeEl = document.getElementById('igak-visitor-badge');
-  if (!countEl) return;
-
-  const storageKey = 'igak_manseryeok_counted_at';
-  const now = Date.now();
-  const lastCounted = Number(localStorage.getItem(storageKey) || 0);
-  const isNewVisit = (now - lastCounted) > (1000 * 60 * 60);
-
-  const endpoint = isNewVisit
-    ? 'https://api.counterapi.dev/v1/igak-manseryeok/visits/up'
-    : 'https://api.counterapi.dev/v1/igak-manseryeok/visits';
-
-  fetch(endpoint, { cache: 'no-store' })
-    .then(function(res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    })
-    .then(function(data) {
-      const val = (data && typeof data.count === 'number')
-        ? data.count
-        : (data && typeof data.value === 'number' ? data.value : null);
-
-      if (val !== null) {
-        countEl.textContent = val.toLocaleString('ko-KR');
-        if (isNewVisit) {
-          localStorage.setItem(storageKey, String(now));
-        }
-      } else if (badgeEl) {
-        badgeEl.style.display = 'none';
-      }
-    })
-    .catch(function() {
-      if (badgeEl) badgeEl.style.display = 'none';
-    });
-})();
 </script></body></html>
