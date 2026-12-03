@@ -1,5 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DTCFVJLM4V"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-DTCFVJLM4V');
+</script>
   <!-- [레이블: 문서 메타 및 폰트 설정] -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1956,12 +1965,18 @@
 
   <!-- [레이블: 앱 메인 컨테이너] -->
   <div id="appContainer">
+    <div style="display:flex;align-items:center;padding:4px 0 0 4px;">
+      <span id="igak-visitor-badge" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #8c6d28;border-radius:999px;font-size:11px;color:#e5c158;background:rgba(229,193,88,0.08);white-space:nowrap;">
+        <span>방문자</span>
+        <strong id="igak-visitor-count">-</strong>
+      </span>
+    </div>
+
     <header class="app-header">
       <div class="header-spacer"></div>
       <div class="header-title">이각만세력</div>
       <button type="button" id="btnGoHome" class="btn-go-home">첫화면 가기</button>
     </header>
-
     <nav class="nav-tabs">
       <button type="button" class="nav-tab active" data-page="pageInputOpt">입력·옵션</button>
       <button type="button" class="nav-tab" data-page="pageSaved">저장(<span id="savedCount">0</span>)</button>
