@@ -4057,6 +4057,43 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
       } else {
         compatParts.push(`대운의 흐름에 따라 각자가 집중하는 과제나 체감하는 삶의 속도가 달라질 수 있으므로 서로의 페이스를 존중하며 맞추는 것이 좋습니다.`);
       }
+const top10PairTopics = TOP10_FORTUNE_TOPICS.map((topic, idx) => {
+        let score = 0;
+        if (topic.goodSips.includes(sipA) || topic.cautionSips.includes(sipA)) score += 26;
+        if (topic.goodSips.includes(sipB) || topic.cautionSips.includes(sipB)) score += 26;
+
+        if (isChildRel) {
+          if (["study", "health", "family", "timing", "move"].includes(topic.id)) score += 16;
+          if (topic.id === "love") score -= 25;
+        } else {
+          if (["love", "family", "wealth", "social", "timing"].includes(topic.id)) score += 16;
+        }
+
+        if (hasCurrentHap || hasDaeunHap) {
+          if (["love", "family", "social", "wealth"].includes(topic.id)) score += 14;
+        }
+        if (hasCurrentChung || hasDaeunChung) {
+          if (["risk", "move", "health", "social"].includes(topic.id)) score += 16;
+        }
+        if (actRelEl.includes("생조")) {
+          if (["timing", "career", "wealth", "study"].includes(topic.id)) score += 12;
+        }
+
+        score += ((idx * 3) % 5) * 0.4;
+        return { topic, score };
+      }).sort((a, b) => b.score - a.score);
+
+      const pickedPairTopics = top10PairTopics.slice(0, 2).map((x) => x.topic);
+      const usedCompatLines = new Set(compatParts);
+      for (const pt of pickedPairTopics) {
+        const line = isChildRel
+          ? `${modelA.name}·${modelB.name} 관계에서는 [${pt.label}] 흐름이 뚜렷하게 잡혀 서로의 역할과 호흡을 맞추는 포인트가 됩니다.`
+          : `두 사람 사이에는 [${pt.label}] 흐름이 도드라져 함께 일상을 꾸려 갈 때 핵심 테마로 작용합니다.`;
+        if (!usedCompatLines.has(line)) {
+          usedCompatLines.add(line);
+          compatParts.push(line);
+        }
+      }
       const compatText = compatParts.join(" ");
 
       const goodDetailParts = [];
@@ -4086,6 +4123,12 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
         goodDetailParts.push(`서로의 영역과 개성을 존중하며 각자의 자리에서 제 몫을 해낼 때 관계가 한결 건강하게 유지되고, 각자 얻은 경험과 역량이 관계에도 긍정적인 자극이 됩니다.`);
       }
 
+      if (pickedPairTopics[0]) {
+        const gTopic = pickedPairTopics[0];
+        const gLine = `[${gTopic.label}] ${gTopic.goodMonth}`;
+        if (!goodDetailParts.includes(gLine)) goodDetailParts.push(gLine);
+      }
+
       const cautionDetailParts = [];
       if (hasCurrentChung) {
         cautionDetailParts.push(`일상 리듬이나 결정 방식에서 서로 부딪히는 일이 생길 수 있고, 계획이나 일정이 갑작스럽게 바뀌며 신경 쓸 일이 늘어날 수 있으니 여유를 두고 조율해야 합니다.`);
@@ -4103,6 +4146,12 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
       }
       cautionDetailParts.push(`지나간 시간의 경험과 각자의 성향이 겹치면서 금전 문제, 약속 이행, 기대치 차이로 인한 섭섭함이 쌓일 수 있으니, 중요한 일일수록 기준과 역할을 미리 명확히 나누며 조심해야 합니다.`);
 
+      if (pickedPairTopics[1] && pickedPairTopics[1].id !== (pickedPairTopics[0] && pickedPairTopics[0].id)) {
+        const cTopic = pickedPairTopics[1];
+        const cLine = `[${cTopic.label}] ${cTopic.cautionMonth}`;
+        if (!cautionDetailParts.includes(cLine)) cautionDetailParts.push(cLine);
+      }
+
       return {
         relKind,
         score,
@@ -4113,9 +4162,7 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
         goodPoints: goodDetailParts.join(" "),
         cautionPoints: cautionDetailParts.join(" ")
       };
-    }
-
-    function getCheckedPairModels() {
+    }    function getCheckedPairModels() {
       const all = getSavedCharts();
       const picked = state.checkedPairIds.map((id) => all.find((x) => x.id === id)).filter(Boolean);
       const females = picked.filter((x) => x.gender === "F");
@@ -5224,7 +5271,215 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
       return { isMajor: false, isNegative: false, label: "" };
     }
 
-    function composeShortFortuneText(dayStemIdx, activePillar, stemIdx, branchIdx, isGood) {
+  // [월운·일운 전용] Top 10 질문 주제 정의 및 점수 판별·중복 제거 엔진 (대운·세운·만세력 계산 미변경)
+    const TOP10_FORTUNE_TOPICS = [
+      {
+        id: "wealth",
+        label: "재물·금전운",
+        goodSips: ["편재", "정재", "식신"],
+        cautionSips: ["겁재", "편재", "비견"],
+        goodMonth: "현금 흐름과 수익 통로가 안정적으로 맞물리며 정산·계약·실속 챙기기에 유리한 흐름이 이어집니다.",
+        goodDay: "금전 출입이나 거래·정산에서 실속 있는 이득이나 반가운 수익 단서가 포착됩니다.",
+        cautionMonth: "예상 밖 지출이나 자금 변동 폭이 커질 수 있으니 월 단위 예산과 계약 조건을 꼼꼼히 관리해야 합니다.",
+        cautionDay: "충동 지출이나 성급한 결제·금전 거래로 손실이 나기 쉬우니 지갑을 단단히 닫아야 합니다."
+      },
+      {
+        id: "love",
+        label: "연애·인연운",
+        goodSips: ["정재", "편재", "정관", "편관", "식신", "상관"],
+        cautionSips: ["상관", "겁재", "편관"],
+        goodMonth: "호감이 오가는 만남이나 감정 교류가 자연스럽게 깊어지며 관계 진전의 계기가 마련됩니다.",
+        goodDay: "매력과 표현력이 돋보여 설레는 연락이나 뜻밖의 호감 신호를 주고받기 좋은 날입니다.",
+        cautionMonth: "감정 기복이나 말실수로 서운함이 쌓이기 쉬우니 상대의 입장을 한 번 더 헤아려야 합니다.",
+        cautionDay: "사소한 말투나 오해로 연인·호감 상대와 삐걱거리기 쉬우니 감정적인 반응을 아껴야 합니다."
+      },
+      {
+        id: "career",
+        label: "직장·직업·이직운",
+        goodSips: ["정관", "편관", "식신", "상관", "정인"],
+        cautionSips: ["상관", "편관", "비견"],
+        goodMonth: "실무 성과와 책임감이 인정받으며 역할 확대, 프로젝트 추진, 이직·전환의 발판이 다져집니다.",
+        goodDay: "업무 추진력과 판단력이 또렷해 보고·협상·실무 처리에서 한발 앞서 성과를 내기 좋습니다.",
+        cautionMonth: "업무 압박이나 상사·조직 기준과의 마찰이 생길 수 있으니 원칙과 일정을 차분히 조율해야 합니다.",
+        cautionDay: "업무 지시나 보고 과정에서 기준 충돌·실수가 생기기 쉬우니 마감과 세부 내용을 재확인하세요."
+      },
+      {
+        id: "health",
+        label: "건강·컨디션운",
+        goodSips: ["식신", "정인", "비견"],
+        cautionSips: ["편관", "상관", "편인", "겁재"],
+        goodMonth: "생활 리듬이 안정되고 회복력이 살아나 체력과 컨디션을 체계적으로 끌어올리기 좋습니다.",
+        goodDay: "몸과 마음의 컨디션이 가볍게 정돈되어 밀린 일과를 무리 없이 소화할 수 있습니다.",
+        cautionMonth: "과로와 수면 불균형, 신경성 피로가 누적되기 쉬우니 한 달간 휴식과 식습관을 챙겨야 합니다.",
+        cautionDay: "급격한 피로감이나 컨디션 저하, 부주의로 인한 작은 부상·몸살을 특히 조심해야 합니다."
+      },
+      {
+        id: "family",
+        label: "결혼·배우자·가족운",
+        goodSips: ["정재", "정관", "정인", "식신"],
+        cautionSips: ["겁재", "상관", "편관"],
+        goodMonth: "집안일과 가족·배우자 간 소통이 원만해지며 생활 기반을 안정적으로 다지는 합의가 이뤄집니다.",
+        goodDay: "배우자·가족과 마음을 나누고 집안의 크고 작은 현안을 부드럽게 정리하기 좋은 날입니다.",
+        cautionMonth: "가정 내 역할 분담이나 집안 문제로 의견 차가 커질 수 있으니 양보와 대화가 필요합니다.",
+        cautionDay: "가까운 가족·배우자에게 무심코 던진 말이 서운함으로 번질 수 있으니 말수를 줄이세요."
+      },
+      {
+        id: "social",
+        label: "대인관계·궁합·구설운",
+        goodSips: ["비견", "식신", "정인", "정재"],
+        cautionSips: ["상관", "비견", "겁재", "편관"],
+        goodMonth: "주변 협력자와 귀인의 도움이 이어지고 모임·네트워크에서 신뢰와 호응을 얻게 됩니다.",
+        goodDay: "사람들과의 호흡이 잘 맞아 협업·미팅·소개 자리에서 반가운 연결과 도움을 얻습니다.",
+        cautionMonth: "시비·구설이나 주도권 다툼에 휘말릴 수 있으니 말의 수위를 낮추고 선을 지켜야 합니다.",
+        cautionDay: "주변 말에 휩쓸리거나 불필요한 언쟁·구설에 엮이기 쉬우니 한 발 물러서 관망하세요."
+      },
+      {
+        id: "study",
+        label: "학업·시험·자격운",
+        goodSips: ["정인", "편인", "식신", "정관"],
+        cautionSips: ["편재", "겁재", "상관"],
+        goodMonth: "집중력과 이해력이 높아져 시험 준비, 자격 취득, 문서·기획 정리에서 알찬 결실이 따릅니다.",
+        goodDay: "머리가 맑고 집중력이 올라가 공부·문서 작성·핵심 요점 정리에 속도가 붙는 날입니다.",
+        cautionMonth: "산만함이나 잦은 외출·잡념으로 학습 흐름이 끊기기 쉬우니 우선순위를 단순화해야 합니다.",
+        cautionDay: "집중력이 흩어지거나 착각·오기입으로 문서·시험 실수가 나기 쉬우니 꼼꼼히 검산하세요."
+      },
+      {
+        id: "move",
+        label: "변화·이동·이사운",
+        goodSips: ["편재", "상관", "편인", "역마"],
+        cautionSips: ["편관", "겁재", "상관"],
+        goodMonth: "환경 전환, 부서·거주지 이동, 새로운 판짜기가 긍정적인 활력과 돌파구로 연결됩니다.",
+        goodDay: "외근·이동·새로운 시도 속에서 막혔던 흐름을 뚫어줄 신선한 계기를 만나게 됩니다.",
+        cautionMonth: "성급한 이동이나 준비 없는 변화는 오히려 자리 불안을 키울 수 있으니 시기를 저울질하세요.",
+        cautionDay: "이동 중 일정 지연이나 동선 착오, 갑작스러운 계획 변경이 생기기 쉬우니 여유를 두세요."
+      },
+      {
+        id: "timing",
+        label: "시기·대운·타이밍운",
+        goodSips: ["정관", "정인", "비견", "편재"],
+        cautionSips: ["편인", "비견", "정재"],
+        goodMonth: "준비해 온 일의 때가 무르익어 결단과 실행을 옮길수록 유리한 타이밍이 열립니다.",
+        goodDay: "망설이던 일을 매듭짓거나 중요한 연락·결정을 실행에 옮기기에 적기가 찾아옵니다.",
+        cautionMonth: "속도를 내기보다 한 템포 고르며 때를 기다려야 손실을 줄이고 다음 기회를 잡을 수 있습니다.",
+        cautionDay: "성급히 결론을 내리면 타이밍이 어긋나기 쉬우니 중요한 결정은 하루 미루는 편이 유리합니다."
+      },
+      {
+        id: "risk",
+        label: "주의·리스크·손재운",
+        goodSips: ["정재", "정관", "정인"],
+        cautionSips: ["겁재", "편관", "상관", "편재"],
+        goodMonth: "사전 점검과 보수적인 관리가 빛을 발해 잠재된 변수와 손실 요인을 깔끔히 차단합니다.",
+        goodDay: "원칙대로 차분히 처리하면 돌발 변수나 실수 없이 하루를 안전하게 마무리할 수 있습니다.",
+        cautionMonth: "계약·보증·충동 투자나 돌발 사고수로 인한 손재수를 경계하며 보수적으로 움직여야 합니다.",
+        cautionDay: "예기치 못한 손재·분실·약속 파기 등 돌발 리스크가 도드라지니 안전과 보안에 유의하세요."
+      }
+    ];
+
+    function scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, stemIdx, branchIdx, isGood, layerKey, excludeTopicIds = []) {
+      const ganSip = getSipSung(dayStemIdx, stemIdx);
+      const jjgList = getJijangganWithSipSung(dayStemIdx, branchIdx);
+      const jjgSips = jjgList.map((j) => j.sip);
+      const mainJiSip = jjgSips[jjgSips.length - 1] || ganSip;
+      const isChung = isBranchChung(activePillar.p.branchIdx, branchIdx);
+      const isHab = isBranchHab(activePillar.p.branchIdx, branchIdx) || isStemHap(activePillar.p.stemIdx, stemIdx);
+      const isYeokma = [2, 5, 8, 11].includes(branchIdx); // 인·신·사·해 (4생지 역마 기운)
+      const activeKey = activePillar.key; // year, month, day, hour
+
+      const scored = TOP10_FORTUNE_TOPICS.map((topic, idx) => {
+        let score = 0;
+        const targetSips = isGood ? topic.goodSips : topic.cautionSips;
+
+        // 1. 천간 십성 가중치 (가장 즉각적 표출)
+        if (targetSips[0] === ganSip) score += 42;
+        else if (targetSips.includes(ganSip)) score += 28;
+
+        // 2. 지지 본기 및 지장간 통근 가중치
+        if (targetSips[0] === mainJiSip) score += 34;
+        else if (targetSips.includes(mainJiSip)) score += 22;
+        if (jjgSips.some((s) => targetSips.includes(s))) score += 12;
+
+        // 3. 주도 궁성(activePillar) 연동 보정
+        if (activeKey === "month" && (topic.id === "career" || topic.id === "social" || topic.id === "wealth")) score += 10;
+        if (activeKey === "day" && (topic.id === "love" || topic.id === "family" || topic.id === "health")) score += 10;
+        if (activeKey === "year" && (topic.id === "study" || topic.id === "move" || topic.id === "family")) score += 8;
+        if (activeKey === "hour" && (topic.id === "timing" || topic.id === "wealth" || topic.id === "study")) score += 8;
+
+        // 4. 합·충 및 월운 vs 일운 특성 보정
+        if (isHab && (topic.id === "love" || topic.id === "social" || topic.id === "family" || topic.id === "wealth")) score += 14;
+        if (isChung && (topic.id === "move" || topic.id === "risk" || topic.id === "health")) score += 18;
+        if (isYeokma && topic.id === "move") score += 16;
+
+        if (layerKey === "wolun") {
+          // 월운: 한 달 단위로 이어지는 지속형 주제 우대
+          if (["wealth", "career", "love", "study", "family", "timing"].includes(topic.id)) score += 9;
+        } else if (layerKey === "iljin") {
+          // 일운: 당일 도드라지는 변화·주의·즉각 반응 포인트 우대
+          if (!isGood && ["risk", "health", "social", "move"].includes(topic.id)) score += 14;
+          if (isGood && ["timing", "wealth", "social", "move", "love"].includes(topic.id)) score += 10;
+        }
+
+        // 5. 중복 제거 페널티 (월운에서 이미 다룬 주제나 반대 항목과 겹치는 주제 감점)
+        if (excludeTopicIds.includes(topic.id)) {
+          score -= 45;
+        }
+
+        // 동점 시 간지 인덱스에 따른 결정적 미세 변별(매일 똑같은 순서 방지)
+        const deterministicJitter = ((stemIdx * 7 + branchIdx * 13 + idx * 5) % 7) * 0.5;
+        return { topic, score: score + deterministicJitter };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+
+      // 선별 개수 결정: 월운 2~3개, 일운 1~2개(특이점 뚜렷할 때만 3개)
+      let pickCount = 2;
+      if (layerKey === "wolun") {
+        pickCount = scored[2] && scored[2].score >= 52 ? 3 : 2;
+      } else {
+        const topGap = scored[0].score - (scored[1] ? scored[1].score : 0);
+        if (topGap >= 22) pickCount = 1;
+        else if (scored[2] && scored[2].score >= 68 && (isChung || isHab)) pickCount = 3;
+        else pickCount = 2;
+      }
+
+      const picked = [];
+      const seenLabels = new Set();
+      for (const item of scored) {
+        if (picked.length >= pickCount) break;
+        if (seenLabels.has(item.topic.label)) continue;
+        seenLabels.add(item.topic.label);
+        picked.push(item);
+      }
+      return picked;
+    }
+
+    function formatPickedTopicsLine(pickedItems, isGood, layerKey) {
+      if (!pickedItems || !pickedItems.length) return "";
+      const field = layerKey === "wolun"
+        ? (isGood ? "goodMonth" : "cautionMonth")
+        : (isGood ? "goodDay" : "cautionDay");
+      const usedSentences = new Set();
+      const parts = [];
+      for (const item of pickedItems) {
+        const sentence = (item.topic[field] || "").trim();
+        if (!sentence || usedSentences.has(sentence)) continue;
+        usedSentences.add(sentence);
+        parts.push(`[${item.topic.label}] ${sentence}`);
+      }
+      return parts.join(" ");
+    }
+
+    function composeShortFortuneText(dayStemIdx, activePillar, stemIdx, branchIdx, isGood, layerKey = "", excludeTopicIds = []) {
+      // 월운·일운에만 Top 10 질문 점수 판별 + 중복 제거 로직 적용
+      if (layerKey === "wolun" || layerKey === "iljin") {
+        const picked = scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, stemIdx, branchIdx, isGood, layerKey, excludeTopicIds);
+        return {
+          text: formatPickedTopicsLine(picked, isGood, layerKey),
+          pickedIds: picked.map((p) => p.topic.id),
+          pickedLabels: picked.map((p) => p.topic.label)
+        };
+      }
+
+      // 대운·세운은 기존 큰 흐름 출력 100% 유지
       const ganSip = getSipSung(dayStemIdx, stemIdx);
       const p = (SIPSUNG_OUTCOME[ganSip] || { good: "", caution: "" })[isGood ? "good" : "caution"];
       const firstSentence = p.split(". ")[0];
@@ -5239,7 +5494,7 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
         : base;
     }
 
-    function composeOutcomeText(dayStemIdx, activePillar, stemIdx, branchIdx, isGood, layerName = "") {
+    function composeOutcomeText(dayStemIdx, activePillar, stemIdx, branchIdx, isGood, layerName = "", prePickedTopics = null) {
       const ganSip = getSipSung(dayStemIdx, stemIdx);
       const jjgList = getJijangganWithSipSung(dayStemIdx, branchIdx);
       const jjgSips = jjgList.map((j) => j.sip);
@@ -5254,6 +5509,24 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
         ? "해당 월 흐름"
         : "당일 흐름";
       const slotRootingText = buildChoJungBonRootingNarrative(state.chart, branchIdx, horizonLabel, false);
+
+      // 월운·일운 상세 모달에서도 선별된 Top 10 주제와 중복 없이 연결
+      if ((layerName === "월운" || layerName === "일진") && prePickedTopics && prePickedTopics.length) {
+        const lKey = layerName === "월운" ? "wolun" : "iljin";
+        const topicFocusLine = formatPickedTopicsLine(prePickedTopics, isGood, lKey);
+        if (isGood) {
+          const synergyNote = isBranchHab(activePillar.p.branchIdx, branchIdx) || isStemHap(activePillar.p.stemIdx, stemIdx)
+            ? ` 사람과 여건이 호응해 원하는 방향으로 일이 풀리고 실질적인 결실로 이어집니다.`
+            : isBranchChung(activePillar.p.branchIdx, branchIdx)
+            ? ` 기존 틀을 벗어나 새로운 돌파구와 기회가 열리며 변화 속에서 유리한 결과를 얻게 됩니다.`
+            : ` 준비된 역량과 흐름이 맞물려 계획한 일이 안정적인 성과로 이어집니다.`;
+          return `${topicFocusLine}${synergyNote} ${slotRootingText}`.trim();
+        }
+        const riskNote = isBranchChung(activePillar.p.branchIdx, branchIdx)
+          ? ` 일정 변경이나 대인 마찰이 생기기 쉬우므로 성급한 결정과 무리한 확장은 조심해야 합니다.`
+          : ` 세부 조건과 감정 조절을 세심하게 살피며 빈틈이 생기지 않도록 조심해야 합니다.`;
+        return `${topicFocusLine}${riskNote} ${slotRootingText}`.trim();
+      }
 
       if (isGood) {
         const primaryGoodSip = jjgSips.find((s) => s !== ganSip) || ganSip;
@@ -5280,7 +5553,7 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
       return `${cautionBody} ${slotRootingText}`;
     }
 
-    function buildDetailedLayerAnalysis(dayStemIdx, activePillar, pastPillars, stackContext, layer) {
+    function buildDetailedLayerAnalysis(dayStemIdx, activePillar, pastPillars, stackContext, layer, topicLabelsSummary = "") {
       const st = STEMS[layer.stemIdx];
       const br = BRANCHES[layer.branchIdx];
       const actSt = STEMS[activePillar.p.stemIdx];
@@ -5346,31 +5619,25 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
         isLongTerm
       );
 
-      const reactText = reactTransit.reactivatedItems.length
-        ? reactTransit.reactivatedItems.join(" ")
-        : "지나간 천간 중 현재 운에서 통근·재활성화된 항목은 없으며 주사용 기운이 중심을 잡습니다.";
-
-      const transitText = reactTransit.transitItems.length
-        ? reactTransit.transitItems.join(" ")
-        : "운 천간이 타 천간(월간 등)을 직접 건드려 유발하는 별도 파급은 크지 않습니다.";
-
-      const animalEcosystemLine = `지지 ${br.ko}(${br.ch}·${br.animal} 동물 생태 · ${br.group}) 관점에서는 ${animalProf.action || ""}`;
-
       // [패치 업데이트] 상세 풀이 장황한 부연 설명 간소화(내부 계산·통근·파급 로직은 유지)
       const keyFlowNote = [
         reactTransit && reactTransit.stemLandNote ? String(reactTransit.stemLandNote).trim() : "",
         slotRootingNote ? String(slotRootingNote).trim() : ""
       ].filter(Boolean).slice(0, 1).join(" ");
 
+      const topicPrefix = (layer.key === "wolun" || layer.key === "iljin") && topicLabelsSummary
+        ? `[핵심 주제: ${topicLabelsSummary}] `
+        : "";
+
       let outcomeDetail = "";
       if (isAccumulationFlow) {
-        outcomeDetail = `${activePillar.name}(${actSt.ko}${actBr.ko})와 ${jjgCorrText} 실무 추진과 기반 정리가 결실로 이어지는 흐름입니다. ${keyFlowNote}`.trim();
+        outcomeDetail = `${topicPrefix}${activePillar.name}(${actSt.ko}${actBr.ko})와 ${jjgCorrText} 실무 추진과 기반 정리가 결실로 이어지는 흐름입니다. ${keyFlowNote}`.trim();
       } else if (flowVerdict === "변화·재편 흐름") {
-        outcomeDetail = `기존 구도나 자리·일정의 변화와 재편 속에서 판을 다시 짤 때 유리한 흐름입니다. ${keyFlowNote}`.trim();
+        outcomeDetail = `${topicPrefix}기존 구도나 자리·일정의 변화와 재편 속에서 판을 다시 짤 때 유리한 흐름입니다. ${keyFlowNote}`.trim();
       } else if (flowVerdict === "호응·확장 흐름") {
-        outcomeDetail = `조건과 호흡이 맞물리며 대외 확장과 진전이 이어지는 흐름입니다. ${keyFlowNote}`.trim();
+        outcomeDetail = `${topicPrefix}조건과 호흡이 맞물리며 대외 확장과 진전이 이어지는 흐름입니다. ${keyFlowNote}`.trim();
       } else {
-        outcomeDetail = `완급 조절과 우선순위 정리를 통해 소모를 줄이고 안정을 다지는 흐름입니다. ${keyFlowNote}`.trim();
+        outcomeDetail = `${topicPrefix}완급 조절과 우선순위 정리를 통해 소모를 줄이고 안정을 다지는 흐름입니다. ${keyFlowNote}`.trim();
       }
 
       return { flowVerdict, processCompact, outcomeDetail };
@@ -5408,15 +5675,53 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
         { key: "iljin", name: "일진", sub: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, stemIdx: ilStemIdx, branchIdx: ilBranchIdx }
       ];
 
+      // 월운에서 선택된 주제를 추적해 일운 출력 시 중복 제거에 활용
+      let wolunUsedTopicIds = [];
+
       const layers = rawLayers.map((ly) => {
         const st = STEMS[ly.stemIdx];
         const br = BRANCHES[ly.branchIdx];
         const major = detectMajorEvent(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, !!c.isMarried);
-        const shortGoodText = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true);
-        const shortCautionText = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false);
-        const goodText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, ly.name);
-        const cautionText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, ly.name);
-        const detail = buildDetailedLayerAnalysis(dayStemIdx, activePillar, pastPillars, stackContext, ly);
+
+        let shortGoodText = "";
+        let shortCautionText = "";
+        let goodText = "";
+        let cautionText = "";
+        let topicLabelsSummary = "";
+
+        if (ly.key === "wolun") {
+          const goodRes = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, "wolun", []);
+          const cautionRes = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, "wolun", goodRes.pickedIds);
+          shortGoodText = goodRes.text;
+          shortCautionText = cautionRes.text;
+          wolunUsedTopicIds = Array.from(new Set([...goodRes.pickedIds, ...cautionRes.pickedIds]));
+
+          const goodPickedObj = scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, "wolun", []);
+          const cautionPickedObj = scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, "wolun", goodRes.pickedIds);
+          goodText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, ly.name, goodPickedObj);
+          cautionText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, ly.name, cautionPickedObj);
+          topicLabelsSummary = Array.from(new Set([...goodRes.pickedLabels, ...cautionRes.pickedLabels])).join(" · ");
+        } else if (ly.key === "iljin") {
+          const goodRes = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, "iljin", wolunUsedTopicIds);
+          const cautionExclude = Array.from(new Set([...wolunUsedTopicIds, ...goodRes.pickedIds]));
+          const cautionRes = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, "iljin", cautionExclude);
+          shortGoodText = goodRes.text;
+          shortCautionText = cautionRes.text;
+
+          const goodPickedObj = scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, "iljin", wolunUsedTopicIds);
+          const cautionPickedObj = scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, "iljin", cautionExclude);
+          goodText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, ly.name, goodPickedObj);
+          cautionText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, ly.name, cautionPickedObj);
+          topicLabelsSummary = Array.from(new Set([...goodRes.pickedLabels, ...cautionRes.pickedLabels])).join(" · ");
+        } else {
+          // 대운·세운은 기존 큰 흐름 그대로 유지
+          shortGoodText = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true);
+          shortCautionText = composeShortFortuneText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false);
+          goodText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, true, ly.name);
+          cautionText = composeOutcomeText(dayStemIdx, activePillar, ly.stemIdx, ly.branchIdx, false, ly.name);
+        }
+
+        const detail = buildDetailedLayerAnalysis(dayStemIdx, activePillar, pastPillars, stackContext, ly, topicLabelsSummary);
 
         return {
           ...ly,
@@ -5446,7 +5751,6 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
         isIljinNegativeMajor
       };
     }
-
     function openLayerDetailModal(layerItem, contextObj) {
       const c = state.chart;
       if (!c || !layerItem) return;
@@ -6118,11 +6422,17 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
       document.getElementById("btnSaveFromInput").addEventListener("click", () => saveCurrentChart(true));
       document.getElementById("btnSaveFromChart").addEventListener("click", () => saveCurrentChart(false));
 
-      document.getElementById("btnViewMyeongsik").addEventListener("click", () => {
+     document.getElementById("btnViewMyeongsik").addEventListener("click", () => {
+        const dateEl = document.getElementById("inpDate");
+        const dateVal = dateEl ? dateEl.value.trim() : "";
+        if (!dateVal) {
+          alert("명식을 입력하세요");
+          if (dateEl) dateEl.focus();
+          return;
+        }
         calculateSajuData();
         switchPage("pageMyeongsik");
       });
-
       document.getElementById("btnOpenAnimalModal").addEventListener("click", () => {
         renderAnimalAnalysis();
         document.getElementById("animalModal").classList.add("open");
