@@ -6745,4 +6745,45 @@ const top10PairTopics = TOP10_FORTUNE_TOPICS.map((topic, idx) => {
         console.warn("Update hook fallback:", err);
       }
     });
-  </script></body></html>
+  </script>
+
+<!-- 방문자 수 카운터 뱃지 연동 (이각만세력) -->
+<script>
+(function() {
+  const countEl = document.getElementById('igak-visitor-count');
+  const badgeEl = document.getElementById('igak-visitor-badge');
+  if (!countEl) return;
+
+  const storageKey = 'igak_manseryeok_counted_at';
+  const now = Date.now();
+  const lastCounted = Number(localStorage.getItem(storageKey) || 0);
+  const isNewVisit = (now - lastCounted) > (1000 * 60 * 60);
+
+  const endpoint = isNewVisit
+    ? 'https://api.counterapi.dev/v1/igak-manseryeok/visits/up'
+    : 'https://api.counterapi.dev/v1/igak-manseryeok/visits';
+
+  fetch(endpoint, { cache: 'no-store' })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      const val = (data && typeof data.count === 'number')
+        ? data.count
+        : (data && typeof data.value === 'number' ? data.value : null);
+
+      if (val !== null) {
+        countEl.textContent = val.toLocaleString('ko-KR');
+        if (isNewVisit) {
+          localStorage.setItem(storageKey, String(now));
+        }
+      } else if (badgeEl) {
+        badgeEl.style.display = 'none';
+      }
+    })
+    .catch(function() {
+      if (badgeEl) badgeEl.style.display = 'none';
+    });
+})();
+</script></body></html>
