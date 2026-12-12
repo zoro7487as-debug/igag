@@ -2381,7 +2381,7 @@
       <div class="luck-section">
         <div class="luck-section-header">
           <span id="wolunHeaderText">월운</span>
-          <span style="font-size:11px; color:var(--gold);">월운 클릭 시 일진달력</span>
+          <span style="font-size:11px; color:var(--gold);">월운 클릭 시 월운 지정 후 클릭 일진달력</span>
         </div>
         <div class="luck-slide-track" id="wolunStrip"></div>
       </div>
@@ -7759,1040 +7759,590 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
     initIgakJijiModule();
   }
 })();
-  </script><script>
-  /* [레이블: 대운·세운·월운·일운 중복 고려 50% 절반노출 · 일진우선정렬 · 달력 중요/주의 키워드 · 700점(5점단위)] */
+  </script>
+<script>
+  /* [레이블: 월운 첫클릭 월지정·재클릭 일진달력 · 대운풀이·세운풀이·월운풀이 버튼 · 전체화면 3초 팝업광고 · 달력날짜 클릭시 팝업광고 후 상세풀이] */
   (function () {
     const TEN_STEM_CHARS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
     const TEN_STEM_KO = ["갑목", "을목", "병화", "정화", "무토", "기토", "경금", "신금", "임수", "계수"];
-    const SIPSUNG_ORDER = ["비견", "겁재", "식신", "상관", "편재", "정재", "편관", "정관", "편인", "정인"];
-    const SCORE_STEP = 5;              // 점수 판단 5점 단위
-    const MAJOR_SCORE_THRESHOLD = 700; // 1000점 만점 기준 700점 이상 '중요/주의' 후보 판정
-    const BAD_LUCK_BONUS_SCORE = 0;    // 가산점 없음
+    const AD_POPUP_SECONDS = 3;
 
-    // 고정 점수 배분 (총 440점 · 모두 5점 단위)
-    const FIXED_SCORE_COMBO = 180;
-    const FIXED_SCORE_GUNG_SIP = 140;
-    const FIXED_SCORE_WOLUN = 120;
+    let lastSelectedWolunIdx = null;
+    let calendarBypassOnce = false;
 
-    // 다양화된 키워드 강도별 점수 테이블 (최대 560점 · 모두 5점 단위)
-    const TIER_4_KEYWORDS = ["횡재", "대위기", "사고", "결혼", "운명의 인연", "파기", "대박", "급변", "위험"];
-    const TIER_3_KEYWORDS = ["위기", "손재", "인연", "계약", "이직", "승부", "충돌", "투자", "합격", "갈등", "손실", "변곡점"];
-    const TIER_2_KEYWORDS = ["재물", "금전", "수익", "성과", "전환", "이동", "합의", "귀인", "승진", "매출", "협업", "정산", "변동", "지출", "구설"];
-    const TIER_1_KEYWORDS = ["기회", "확장", "만남", "변화", "시작", "주의", "리스크", "도전", "조율", "정리", "점검", "방어", "지연", "피로"];
+    function resolveConfiguredPopupAdUrl() {
+      const normalizeUrl = (raw) => {
+        if (typeof raw !== "string") return "";
+        const val = raw.trim();
+        if (!val) return "";
+        if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(val)) return val;
+        if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(val)) return `https://${val}`;
+        return "";
+      };
 
-    const BAD_KEYWORDS = [
-      "대위기", "사고", "파기", "위험", "위기", "손재", "손재운", "충돌", "갈등", "손실",
-      "리스크", "주의", "지출", "구설", "방어", "지연", "피로"
-    ];
-
-    const GOOD_KEYWORDS = [
-      "횡재", "결혼", "운명의 인연", "대박", "급변", "인연", "계약", "이직", "승부",
-      "투자", "합격", "변곡점", "재물", "금전", "수익", "성과", "전환", "이동",
-      "합의", "귀인", "승진", "매출", "협업", "정산", "변동", "기회", "확장",
-      "만남", "변화", "시작", "도전", "조율", "정리", "점검"
-    ];
-
-    function quantizeToStep5(value) {
-      const num = Number(value) || 0;
-      return Math.round(num / SCORE_STEP) * SCORE_STEP;
-    }
-
-    function isUserMarried(chartObj) {
-      const candidates = [
-        chartObj?.isMarried,
-        chartObj?.married,
-        chartObj?.maritalStatus,
-        typeof state !== "undefined" ? state.isMarried : undefined,
-        typeof state !== "undefined" ? state.married : undefined,
-        typeof state !== "undefined" ? state.maritalStatus : undefined,
-        typeof state !== "undefined" ? state.chart?.isMarried : undefined,
-        typeof state !== "undefined" ? state.chart?.married : undefined,
-        typeof state !== "undefined" ? state.chart?.maritalStatus : undefined
-      ];
-
-      for (const val of candidates) {
-        if (val === true) return true;
-        if (typeof val === "string") {
-          const norm = val.trim().toLowerCase();
-          if (norm === "married" || norm === "기혼" || norm === "y" || norm === "yes" || norm === "true") {
-            return true;
-          }
+      const inputs = Array.from(document.querySelectorAll("input, textarea"));
+      for (const inp of inputs) {
+        if (inp.closest("#igakAdPopupOverlay")) continue;
+        const hint = `${inp.id || ""} ${inp.name || ""} ${inp.placeholder || ""} ${(inp.closest("label, div")?.textContent || "").slice(0, 50)}`.toLowerCase();
+        if (hint.includes("팝업") || hint.includes("광고") || hint.includes("popup") || hint.includes("adurl") || hint.includes("ad_url") || hint.includes("banner")) {
+          const u = normalizeUrl(inp.value);
+          if (u) return u;
         }
       }
 
-      const domChecked = document.querySelector('input[type="radio"]:checked, select');
-      if (domChecked) {
-        const lbl = (domChecked.closest("label")?.textContent || domChecked.value || "").trim();
-        if (lbl.includes("기혼")) return true;
-      }
-      return false;
-    }
-
-    function getActiveKeywordLists(chartObj) {
-      const married = isUserMarried(chartObj);
-      if (!married) {
-        return {
-          tier4: TIER_4_KEYWORDS,
-          goodKeywords: GOOD_KEYWORDS,
-          badKeywords: BAD_KEYWORDS
-        };
-      }
-      return {
-        tier4: TIER_4_KEYWORDS.filter((kw) => kw !== "결혼"),
-        goodKeywords: GOOD_KEYWORDS.filter((kw) => kw !== "결혼"),
-        badKeywords: BAD_KEYWORDS
+      const searchObj = (obj, depth = 0) => {
+        if (!obj || typeof obj !== "object" || depth > 5) return "";
+        for (const [k, v] of Object.entries(obj)) {
+          const kl = String(k).toLowerCase();
+          if (typeof v === "string" && (kl.includes("popup") || kl.includes("adurl") || kl.includes("ad_url") || kl.includes("banner") || kl.includes("광고"))) {
+            const u = normalizeUrl(v);
+            if (u) return u;
+          } else if (v && typeof v === "object") {
+            const found = searchObj(v, depth + 1);
+            if (found) return found;
+          }
+        }
+        return "";
       };
+
+      if (typeof getIgakRules === "function") {
+        const fromRules = searchObj(getIgakRules());
+        if (fromRules) return fromRules;
+      }
+
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const key = localStorage.key(i) || "";
+          if (!/(igak|rule|admin|ad|popup|saju|manse)/i.test(key)) continue;
+          const raw = localStorage.getItem(key) || "";
+          if (!raw) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            const found = searchObj(parsed);
+            if (found) return found;
+          } catch (_) {
+            const direct = normalizeUrl(raw);
+            if (direct) return direct;
+          }
+        }
+      } catch (_) {}
+
+      return "";
     }
 
-    function removeOverrideBadgeColorStyles() {
-      document.getElementById("igakMajorColor区分Style")?.remove();
+    function runPopupAdThen(titleText, onDone) {
+      document.getElementById("igakAdPopupOverlay")?.remove();
+
+      const adUrl = resolveConfiguredPopupAdUrl();
+      let remaining = AD_POPUP_SECONDS;
+      let timer = null;
+      let completed = false;
+
+      const finish = () => {
+        if (completed) return;
+        completed = true;
+        if (timer) clearInterval(timer);
+        document.getElementById("igakAdPopupOverlay")?.remove();
+        if (typeof onDone === "function") onDone();
+      };
+
+      const adContentHtml = adUrl
+        ? `
+          <div style="flex:1; min-height:0; width:100%; border-radius:12px; overflow:hidden; border:1px solid rgba(242,206,107,0.35); background:#0c0d10; display:flex; flex-direction:column;">
+            <iframe src="${adUrl.replace(/"/g, "&quot;")}" style="width:100%; height:100%; min-height:60vh; border:0; flex:1; display:block;" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+          <div style="margin-top:10px; font-size:12px; color:#d7dce8; word-break:break-all; text-align:center;">
+            광고 주소: <a href="${adUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" style="color:#f3c65f; text-decoration:underline;">${adUrl}</a>
+          </div>
+        `
+        : `
+          <div style="flex:1; min-height:0; width:100%; border-radius:14px; background:rgba(255,255,255,0.04); border:1px dashed rgba(242,206,107,0.45); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+            <div style="font-size:22px; font-weight:800; color:#f3c65f; margin-bottom:10px;">전체화면 팝업 광고</div>
+            <div style="font-size:15px; opacity:0.9;">${remaining}초 후 ${titleText} 화면으로 이동합니다.</div>
+          </div>
+        `;
+
+      const overlay = document.createElement("div");
+      overlay.id = "igakAdPopupOverlay";
+      overlay.style.cssText = [
+        "position: fixed;",
+        "top: 0;",
+        "left: 0;",
+        "right: 0;",
+        "bottom: 0;",
+        "width: 100vw;",
+        "height: 100vh;",
+        "z-index: 2147483647;",
+        "background: #12141a;",
+        "color: #f5f6fa;",
+        "display: flex;",
+        "flex-direction: column;",
+        "padding: 16px;",
+        "box-sizing: border-box;"
+      ].join(" ");
+
+      overlay.innerHTML = `
+        <div style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,0.06); border:1px solid rgba(242,206,107,0.35);">
+            <span style="font-size:14px; font-weight:800; color:#f3c65f;">팝업 광고 · ${titleText}</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="igakAdSecLabel" style="font-size:13px; font-weight:700; color:#fff;">${remaining}초 후 상세풀이 이동</span>
+              <button type="button" id="igakAdNowBtn" style="padding:8px 14px; border-radius:8px; border:1px solid rgba(242,206,107,0.6); background:linear-gradient(180deg, #e5be5c 0%, #c4972c 100%); color:#17140b; font-size:13px; font-weight:800; cursor:pointer;">바로 상세풀이 보기</button>
+            </div>
+          </div>
+          ${adContentHtml}
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      document.getElementById("igakAdNowBtn")?.addEventListener("click", finish);
+
+      timer = setInterval(() => {
+        remaining -= 1;
+        const secEl = document.getElementById("igakAdSecLabel");
+        if (secEl && remaining > 0) {
+          secEl.textContent = `${remaining}초 후 상세풀이 이동`;
+        }
+        if (remaining <= 0) {
+          finish();
+        }
+      }, 1000);
     }
 
-    function getComboStore() {
-      const rules = typeof getIgakRules === "function" ? getIgakRules() : {};
-      const stored = (rules && rules.stemSipsungCombos && typeof rules.stemSipsungCombos === "object")
-        ? rules.stemSipsungCombos
-        : {};
-      return { rules, stored };
+    function resolveWolunIdxFromElement(cellEl) {
+      if (!cellEl) return null;
+      const attrIdx = cellEl.getAttribute("data-wolun-idx") ?? cellEl.dataset?.wolunIdx;
+      if (attrIdx !== undefined && attrIdx !== null && attrIdx !== "") {
+        const parsed = parseInt(attrIdx, 10);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+
+      const txt = (cellEl.innerText || cellEl.textContent || "").trim();
+      const monthMatch = txt.match(/(\d{1,2})\s*월/);
+      if (monthMatch) {
+        const clickedCalMonth = parseInt(monthMatch[1], 10);
+        if (typeof WOLUN_DEFS !== "undefined" && Array.isArray(WOLUN_DEFS)) {
+          const foundIdx = WOLUN_DEFS.findIndex((def) => Number(def?.calMonth) === clickedCalMonth);
+          if (foundIdx >= 0) return foundIdx;
+        }
+        return Math.max(0, Math.min(11, clickedCalMonth - 1));
+      }
+      return null;
     }
 
-    function saveComboStore(nextCombos) {
-      if (typeof getIgakRules !== "function" || typeof writeIgakRules !== "function") return;
-      const base = getIgakRules();
-      writeIgakRules({
-        ...base,
-        stemSipsungCombos: { ...nextCombos }
+    function refreshWolunVisualActive(wIdx) {
+      const wolunBtn = document.getElementById("igakBtn_wolun");
+      const wolunSection = wolunBtn?.previousElementSibling || null;
+      if (!wolunSection) return;
+
+      const calMonth = (typeof WOLUN_DEFS !== "undefined" && WOLUN_DEFS[wIdx]?.calMonth)
+        ? WOLUN_DEFS[wIdx].calMonth
+        : (wIdx + 1);
+
+      const items = Array.from(wolunSection.querySelectorAll("[data-wolun-idx], .wolun-item, .wolun-cell, button, div, td, li"));
+      items.forEach((el) => {
+        const idxAttr = el.getAttribute("data-wolun-idx") ?? el.dataset?.wolunIdx;
+        const t = (el.innerText || el.textContent || "").trim();
+        const isMatch = (idxAttr !== undefined && idxAttr !== null && parseInt(idxAttr, 10) === wIdx)
+          || new RegExp(`(^|\\s)${calMonth}\\s*월(\\s|$)`).test(t);
+        if (isMatch && t.length <= 24) {
+          el.classList.add("selected", "active", "is-selected");
+        }
       });
     }
 
-    function getSipSafe(dayStemIdx, targetStemIdx) {
-      if (typeof getSipSung === "function" && dayStemIdx !== null && dayStemIdx !== undefined && targetStemIdx !== null && targetStemIdx !== undefined) {
-        return getSipSung(dayStemIdx, targetStemIdx);
-      }
-      return SIPSUNG_ORDER[targetStemIdx] || "비견";
-    }
+    function buildLuckAnalysisObject(luckType) {
+      const c = typeof state !== "undefined" ? state.chart : null;
+      const dayStemIdx = c?.pillars?.day?.stemIdx ?? 0;
 
-    function buildComboKey(baseStemIdx, baseSip, nextStemIdx, dayStemIdx) {
-      const bCh = TEN_STEM_CHARS[baseStemIdx] || "甲";
-      const nCh = TEN_STEM_CHARS[nextStemIdx] || "甲";
-      const nSip = getSipSafe(dayStemIdx, nextStemIdx);
-      return `${bCh}${baseSip} - ${nCh}${nSip}`;
-    }
+      const daeunObj = (c && Array.isArray(c.daeunList) && c.matchedDaeun !== undefined && c.daeunList[c.matchedDaeun])
+        ? c.daeunList[c.matchedDaeun]
+        : (c?.activeDaeun || null);
 
-    function getDefaultComboEntry(baseStemIdx, baseSip, nextStemIdx, dayStemIdx) {
-      return {
-        label: buildComboKey(baseStemIdx, baseSip, nextStemIdx, dayStemIdx),
-        baseStemIdx,
-        baseSip,
-        nextStemIdx,
-        goodResult: "",
-        cautionResult: ""
-      };
-    }
+      const activePillar = daeunObj
+        ? { key: "daeun", p: daeunObj }
+        : { key: "day", p: c?.pillars?.day };
 
-    function resolveComboOutcome(dayStemIdx, baseStemIdx, nextStemIdx) {
-      if (baseStemIdx === null || baseStemIdx === undefined || nextStemIdx === null || nextStemIdx === undefined) {
-        return { key: "", goodResult: "", cautionResult: "" };
-      }
-      const { stored } = getComboStore();
-      const baseSip = getSipSafe(dayStemIdx, baseStemIdx);
-      const key = buildComboKey(baseStemIdx, baseSip, nextStemIdx, dayStemIdx);
-      const found = stored[key];
-      if (!found) {
-        return { key, goodResult: "", cautionResult: "" };
-      }
-      return {
-        key,
-        goodResult: (found.goodResult || found.summary || "").trim(),
-        cautionResult: (found.cautionResult || found.riskOrChance || "").trim()
-      };
-    }
-
-    function resolveComboOutcomeForChart(chartObj, activePillar, nextStemIdx) {
-      if (!chartObj || !chartObj.pillars || !chartObj.pillars.day) {
-        return { key: "", goodResult: "", cautionResult: "" };
-      }
-      const dayStemIdx = chartObj.pillars.day.stemIdx;
-      const baseStemIdx = (activePillar && activePillar.p && !activePillar.p.unknown)
-        ? activePillar.p.stemIdx
-        : dayStemIdx;
-      return resolveComboOutcome(dayStemIdx, baseStemIdx, nextStemIdx);
-    }
-
-    function appendUniqueSentence(baseText, extraText) {
-      const a = (baseText || "").trim();
-      const b = (extraText || "").trim();
-      if (!b) return a;
-      if (!a) return b;
-      const normA = a.replace(/[^가-힣a-zA-Z0-9]/g, "");
-      const normB = b.replace(/[^가-힣a-zA-Z0-9]/g, "");
-      if (normA.includes(normB) || normB.includes(normA)) return a;
-      return `${a} ${b}`.trim();
-    }
-
-    function getMonthlyHighlightForLayer(chartObj, activePillar, wolunIdx) {
-      if (!chartObj || !activePillar || typeof scoreTop10TopicsForShortLayer !== "function" || typeof formatPickedTopicsLine !== "function") {
-        return { goodMonthLine: "", cautionMonthLine: "", topicLabels: [] };
-      }
       const seunYear = (typeof state !== "undefined" && state.selectedSeunYear) ? state.selectedSeunYear : new Date().getFullYear();
       const seunIdx60 = (((46 + (seunYear - 1970)) % 60) + 60) % 60;
       const seunStemIdx = seunIdx60 % 10;
-      const wIdx = wolunIdx ?? ((typeof state !== "undefined" && state.selectedWolunMonthIdx) ? state.selectedWolunMonthIdx : 0);
+      const seunBranchIdx = seunIdx60 % 12;
+
+      const wIdx = (typeof state !== "undefined" && state.selectedWolunMonthIdx !== undefined) ? state.selectedWolunMonthIdx : 0;
       const wolunGZ = (typeof getWolunGanZhiByYearStemAndIdx === "function")
         ? getWolunGanZhiByYearStemAndIdx(seunStemIdx, wIdx)
         : null;
-      if (!wolunGZ) return { goodMonthLine: "", cautionMonthLine: "", topicLabels: [] };
 
-      const dayStemIdx = chartObj.pillars.day.stemIdx;
-      const goodPicked = scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, wolunGZ.stemIdx, wolunGZ.branchIdx, true, "wolun", []);
-      const goodIds = goodPicked.map((x) => x.topic.id);
-      const cautionPicked = scoreTop10TopicsForShortLayer(dayStemIdx, activePillar, wolunGZ.stemIdx, wolunGZ.branchIdx, false, "wolun", goodIds);
+      let layerKey = luckType;
+      let layerName = "세운";
+      let layerSub = `${seunYear}년`;
+      let targetStemIdx = seunStemIdx;
+      let targetBranchIdx = seunBranchIdx;
 
-      const goodMonthLine = formatPickedTopicsLine(goodPicked, true, "wolun");
-      const cautionMonthLine = formatPickedTopicsLine(cautionPicked, false, "wolun");
-      const topicLabels = Array.from(new Set([
-        ...goodPicked.map((x) => x.topic.label),
-        ...cautionPicked.map((x) => x.topic.label)
-      ]));
-
-      return { goodMonthLine, cautionMonthLine, topicLabels };
-    }
-
-    function isSentenceContaminatedForPolarity(sentence, targetPolarity) {
-      const s = (sentence || "").trim();
-      if (!s) return false;
-
-      const cautionTagOrPhrase = /\[[^\]]*(주의|리스크|손재|위기|사고|충돌|갈등|구설|지출|파기|위험)[^\]]*\]|(리스크|손재|위기 대응|파기|충돌|갈등|구설|지출|방어|지연|피로|돌발 변수|실수 없이|미루는 편|한 발 물러서|관망)/;
-      const goodOnlyTagOrPhrase = /\[[^\]]*(횡재|대박|수익|성과|귀인|합격|기회)[^\]]*\]|(횡재|대박|실질적인 성과|귀인의 도움)/;
-
-      if (targetPolarity === "good") {
-        if (cautionTagOrPhrase.test(s)) return true;
-        const badCount = BAD_KEYWORDS.filter((kw) => s.includes(kw)).length;
-        const goodCount = GOOD_KEYWORDS.filter((kw) => s.includes(kw)).length;
-        if (badCount > 0 && goodCount === 0) return true;
-        return false;
+      if (luckType === "daeun") {
+        layerName = "대운";
+        layerSub = daeunObj?.ageStart ? `${daeunObj.ageStart}세~` : "대운";
+        targetStemIdx = daeunObj?.stemIdx ?? dayStemIdx;
+        targetBranchIdx = daeunObj?.branchIdx ?? 0;
+      } else if (luckType === "wolun") {
+        layerName = "월운";
+        const calMonth = (typeof WOLUN_DEFS !== "undefined" && WOLUN_DEFS[wIdx]?.calMonth) ? WOLUN_DEFS[wIdx].calMonth : (wIdx + 1);
+        layerSub = `${seunYear}년 ${calMonth}월`;
+        targetStemIdx = wolunGZ?.stemIdx ?? dayStemIdx;
+        targetBranchIdx = wolunGZ?.branchIdx ?? 0;
       }
 
-      if (targetPolarity === "caution") {
-        if (goodOnlyTagOrPhrase.test(s) && !cautionTagOrPhrase.test(s)) return true;
-        return false;
-      }
+      const now = new Date();
+      const dayGZ = typeof getDayGanZhi === "function"
+        ? getDayGanZhi(now.getFullYear(), now.getMonth() + 1, now.getDate(), 12, 0, false, false)
+        : { stemIdx: dayStemIdx, branchIdx: 0 };
 
-      return false;
-    }
+      const analysis = (c && typeof buildLuckLayersAnalysis === "function")
+        ? buildLuckLayersAnalysis(now.getFullYear(), now.getMonth() + 1, now.getDate(), dayGZ, wIdx)
+        : { activePillar, layers: [] };
 
-    function cleanAndDedupeSentences(rawText, globalUsedSignatures, polarity = null) {
-      if (!rawText) return "";
-      const processNoiseRegex = /(운 천간|건드리면서|간접·연계 파급|지나간 .* 천간|재활성화되어|초기 .* 중기 .* 본기|물상 기준:|적층절차:|주도궁성\(|타 천간)/;
-      const chunks = rawText
-        .replace(/(\[[^\]]+\])/g, "\n$1")
-        .split(/\n+|(?<=[.!?])\s+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const kept = [];
-      for (const chunk of chunks) {
-        if (processNoiseRegex.test(chunk)) continue;
-        if (polarity && isSentenceContaminatedForPolarity(chunk, polarity)) continue;
-
-        const tagMatch = chunk.match(/^\[([^\]]+)\]/);
-        const tagKey = tagMatch ? `TAG:${tagMatch[1]}` : "";
-        const normBody = chunk.replace(/\[[^\]]+\]/g, "").replace(/[^가-힣a-zA-Z0-9]/g, "");
-        const headSig = normBody.slice(0, 16);
-
-        if (tagKey && globalUsedSignatures.has(tagKey)) continue;
-        if (normBody.length >= 8 && (globalUsedSignatures.has(normBody) || globalUsedSignatures.has(headSig))) continue;
-
-        if (tagKey) globalUsedSignatures.add(tagKey);
-        if (normBody.length >= 8) {
-          globalUsedSignatures.add(normBody);
-          globalUsedSignatures.add(headSig);
-        }
-        kept.push(chunk);
-      }
-      return kept.join(" ").trim();
-    }
-
-    /* 대운·세운·월운·일운(일진) 간 키워드/천간/문장 중복도 계산 */
-    function computeDuplicateOverlapRatio(iljinLy, orderedLayers, chartObj) {
-      const upperLayers = (orderedLayers || []).filter((l) => l && l.key !== "iljin");
-      if (!iljinLy || !upperLayers.length) return 0;
-
-      const dayStemIdx = chartObj?.pillars?.day?.stemIdx ?? 0;
-      const iljinSip = getSipSafe(dayStemIdx, iljinLy.stemIdx);
-      const iljinText = `${iljinLy.shortGoodText || ""} ${iljinLy.shortCautionText || ""}`;
-
-      const { goodKeywords, badKeywords } = getActiveKeywordLists(chartObj);
-      const allKws = Array.from(new Set([...goodKeywords, ...badKeywords]));
-      const iljinKws = allKws.filter((kw) => iljinText.includes(kw));
-
-      let overlapCount = 0;
-      let totalChecks = 0;
-
-      upperLayers.forEach((upLy) => {
-        const upSip = getSipSafe(dayStemIdx, upLy.stemIdx);
-        const upText = `${upLy.shortGoodText || ""} ${upLy.shortCautionText || ""}`;
-
-        // 1) 천간 / 십성 일치 여부
-        totalChecks += 2;
-        if (upLy.stemIdx === iljinLy.stemIdx) overlapCount += 1;
-        if (upSip === iljinSip) overlapCount += 1;
-
-        // 2) 핵심 키워드 중복 여부
-        iljinKws.forEach((kw) => {
-          totalChecks += 1;
-          if (upText.includes(kw)) overlapCount += 1;
-        });
-      });
-
-      if (!totalChecks) return 0;
-      return overlapCount / totalChecks;
-    }
-
-    function evaluateStrongestKeywordScore(iljinLy, orderedLayers, chartObj) {
-      const { tier4 } = getActiveKeywordLists(chartObj);
-      const iljinPool = `${iljinLy?.shortGoodText || ""} ${iljinLy?.shortCautionText || ""} ${iljinLy?.majorLabel || ""}`.trim();
-      const allPool = (orderedLayers || [iljinLy])
-        .map((ly) => `${ly.shortGoodText || ""} ${ly.shortCautionText || ""} ${ly.majorLabel || ""}`)
-        .join(" ");
-
-      const tiers = [
-        { score: quantizeToStep5(560), list: tier4, tierName: "최상강도" },
-        { score: quantizeToStep5(490), list: TIER_3_KEYWORDS, tierName: "상강도" },
-        { score: quantizeToStep5(410), list: TIER_2_KEYWORDS, tierName: "중강도" },
-        { score: quantizeToStep5(320), list: TIER_1_KEYWORDS, tierName: "하강도" }
-      ];
-
-      for (const t of tiers) {
-        const hitIljin = t.list.find((kw) => iljinPool.includes(kw));
-        if (hitIljin) {
-          return {
-            keywordScore: t.score,
-            strongestKeyword: hitIljin,
-            tierName: t.tierName
-          };
+      if (Array.isArray(analysis.layers)) {
+        if (luckType === "daeun" && daeunObj) {
+          const dIdx = analysis.layers.findIndex((l) => l.key === "daeun");
+          if (dIdx >= 0) {
+            const sIdx = daeunObj.stemIdx ?? analysis.layers[dIdx].stemIdx;
+            analysis.layers[dIdx] = {
+              ...analysis.layers[dIdx],
+              sub: daeunObj.ageStart ? `${daeunObj.ageStart}세~` : analysis.layers[dIdx].sub,
+              stemIdx: sIdx,
+              branchIdx: daeunObj.branchIdx ?? analysis.layers[dIdx].branchIdx,
+              st: { ko: TEN_STEM_KO[sIdx] || analysis.layers[dIdx].st?.ko || "", ch: TEN_STEM_CHARS[sIdx] || analysis.layers[dIdx].st?.ch || "" }
+            };
+          }
+        } else if (luckType === "seun") {
+          const sIdx = analysis.layers.findIndex((l) => l.key === "seun");
+          if (sIdx >= 0) {
+            analysis.layers[sIdx] = {
+              ...analysis.layers[sIdx],
+              sub: `${seunYear}년`,
+              stemIdx: seunStemIdx,
+              branchIdx: seunBranchIdx,
+              st: { ko: TEN_STEM_KO[seunStemIdx] || "", ch: TEN_STEM_CHARS[seunStemIdx] || "" }
+            };
+          }
+        } else if (luckType === "wolun") {
+          const mIdx = analysis.layers.findIndex((l) => l.key === "wolun");
+          if (mIdx >= 0) {
+            const calMonth = (typeof WOLUN_DEFS !== "undefined" && WOLUN_DEFS[wIdx]?.calMonth) ? WOLUN_DEFS[wIdx].calMonth : (wIdx + 1);
+            const wStem = wolunGZ?.stemIdx ?? analysis.layers[mIdx].stemIdx;
+            analysis.layers[mIdx] = {
+              ...analysis.layers[mIdx],
+              sub: `${seunYear}년 ${calMonth}월`,
+              stemIdx: wStem,
+              branchIdx: wolunGZ?.branchIdx ?? analysis.layers[mIdx].branchIdx,
+              st: { ko: TEN_STEM_KO[wStem] || "", ch: TEN_STEM_CHARS[wStem] || "" }
+            };
+          }
         }
       }
 
-      for (const t of tiers) {
-        const hitPool = t.list.find((kw) => allPool.includes(kw));
-        if (hitPool) {
-          return {
-            keywordScore: t.score,
-            strongestKeyword: hitPool,
-            tierName: t.tierName
-          };
-        }
-      }
-
-      return { keywordScore: 0, strongestKeyword: "", tierName: "없음" };
-    }
-
-    function classifyLuckPolarity(iljinLy, iljinCombo, strongestKw, chartObj) {
-      const { goodKeywords, badKeywords } = getActiveKeywordLists(chartObj);
-      const hasCautionCombo = Boolean((iljinCombo?.cautionResult || "").trim());
-      const hasGoodCombo = Boolean((iljinCombo?.goodResult || "").trim());
-
-      const goodText = (iljinLy?.shortGoodText || "").trim();
-      const cautionText = (iljinLy?.shortCautionText || "").trim();
-
-      if (goodKeywords.includes(strongestKw) && !badKeywords.includes(strongestKw)) {
-        return false;
-      }
-
-      if (badKeywords.includes(strongestKw) && !goodKeywords.includes(strongestKw)) {
-        return true;
-      }
-
-      if (hasCautionCombo && !hasGoodCombo) return true;
-      if (hasGoodCombo && !hasCautionCombo) return false;
-
-      const badInCaution = badKeywords.filter((kw) => cautionText.includes(kw)).length;
-      const goodInGood = goodKeywords.filter((kw) => goodText.includes(kw)).length;
-      if (badInCaution > 0 && goodInGood === 0) return true;
-      if (goodInGood > 0 && badInCaution === 0) return false;
-
-      return Boolean(iljinLy?.isNegativeMajor);
-    }
-
-    function formatImportanceKeywordText(strongestKw) {
-      const cleanKw = (strongestKw || "").replace(/\s*주의$/, "").trim();
-      return cleanKw || "핵심";
-    }
-
-    /* 후보들 중 대운·세운·월운·일운 중복성을 고려해 절반(50%)만 노출되도록 결정 */
-    function shouldShowHalfByOverlap(dateSeed, overlapRatio, totalScore) {
-      const seed = Number(dateSeed) || 0;
-      const overlapPct = Math.round((overlapRatio || 0) * 100);
-      // 중복도가 높을수록 노출 확률을 낮추고, 전체 후보군의 약 절반(50%)만 통과시킴
-      const parityBucket = ((seed + Math.floor(overlapPct / 10) + Math.floor(totalScore / 5)) % 2);
-      return parityBucket === 0;
-    }
-
-    function scoreIljinImportance1000(chartObj, activePillar, iljinLy, iljinCombo, monthlyInfo, orderedLayers, dateMeta = {}) {
-      if (!iljinLy || !chartObj || !chartObj.pillars || !chartObj.pillars.day) {
-        return { totalScore: 0, isMajor: false, isNegativeMajor: false, importanceKeywordText: "", breakdown: {} };
-      }
-
-      const strongest = evaluateStrongestKeywordScore(iljinLy, orderedLayers, chartObj);
-      const keywordScore = quantizeToStep5(strongest.keywordScore);
-
-      const hasCautionCombo = Boolean((iljinCombo?.cautionResult || "").trim());
-      const hasGoodCombo = Boolean((iljinCombo?.goodResult || "").trim());
-      const comboFixedScore = (hasCautionCombo || hasGoodCombo) ? quantizeToStep5(FIXED_SCORE_COMBO) : 0;
-
-      const dayStemIdx = chartObj.pillars.day.stemIdx;
-      const baseStemIdx = (activePillar && activePillar.p && !activePillar.p.unknown)
-        ? activePillar.p.stemIdx
-        : dayStemIdx;
-      const baseSip = getSipSafe(dayStemIdx, baseStemIdx);
-      const iljinSip = getSipSafe(dayStemIdx, iljinLy.stemIdx);
-      const isGungSipMatched = (baseStemIdx === iljinLy.stemIdx) || (baseSip === iljinSip) ||
-        ["편관", "정관", "편재", "정재", "상관", "겁재"].includes(iljinSip);
-      const gungSipFixedScore = isGungSipMatched ? quantizeToStep5(FIXED_SCORE_GUNG_SIP) : 0;
-
-      const topicLabels = monthlyInfo?.topicLabels || [];
-      const iljinText = `${iljinLy.shortGoodText || ""} ${iljinLy.shortCautionText || ""}`;
-      const isWolunMatched = topicLabels.length > 0 && topicLabels.some((t) => iljinText.includes(t));
-      const wolunFixedScore = isWolunMatched ? quantizeToStep5(FIXED_SCORE_WOLUN) : 0;
-
-      const isBadLuck = classifyLuckPolarity(iljinLy, iljinCombo, strongest.strongestKeyword, chartObj);
-      const rawTotal = keywordScore + comboFixedScore + gungSipFixedScore + wolunFixedScore + quantizeToStep5(BAD_LUCK_BONUS_SCORE);
-      const totalScore = quantizeToStep5(rawTotal);
-      const thresholdScore = quantizeToStep5(MAJOR_SCORE_THRESHOLD);
-      const meetsCutoff = totalScore >= thresholdScore;
-
-      const overlapRatio = computeDuplicateOverlapRatio(iljinLy, orderedLayers, chartObj);
-      const y = dateMeta.y || new Date().getFullYear();
-      const m = dateMeta.m || (new Date().getMonth() + 1);
-      const d = dateMeta.d || new Date().getDate();
-      const dateSeed = (y * 10000) + (m * 100) + d;
-
-      const isMajor = meetsCutoff && shouldShowHalfByOverlap(dateSeed, overlapRatio, totalScore);
-      const isNegativeMajor = isMajor && isBadLuck;
-      const importanceKeywordText = isMajor ? formatImportanceKeywordText(strongest.strongestKeyword) : "";
-
-      return {
-        totalScore,
-        thresholdScore,
-        scoreStep: SCORE_STEP,
-        overlapRatio,
-        isMajor,
-        isNegativeMajor,
-        strongestKeyword: strongest.strongestKeyword,
-        importanceKeywordText,
-        breakdown: {
-          keywordScore,
-          strongestKeyword: strongest.strongestKeyword,
-          comboFixedScore,
-          gungSipFixedScore,
-          wolunFixedScore,
-          overlapRatio: Math.round(overlapRatio * 100)
-        }
-      };
-    }
-
-    function enrichAnalysisForReverseStack(y, m, d, dayGZ, wolunIdx, precomputedAnalysis) {
-      const analysis = precomputedAnalysis || buildLuckLayersAnalysis(y, m, d, dayGZ, wolunIdx);
-      const monthlyInfo = getMonthlyHighlightForLayer(state.chart, analysis.activePillar, wolunIdx);
-      analysis.monthlyHighlight = monthlyInfo;
-
-      const reverseOrderKeys = ["iljin", "wolun", "seun", "daeun"];
-      const orderedLayers = reverseOrderKeys
-        .map((k) => analysis.layers.find((l) => l.key === k))
-        .filter(Boolean);
-
-      const wolunLayer = orderedLayers.find((l) => l.key === "wolun");
-      const otherLayers = orderedLayers.filter((l) => l.key !== "wolun");
-      const priorityOrdered = wolunLayer ? [wolunLayer, ...otherLayers] : orderedLayers;
-
-      const usedGoodSigs = new Set();
-      const usedCautionSigs = new Set();
-
-      priorityOrdered.forEach((ly) => {
-        const combo = resolveComboOutcomeForChart(state.chart, analysis.activePillar, ly.stemIdx);
-        const isWolun = ly.key === "wolun";
-
-        const rawGood = isWolun
-          ? [combo.goodResult, monthlyInfo.goodMonthLine, ly.shortGoodText].filter(Boolean).join(" ")
-          : [combo.goodResult, ly.shortGoodText].filter(Boolean).join(" ");
-
-        const rawCaution = isWolun
-          ? [combo.cautionResult, monthlyInfo.cautionMonthLine, ly.shortCautionText].filter(Boolean).join(" ")
-          : [combo.cautionResult, ly.shortCautionText].filter(Boolean).join(" ");
-
-        ly.shortGoodText = cleanAndDedupeSentences(rawGood, usedGoodSigs, "good") || (isWolun ? cleanAndDedupeSentences(monthlyInfo.goodMonthLine, new Set(), "good") : "") || ly.shortGoodText;
-        ly.shortCautionText = cleanAndDedupeSentences(rawCaution, usedCautionSigs, "caution") || (isWolun ? cleanAndDedupeSentences(monthlyInfo.cautionMonthLine, new Set(), "caution") : "") || ly.shortCautionText;
-
-        const detailGoodRaw = isWolun
-          ? [combo.goodResult, monthlyInfo.goodMonthLine, ly.goodText].filter(Boolean).join(" ")
-          : [combo.goodResult, ly.goodText].filter(Boolean).join(" ");
-        const detailCautionRaw = isWolun
-          ? [combo.cautionResult, monthlyInfo.cautionMonthLine, ly.cautionText].filter(Boolean).join(" ")
-          : [combo.cautionResult, ly.cautionText].filter(Boolean).join(" ");
-
-        ly.goodText = cleanAndDedupeSentences(detailGoodRaw, new Set(), "good") || ly.goodText;
-        ly.cautionText = cleanAndDedupeSentences(detailCautionRaw, new Set(), "caution") || ly.cautionText;
-      });
-
-      if (monthlyInfo.topicLabels.length) {
-        const monthThemeNote = `이번 달 핵심 테마(${monthlyInfo.topicLabels.join(" · ")})가 월운→세운→대운 흐름에 이어집니다.`;
-        const daeunLy = orderedLayers.find((l) => l.key === "daeun");
-        if (daeunLy && !daeunLy.shortGoodText.includes(monthlyInfo.topicLabels[0])) {
-          daeunLy.shortGoodText = appendUniqueSentence(daeunLy.shortGoodText, monthThemeNote);
-        }
-      }
-
-      const iljinLy = orderedLayers.find((l) => l.key === "iljin");
-      const iljinCombo = iljinLy
-        ? resolveComboOutcomeForChart(state.chart, analysis.activePillar, iljinLy.stemIdx)
-        : { goodResult: "", cautionResult: "" };
-      const scoreEval = scoreIljinImportance1000(
-        state.chart,
-        analysis.activePillar,
-        iljinLy,
-        iljinCombo,
-        monthlyInfo,
-        orderedLayers,
-        { y, m, d }
-      );
-
-      if (iljinLy) {
-        iljinLy.iljinImportanceScore = scoreEval.totalScore;
-        iljinLy.isMajor = scoreEval.isMajor;
-        iljinLy.isNegativeMajor = scoreEval.isNegativeMajor;
-        iljinLy.importanceKeywordText = scoreEval.importanceKeywordText;
-        if (scoreEval.importanceKeywordText) {
-          iljinLy.majorLabel = scoreEval.importanceKeywordText;
-        }
-      }
-
-      return {
-        ...analysis,
-        layers: orderedLayers,
-        iljinImportanceScore: scoreEval.totalScore,
-        iljinImportanceBreakdown: scoreEval.breakdown,
-        isIljinMajor: Boolean(iljinLy ? iljinLy.isMajor : scoreEval.isMajor),
-        isIljinNegativeMajor: Boolean(iljinLy ? iljinLy.isNegativeMajor : scoreEval.isNegativeMajor),
-        importanceKeywordText: scoreEval.importanceKeywordText
-      };
-    }
-
-    let isSortingModalBoxes = false;
-
-    function enforceReverseDomOrderInFortuneModal() {
-      const bodyEl = document.getElementById("fortuneModalBody");
-      if (!bodyEl || isSortingModalBoxes) return;
-      const boxes = Array.from(bodyEl.querySelectorAll(".fortune-box"));
-      if (boxes.length < 2) return;
-
-      const rankOfBox = (box) => {
-        const titleText = (box.querySelector(".fortune-box-title")?.textContent || "").trim();
-        if (titleText.startsWith("일진")) return 1;
-        if (titleText.startsWith("월운")) return 2;
-        if (titleText.startsWith("세운")) return 3;
-        if (titleText.startsWith("대운")) return 4;
-        return 9;
+      const layerItem = analysis.layers?.find((l) => l.key === layerKey) || {
+        key: layerKey,
+        name: layerName,
+        sub: layerSub,
+        stemIdx: targetStemIdx,
+        branchIdx: targetBranchIdx,
+        st: { ko: TEN_STEM_KO[targetStemIdx] || "", ch: TEN_STEM_CHARS[targetStemIdx] || "" },
+        br: { ko: "", ch: "" },
+        goodText: "",
+        cautionText: "",
+        detail: {}
       };
 
-      const sorted = [...boxes].sort((a, b) => rankOfBox(a) - rankOfBox(b));
-      const alreadyOrdered = boxes.every((box, idx) => box === sorted[idx]);
-      if (alreadyOrdered) return;
+      return { now, dayGZ, wIdx, analysis, activePillar, layerItem, layerName };
+    }
 
-      isSortingModalBoxes = true;
-      try {
-        sorted.forEach((box) => bodyEl.appendChild(box));
-      } finally {
-        isSortingModalBoxes = false;
+    function applyWolunSelectionWithoutCalendar(wIdx) {
+      if (typeof state !== "undefined") {
+        state.selectedWolunMonthIdx = wIdx;
+        const { analysis } = buildLuckAnalysisObject("wolun");
+        if (analysis) {
+          state.currentFortuneContext = analysis;
+        }
+      }
+      lastSelectedWolunIdx = wIdx;
+      refreshWolunVisualActive(wIdx);
+    }
+
+    function openLuckDetailDirectly(luckType) {
+      const { now, dayGZ, wIdx, analysis, activePillar, layerItem, layerName } = buildLuckAnalysisObject(luckType);
+      runPopupAdThen(`${layerName} 상세풀이`, () => {
+        if (typeof window.openLayerDetailModal === "function") {
+          window.openLayerDetailModal(layerItem, { ...analysis, activePillar });
+        } else if (typeof window.openDayFortuneModal === "function") {
+          window.openDayFortuneModal(now.getFullYear(), now.getMonth() + 1, now.getDate(), dayGZ, wIdx, analysis);
+        }
+      });
+    }
+
+    function syncSelectionFromTarget(e, targetEl) {
+      if (!targetEl || typeof state === "undefined") return;
+
+      const daeunBtn = document.getElementById("igakBtn_daeun");
+      const seunBtn = document.getElementById("igakBtn_seun");
+      const wolunBtn = document.getElementById("igakBtn_wolun");
+
+      const daeunSection = daeunBtn?.previousElementSibling || null;
+      const seunSection = seunBtn?.previousElementSibling || null;
+      const wolunSection = wolunBtn?.previousElementSibling || null;
+
+      if (daeunSection && daeunSection.contains(targetEl) && state.chart?.daeunList) {
+        const list = state.chart.daeunList;
+        const cardEl = targetEl.closest("[data-daeun-idx], .daeun-item, .daeun-cell, .pillar-card, .luck-item, div, td, li") || targetEl;
+        const txt = (cardEl.innerText || cardEl.textContent || "").trim();
+        const ageMatch = txt.match(/(\d{1,3})/);
+        const clickedAge = ageMatch ? parseInt(ageMatch[1], 10) : null;
+        const stemChar = TEN_STEM_CHARS.find((ch) => txt.includes(ch));
+
+        let idx = -1;
+        if (clickedAge !== null) {
+          idx = list.findIndex((d) => Number(d?.ageStart) === clickedAge);
+        }
+        if (idx === -1 && stemChar) {
+          const sIdx = TEN_STEM_CHARS.indexOf(stemChar);
+          idx = list.findIndex((d) => Number(d?.stemIdx) === sIdx);
+        }
+        if (idx >= 0) {
+          state.matchedDaeun = idx;
+          state.activeDaeun = list[idx];
+        }
+        return;
+      }
+
+      if (seunSection && seunSection.contains(targetEl)) {
+        const cellEl = targetEl.closest("[data-year], .seun-item, .seun-cell, button, div, td, li, span") || targetEl;
+        const txt = (cellEl.innerText || cellEl.textContent || "").trim();
+        const yearMatch = txt.match(/\b(19\d{2}|20\d{2}|21\d{2})\b/);
+        if (yearMatch) {
+          state.selectedSeunYear = parseInt(yearMatch[1], 10);
+        }
+        return;
+      }
+
+      const cellEl = targetEl.closest("[data-wolun-idx], [data-month], .wolun-item, .wolun-cell, button, div, td, li, span") || targetEl;
+      const resolvedWIdx = resolveWolunIdxFromElement(cellEl);
+      if (resolvedWIdx !== null && (!wolunSection || wolunSection.contains(targetEl) || (wolunBtn && targetEl.compareDocumentPosition(wolunBtn) & Node.DOCUMENT_POSITION_FOLLOWING))) {
+        // 이미 같은 월이 선택/지정된 상태에서 다시 누른 경우 -> 일진달력 오픈 허용
+        if (lastSelectedWolunIdx === resolvedWIdx && Number(state.selectedWolunMonthIdx) === resolvedWIdx) {
+          calendarBypassOnce = true;
+          return;
+        }
+        // 처음 누른 경우 -> 월만 지정·반영하고 바로 일진달력이 열리는 것을 차단
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        applyWolunSelectionWithoutCalendar(resolvedWIdx);
       }
     }
 
-    function appendImportanceKeywordInModal(synced) {
-      const bodyEl = document.getElementById("fortuneModalBody");
-      if (!bodyEl || !synced?.isIljinMajor || !synced?.importanceKeywordText) return;
-      const iljinBox = Array.from(bodyEl.querySelectorAll(".fortune-box")).find((box) =>
-        (box.querySelector(".fortune-box-title")?.textContent || "").trim().startsWith("일진")
-      );
-      if (!iljinBox) return;
-      const titleEl = iljinBox.querySelector(".fortune-box-title");
-      if (!titleEl || titleEl.querySelector(".igak-kw-badge-tail")) return;
+    function bindLuckItemClicks() {
+      if (document.body.dataset.igakLuckSyncBound === "1") return;
+      document.body.dataset.igakLuckSyncBound = "1";
 
-      const badgePrefix = synced.isIljinNegativeMajor ? "주의" : "중요";
-      const tailSpan = document.createElement("span");
-      tailSpan.className = "igak-kw-badge-tail";
-      tailSpan.style.cssText = "margin-left:6px; font-size:12px; font-weight:700;";
-      tailSpan.textContent = `${badgePrefix} · ${synced.importanceKeywordText}`;
-      titleEl.appendChild(tailSpan);
+      document.addEventListener("click", (e) => {
+        if (e.target.closest(".igak-direct-luck-btn, #igakAdPopupOverlay, #calModal, #fortuneModal")) return;
+        syncSelectionFromTarget(e, e.target);
+      }, true);
     }
 
-    /* 달력 내 중요/주의 후보들 중 중복성을 고려해 최종 절반(50%)만 남기도록 보정 */
-    function balanceHalfCalendarMedalsByOverlap(entries) {
-      const candidates = entries.filter((item) => item.isMajor);
-      if (candidates.length <= 1) return;
-
-      // 중복도가 높은 순으로 정렬 후 50%만 유지
-      const ranked = [...candidates].sort((a, b) => {
-        if (b.overlapRatio !== a.overlapRatio) return b.overlapRatio - a.overlapRatio;
-        return a.dayNum - b.dayNum;
-      });
-
-      const targetKeepCount = Math.max(1, Math.floor(ranked.length / 2));
-      const keepSet = new Set(ranked.slice(0, targetKeepCount).map((x) => x.dayNum));
-
-      entries.forEach((item) => {
-        if (!item.isMajor) return;
-        const shouldKeep = keepSet.has(item.dayNum);
-        item.isMajor = shouldKeep;
-        item.isBadMajor = shouldKeep && item.isBadMajor;
-      });
-    }
-
-    /* 일진 달력 셀의 중요/주의 메달에 키워드 동반 표시 */
-    function decorateCalendarMedalKeywords(wolunIdx) {
+    function openCalendarDayDetailWithAd(dayNum) {
       const c = typeof state !== "undefined" ? state.chart : null;
-      if (!c) return;
+      const dayStemIdx = c?.pillars?.day?.stemIdx ?? 0;
 
-      const wDef = (typeof WOLUN_DEFS !== "undefined" && WOLUN_DEFS[wolunIdx || 0])
-        ? WOLUN_DEFS[wolunIdx || 0]
-        : { calMonth: new Date().getMonth() + 1 };
+      const wIdx = (typeof state !== "undefined" && state.selectedWolunMonthIdx !== undefined) ? state.selectedWolunMonthIdx : 0;
+      const wDef = (typeof WOLUN_DEFS !== "undefined" && WOLUN_DEFS[wIdx]) ? WOLUN_DEFS[wIdx] : { calMonth: new Date().getMonth() + 1 };
       const calYear = (typeof state !== "undefined" && state.selectedSeunYear) ? state.selectedSeunYear : new Date().getFullYear();
       const calMonth = wDef.calMonth;
 
-      const dayCells = Array.from(document.querySelectorAll("#calGrid .cal-day:not(.empty)"));
-      const entries = [];
+      const gz = typeof getDayGanZhi === "function" ? getDayGanZhi(calYear, calMonth, dayNum, 12, 0, false, false) : null;
+      const analysis = (c && typeof buildLuckLayersAnalysis === "function")
+        ? buildLuckLayersAnalysis(calYear, calMonth, dayNum, gz, wIdx)
+        : null;
 
-      dayCells.forEach((cell) => {
-        const numEl = cell.querySelector(".cal-num");
-        if (!numEl) return;
-        const dayMatch = (numEl.textContent || "").match(/(\d+)\s*일/);
-        if (!dayMatch) return;
-        const dayNum = parseInt(dayMatch[1], 10);
-        if (!dayNum || typeof getDayGanZhi !== "function" || typeof buildLuckLayersAnalysis !== "function") return;
+      if (analysis && typeof state !== "undefined") {
+        state.currentFortuneContext = analysis;
+      }
 
-        const gz = getDayGanZhi(calYear, calMonth, dayNum, 12, 0, false, false);
-        const baseAnalysis = buildLuckLayersAnalysis(calYear, calMonth, dayNum, gz, wolunIdx);
-        const synced = enrichAnalysisForReverseStack(calYear, calMonth, dayNum, gz, wolunIdx, baseAnalysis);
-        const iljinLayer = synced.layers.find((l) => l.key === "iljin");
+      const iljinLayer = analysis?.layers?.find((l) => l.key === "iljin") || analysis?.layers?.[0] || {
+        key: "iljin",
+        name: "일진",
+        sub: `${calYear}-${calMonth}-${dayNum}`,
+        stemIdx: gz?.stemIdx ?? dayStemIdx,
+        branchIdx: gz?.branchIdx ?? 0,
+        st: { ko: TEN_STEM_KO[gz?.stemIdx ?? 0] || "", ch: TEN_STEM_CHARS[gz?.stemIdx ?? 0] || "" },
+        br: { ko: "", ch: "" },
+        goodText: "",
+        cautionText: "",
+        detail: {}
+      };
 
-        const isMajor = Boolean(iljinLayer ? iljinLayer.isMajor : synced.isIljinMajor);
-        const isBadMajor = isMajor && Boolean(iljinLayer ? iljinLayer.isNegativeMajor : synced.isIljinNegativeMajor);
-        const isBirthMonthDay = (c.solar.month === calMonth && c.solar.day === dayNum);
-        const isSelected = (typeof state !== "undefined" && state.selectedCalDate === dayNum);
-        const overlapRatio = synced.iljinImportanceBreakdown?.overlapRatio ?? 0;
-
-        entries.push({
-          cell,
-          numEl,
-          dayNum,
-          synced,
-          isMajor,
-          isBadMajor,
-          isBirthMonthDay,
-          isSelected,
-          overlapRatio
-        });
-      });
-
-      balanceHalfCalendarMedalsByOverlap(entries);
-
-      entries.forEach(({ cell, numEl, dayNum, synced, isMajor, isBadMajor, isBirthMonthDay, isSelected }) => {
-        cell.classList.toggle("iljin-major-day", isMajor);
-        cell.classList.toggle("major-bad", isBadMajor);
-        cell.classList.toggle("birthday-cell", isBirthMonthDay);
-        cell.classList.toggle("selected", isSelected);
-
-        const bdayHtml = isBirthMonthDay ? `<span class="cal-bday-badge">생일</span>` : "";
-        const kwLabel = formatImportanceKeywordText(synced.importanceKeywordText || synced.strongestKeyword);
-        const badgeTitle = isBadMajor ? "주의" : "중요";
-        const majorHtml = isMajor
-          ? `<span class="cal-major-badge ${isBadMajor ? "bad-sparkle" : ""}">${badgeTitle}${kwLabel ? ` · ${kwLabel}` : ""}</span>`
-          : "";
-        numEl.innerHTML = `${dayNum}일${bdayHtml}${majorHtml}`;
+      runPopupAdThen(`${calMonth}월 ${dayNum}일 일진 상세풀이`, () => {
+        if (typeof window.openLayerDetailModal === "function") {
+          window.openLayerDetailModal(iljinLayer, analysis || { layers: [iljinLayer] });
+        } else if (typeof window.openDayFortuneModal === "function") {
+          window.openDayFortuneModal(calYear, calMonth, dayNum, gz, wIdx, analysis);
+        }
       });
     }
 
-    /* 0. 일진 달력(openCalendarModal) 날짜 셀의 '중요/주의' 배지에 키워드 동반 표시 */
+    function bindCalendarDayClicks() {
+      const grid = document.getElementById("calGrid");
+      if (!grid || grid.dataset.igakAdDayBound === "1") return;
+      grid.dataset.igakAdDayBound = "1";
+
+      grid.addEventListener("click", (e) => {
+        const cell = e.target.closest(".cal-day:not(.empty)");
+        if (!cell) return;
+        const numText = cell.querySelector(".cal-num")?.textContent || cell.textContent || "";
+        const m = numText.match(/(\d+)\s*일/);
+        const dayNum = m ? parseInt(m[1], 10) : null;
+        if (!dayNum) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openCalendarDayDetailWithAd(dayNum);
+      }, true);
+    }
+
+    function createLuckLabelButton(luckType, labelText) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = `igakBtn_${luckType}`;
+      btn.className = `igak-direct-luck-btn igak-direct-luck-${luckType}`;
+      btn.dataset.luckType = luckType;
+      btn.textContent = labelText;
+      btn.style.cssText = [
+        "display: block;",
+        "width: 100%;",
+        "margin: 8px 0 12px 0;",
+        "padding: 13px 16px;",
+        "border-radius: 12px;",
+        "border: 1px solid rgba(242, 206, 107, 0.72);",
+        "background: linear-gradient(180deg, #e7c15e 0%, #c3952a 100%);",
+        "color: #17140b;",
+        "font-size: 15px;",
+        "font-weight: 800;",
+        "text-align: center;",
+        "cursor: pointer;",
+        "box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);",
+        "letter-spacing: -0.01em;",
+        "box-sizing: border-box;"
+      ].join(" ");
+      return btn;
+    }
+
+    function findLuckTargetElement(luckType) {
+      const keyWord = luckType === "daeun" ? "대운" : luckType === "seun" ? "세운" : "월운";
+      const allEls = Array.from(document.querySelectorAll("div, section, article, table, ul, ol"));
+
+      const matches = allEls.filter((el) => {
+        if (el.id === "igakAdPopupOverlay" || el.closest("#igakAdPopupOverlay")) return false;
+        if (el.classList.contains("igak-direct-luck-btn")) return false;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 120 || rect.height < 36) return false;
+
+        const directHeader = Array.from(el.children || []).find((ch) => {
+          const t = (ch.innerText || ch.textContent || "").trim();
+          return t === keyWord || t.startsWith(`${keyWord} `) || t.startsWith(`${keyWord}\n`) || t.startsWith(`${keyWord}·`) || t.startsWith(`${keyWord}(`);
+        });
+        if (directHeader) return true;
+
+        const firstLine = ((el.innerText || el.textContent || "").split(/\n+/)[0] || "").trim();
+        if (firstLine === keyWord || firstLine.startsWith(`${keyWord} `) || firstLine.startsWith(`${keyWord}·`) || firstLine.startsWith(`${keyWord}(`)) {
+          return true;
+        }
+
+        if (luckType === "wolun") {
+          const txt = (el.innerText || el.textContent || "");
+          const hasMultiMonths = ["1월", "2월", "3월", "4월", "5월", "6월"].every((m) => txt.includes(m));
+          if (hasMultiMonths && rect.height < 520) return true;
+        }
+        return false;
+      });
+
+      if (!matches.length) return null;
+
+      matches.sort((a, b) => {
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        return (ra.width * ra.height) - (rb.width * rb.height);
+      });
+      return matches[0];
+    }
+
+    function insertLuckButtonsIntoDom() {
+      bindCalendarDayClicks();
+      bindLuckItemClicks();
+
+      const items = [
+        { type: "daeun", label: "대운풀이" },
+        { type: "seun", label: "세운풀이" },
+        { type: "wolun", label: "월운풀이" }
+      ];
+
+      items.forEach(({ type, label }) => {
+        const targetEl = findLuckTargetElement(type);
+        let btn = document.getElementById(`igakBtn_${type}`);
+        if (!btn) {
+          btn = createLuckLabelButton(type, label);
+        }
+
+        if (targetEl && targetEl.parentElement) {
+          if (targetEl.nextElementSibling !== btn) {
+            targetEl.insertAdjacentElement("afterend", btn);
+          }
+        } else if (type === "wolun") {
+          const seunBtn = document.getElementById("igakBtn_seun");
+          if (seunBtn && seunBtn.parentElement && seunBtn.nextElementSibling !== btn) {
+            seunBtn.insertAdjacentElement("afterend", btn);
+          }
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".igak-direct-luck-btn");
+      if (!btn) return;
+      const luckType = btn.dataset.luckType;
+      if (!luckType) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openLuckDetailDirectly(luckType);
+    }, true);
+
     const origOpenCalendarModal = typeof window.openCalendarModal === "function" ? window.openCalendarModal : null;
     if (origOpenCalendarModal) {
       window.openCalendarModal = function (wolunIdx) {
-        removeOverrideBadgeColorStyles();
+        const targetIdx = wolunIdx !== undefined ? wolunIdx : (typeof state !== "undefined" ? state.selectedWolunMonthIdx : 0);
+        if (!calendarBypassOnce && lastSelectedWolunIdx !== targetIdx) {
+          applyWolunSelectionWithoutCalendar(targetIdx);
+          return;
+        }
+        calendarBypassOnce = false;
+        if (wolunIdx !== undefined && typeof state !== "undefined") {
+          state.selectedWolunMonthIdx = wolunIdx;
+        }
         origOpenCalendarModal(wolunIdx);
-        decorateCalendarMedalKeywords(wolunIdx);
-        setTimeout(() => decorateCalendarMedalKeywords(wolunIdx), 0);
+        setTimeout(() => bindCalendarDayClicks(), 30);
       };
     }
 
-    /* 1. 일진풀이 & 상세풀이 (일진 → 월운 → 세운 → 대운 순서 강제) */
-    const origOpenDayFortuneModal = typeof window.openDayFortuneModal === "function" ? window.openDayFortuneModal : null;
-    if (origOpenDayFortuneModal) {
-      window.openDayFortuneModal = function (y, m, d, dayGZ, wolunIdx, precomputedAnalysis) {
-        removeOverrideBadgeColorStyles();
-        const synced = enrichAnalysisForReverseStack(y, m, d, dayGZ, wolunIdx, precomputedAnalysis);
-        state.currentFortuneContext = synced;
-
-        origOpenDayFortuneModal(y, m, d, dayGZ, wolunIdx, synced);
-        enforceReverseDomOrderInFortuneModal();
-        appendImportanceKeywordInModal(synced);
-        setTimeout(() => {
-          enforceReverseDomOrderInFortuneModal();
-          appendImportanceKeywordInModal(synced);
-        }, 0);
-        document.querySelectorAll(".igak-rev-ui-mount, .igak-modal-layered-mount").forEach((el) => el.remove());
-      };
+    function startWatcher() {
+      insertLuckButtonsIntoDom();
+      const observer = new MutationObserver(() => insertLuckButtonsIntoDom());
+      observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
+      setInterval(insertLuckButtonsIntoDom, 500);
     }
 
-    const origOpenLayerDetailModal = typeof window.openLayerDetailModal === "function" ? window.openLayerDetailModal : null;
-    if (origOpenLayerDetailModal) {
-      window.openLayerDetailModal = function (layerItem, contextObj) {
-        if (layerItem && state.chart && contextObj) {
-          const wIdx = (typeof state !== "undefined" && state.selectedWolunMonthIdx !== undefined)
-            ? state.selectedWolunMonthIdx
-            : 0;
-          const monthlyInfo = contextObj.monthlyHighlight || getMonthlyHighlightForLayer(state.chart, contextObj.activePillar, wIdx);
-          const combo = resolveComboOutcomeForChart(state.chart, contextObj.activePillar, layerItem.stemIdx);
-
-          const isWolun = layerItem.key === "wolun";
-          const goodParts = isWolun
-            ? [combo.goodResult, monthlyInfo.goodMonthLine, layerItem.goodText]
-            : [combo.goodResult, layerItem.goodText];
-          const cautionParts = isWolun
-            ? [combo.cautionResult, monthlyInfo.cautionMonthLine, layerItem.cautionText]
-            : [combo.cautionResult, layerItem.cautionText];
-
-          const cleanGood = cleanAndDedupeSentences(goodParts.filter(Boolean).join(" "), new Set(), "good");
-          const cleanCaution = cleanAndDedupeSentences(cautionParts.filter(Boolean).join(" "), new Set(), "caution");
-
-          const monthBridge = (!isWolun && monthlyInfo.topicLabels.length)
-            ? `월별 핵심(${monthlyInfo.topicLabels.join("·")}) 흐름과 맞물려 `
-            : "";
-          const coreVerdict = `${monthBridge}${cleanGood || layerItem.shortGoodText} ${cleanCaution || layerItem.shortCautionText}`.trim();
-
-          origOpenLayerDetailModal({
-            ...layerItem,
-            goodText: cleanGood || layerItem.goodText,
-            cautionText: cleanCaution || layerItem.cautionText,
-            detail: { ...layerItem.detail, outcomeDetail: coreVerdict }
-          }, contextObj);
-          document.querySelectorAll(".igak-rev-ui-mount, .igak-modal-layered-mount").forEach((el) => el.remove());
-          return;
-        }
-        origOpenLayerDetailModal(layerItem, contextObj);
-      };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startWatcher);
+    } else {
+      startWatcher();
     }
-
-    /* 2. 궁합 및 자녀 관계 풀이 반영 */
-    const origBuildPersonSummary = typeof window.buildPersonGungseongAndFlowSummary === "function"
-      ? window.buildPersonGungseongAndFlowSummary
-      : null;
-
-    if (origBuildPersonSummary) {
-      window.buildPersonGungseongAndFlowSummary = function (chartObj, assumeMarriedForRelation) {
-        const baseSummary = origBuildPersonSummary(chartObj, assumeMarriedForRelation);
-        if (!chartObj || !chartObj.pillars || !chartObj.pillars.day) return baseSummary;
-        const dayStemIdx = chartObj.pillars.day.stemIdx;
-        const du = chartObj.daeunList?.[chartObj.matchedDaeun] || chartObj.activeDaeun;
-        const combo = du ? resolveComboOutcome(dayStemIdx, dayStemIdx, du.stemIdx) : { goodResult: "", cautionResult: "" };
-        const extra = [combo.goodResult, combo.cautionResult].filter(Boolean).join(" ");
-        return appendUniqueSentence(baseSummary, extra);
-      };
-    }
-
-    const origAnalyzePairCompat = typeof window.analyzePairCompatibility === "function"
-      ? window.analyzePairCompatibility
-      : null;
-
-    if (origAnalyzePairCompat) {
-      window.analyzePairCompatibility = function (modelA, modelB, relKind) {
-        const res = origAnalyzePairCompat(modelA, modelB, relKind);
-        if (!res || !modelA || !modelB) return res;
-
-        const dayA = modelA.pillars.day.stemIdx;
-        const dayB = modelB.pillars.day.stemIdx;
-        const duA = modelA.activeDaeun;
-        const duB = modelB.activeDaeun;
-
-        const comboPair = resolveComboOutcome(dayA, dayA, dayB);
-        const comboDuA = duA ? resolveComboOutcome(dayA, dayA, duA.stemIdx) : { goodResult: "", cautionResult: "" };
-        const comboDuB = duB ? resolveComboOutcome(dayB, dayB, duB.stemIdx) : { goodResult: "", cautionResult: "" };
-
-        const goodExtras = [comboPair.goodResult, comboDuA.goodResult, comboDuB.goodResult].filter(Boolean).join(" ");
-        const cautionExtras = [comboPair.cautionResult, comboDuA.cautionResult, comboDuB.cautionResult].filter(Boolean).join(" ");
-
-        return {
-          ...res,
-          compatText: appendUniqueSentence(res.compatText, goodExtras || cautionExtras),
-          goodPoints: appendUniqueSentence(res.goodPoints, goodExtras),
-          cautionPoints: appendUniqueSentence(res.cautionPoints, cautionExtras)
-        };
-      };
-    }
-
-    /* 3. 지지·지장간 전체 통합풀이 반영 */
-    function collectChartComboNotesForIntegrated(pillars) {
-      if (!pillars || !pillars.day || pillars.day.unknown) return { good: "", caution: "" };
-      const dayStemIdx = TEN_STEM_CHARS.indexOf(pillars.day.stemCh);
-      if (dayStemIdx === -1) return { good: "", caution: "" };
-
-      const targetKeys = ["year", "month", "day", "hour"];
-      const goods = [];
-      const cautions = [];
-
-      targetKeys.forEach((k) => {
-        const p = pillars[k];
-        if (!p || p.unknown) return;
-        const nIdx = TEN_STEM_CHARS.indexOf(p.stemCh);
-        if (nIdx !== -1) {
-          const c = resolveComboOutcome(dayStemIdx, dayStemIdx, nIdx);
-          if (c.goodResult) goods.push(c.goodResult);
-          if (c.cautionResult) cautions.push(c.cautionResult);
-        }
-        (p.jjgStems || []).forEach((jCh) => {
-          const jIdx = TEN_STEM_CHARS.indexOf(jCh);
-          if (jIdx === -1) return;
-          const jc = resolveComboOutcome(dayStemIdx, dayStemIdx, jIdx);
-          if (jc.goodResult) goods.push(jc.goodResult);
-          if (jc.cautionResult) cautions.push(jc.cautionResult);
-        });
-      });
-
-      return {
-        good: cleanAndDedupeSentences(goods.join(" "), new Set(), "good"),
-        caution: cleanAndDedupeSentences(cautions.join(" "), new Set(), "caution")
-      };
-    }
-
-    const origRenderFinalResultModal = typeof window.renderFinalResultModal === "function"
-      ? window.renderFinalResultModal
-      : null;
-
-    if (origRenderFinalResultModal) {
-      window.renderFinalResultModal = function () {
-        origRenderFinalResultModal();
-        const listEl = document.getElementById("animalAnalysisList");
-        if (!listEl || typeof extractFourPillarsFromChartDom !== "function") return;
-
-        const pillars = extractFourPillarsFromChartDom();
-        const notes = collectChartComboNotesForIntegrated(pillars);
-        const combinedNote = [notes.good, notes.caution].filter(Boolean).join(" ");
-        if (!combinedNote) return;
-
-        const cards = Array.from(listEl.querySelectorAll(".igak-jiji-result-card"));
-        if (cards.length) {
-          const lastBody = cards[cards.length - 1].querySelector("div:last-child");
-          if (lastBody && !lastBody.textContent.includes(combinedNote)) {
-            lastBody.textContent = appendUniqueSentence(lastBody.textContent, combinedNote);
-          }
-        }
-      };
-    }
-
-    /* 4. 일반 AI 프롬프트 & 궁합 AI 프롬프트 반영 */
-    function buildForwardStackPromptSection() {
-      if (typeof state === "undefined" || !state.chart || !state.currentFortuneContext) return "";
-      const ctx = state.currentFortuneContext;
-      const forwardKeys = ["daeun", "seun", "wolun", "iljin"];
-      const lines = forwardKeys
-        .map((k) => ctx.layers.find((l) => l.key === k))
-        .filter(Boolean)
-        .map((ly) => {
-          const combo = resolveComboOutcomeForChart(state.chart, ctx.activePillar, ly.stemIdx);
-          const extra = (combo.goodResult || combo.cautionResult)
-            ? ` | 조합결과: ${[combo.goodResult, combo.cautionResult].filter(Boolean).join(" / ")}`
-            : "";
-          return `- [적층 ${ly.name}(${ly.sub}) · ${ly.st.ko}(${ly.st.ch})${ly.br.ko}(${ly.br.ch})] 좋은일: ${ly.shortGoodText} | 조심할일: ${ly.shortCautionText}${extra}`;
-        });
-
-      return lines.length ? `[적층식 누적 흐름 (대운 → 세운 → 월운 → 일진)]\n${lines.join("\n")}` : "";
-    }
-
-    const origBuildAiPrompt = typeof window.buildComprehensiveAiPrompt === "function" ? window.buildComprehensiveAiPrompt : null;
-    if (origBuildAiPrompt) {
-      window.buildComprehensiveAiPrompt = function (specificLayer) {
-        const base = origBuildAiPrompt(specificLayer);
-        if (!base) return base;
-        const stackSection = buildForwardStackPromptSection();
-        return stackSection ? `${base}\n\n${stackSection}` : base;
-      };
-    }
-
-    const origBuildCompatAiPrompt = typeof window.buildCompatAiPrompt === "function" ? window.buildCompatAiPrompt : null;
-    if (origBuildCompatAiPrompt) {
-      window.buildCompatAiPrompt = function () {
-        const base = origBuildCompatAiPrompt();
-        const rep = typeof state !== "undefined" ? state.lastCompatibilityReport : null;
-        if (!base || !rep) return base;
-
-        const dayA = rep.fModel?.pillars?.day?.stemIdx;
-        const dayB = rep.mModel?.pillars?.day?.stemIdx;
-        const pairCombo = resolveComboOutcome(dayA, dayA, dayB);
-        const extraLines = [];
-        if (pairCombo.goodResult || pairCombo.cautionResult) {
-          extraLines.push(`- 커플 천간조합(${pairCombo.key}): ${[pairCombo.goodResult, pairCombo.cautionResult].filter(Boolean).join(" / ")}`);
-        }
-        (rep.childAnalyses || []).forEach(({ chItem, chModel }) => {
-          const cDay = chModel?.pillars?.day?.stemIdx;
-          const mC = resolveComboOutcome(dayA, dayA, cDay);
-          const dC = resolveComboOutcome(dayB, dayB, cDay);
-          const parts = [mC.goodResult, mC.cautionResult, dC.goodResult, dC.cautionResult].filter(Boolean);
-          if (parts.length) {
-            extraLines.push(`- 자녀 ${chItem.name} 천간조합 반영: ${parts.join(" / ")}`);
-          }
-        });
-
-        return extraLines.length ? `${base}\n\n[천간×십성 조합 결과 반영]\n${extraLines.join("\n")}` : base;
-      };
-    }
-
-    /* 5. 관리자 통변 규칙 탭: 기준 천간·십성 + 뒤따르는 10천간(甲~癸) 결과값 관리 */
-    let currentAdminBaseStemIdx = 0;
-    let currentAdminBaseSip = "비견";
-
-    function ensureComboRuleTab() {
-      const customBtn = document.getElementById("btnRuleSubCustom");
-      const bar = customBtn?.parentElement;
-      if (!bar || document.getElementById("btnRuleSubTenCombos")) return;
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.id = "btnRuleSubTenCombos";
-      btn.className = "btn-outline";
-      btn.textContent = "천간×십성 조합";
-      btn.addEventListener("click", () => {
-        if (typeof collectCurrentRulesFromDom === "function") collectCurrentRulesFromDom();
-        collectTenComboInputsToStorage();
-        renderTenComboEditor();
-      });
-      bar.appendChild(btn);
-    }
-
-    function collectTenComboInputsToStorage() {
-      const cards = Array.from(document.querySelectorAll(".ten-combo-card"));
-      if (!cards.length) return;
-      const { stored } = getComboStore();
-      const next = { ...stored };
-
-      cards.forEach((card) => {
-        const comboKey = card.dataset.comboKey;
-        if (!comboKey) return;
-        const goodVal = (card.querySelector(".ten-combo-good")?.value || "").trim();
-        const cautionVal = (card.querySelector(".ten-combo-caution")?.value || "").trim();
-        if (!goodVal && !cautionVal) {
-          delete next[comboKey];
-          return;
-        }
-        next[comboKey] = {
-          label: comboKey,
-          baseStemIdx: parseInt(card.dataset.baseStemIdx, 10) || 0,
-          baseSip: card.dataset.baseSip || "비견",
-          nextStemIdx: parseInt(card.dataset.nextStemIdx, 10) || 0,
-          goodResult: goodVal,
-          cautionResult: cautionVal
-        };
-      });
-
-      saveComboStore(next);
-    }
-
-    function renderTenComboEditor() {
-      ensureComboRuleTab();
-      ["btnRuleSubStems", "btnRuleSubSipsung", "btnRuleSubCustom", "btnRuleSubTenCombos"].forEach((id) => {
-        document.getElementById(id)?.classList.toggle("active", id === "btnRuleSubTenCombos");
-      });
-
-      const container = document.getElementById("adminRuleSubContainer");
-      if (!container) return;
-
-      const { stored } = getComboStore();
-      const dayStemIdx = (typeof state !== "undefined" && state.chart) ? state.chart.pillars.day.stemIdx : 0;
-      const basePrefix = `${TEN_STEM_CHARS[currentAdminBaseStemIdx]}${currentAdminBaseSip}`;
-
-      const stemOptionsHtml = TEN_STEM_CHARS.map((ch, idx) =>
-        `<option value="${idx}" ${idx === currentAdminBaseStemIdx ? "selected" : ""}>${ch}(${TEN_STEM_KO[idx]})</option>`
-      ).join("");
-
-      const sipOptionsHtml = SIPSUNG_ORDER.map((sip) =>
-        `<option value="${sip}" ${sip === currentAdminBaseSip ? "selected" : ""}>${sip}</option>`
-      ).join("");
-
-      const tenCardsHtml = TEN_STEM_CHARS.map((nCh, nIdx) => {
-        const nSip = getSipSafe(dayStemIdx, nIdx);
-        const key = `${basePrefix} - ${nCh}${nSip}`;
-        const entry = stored[key] || getDefaultComboEntry(currentAdminBaseStemIdx, currentAdminBaseSip, nIdx, dayStemIdx);
-
-        return `
-          <div class="rule-editor-card ten-combo-card" data-combo-key="${key.replace(/"/g, "&quot;")}" data-base-stem-idx="${currentAdminBaseStemIdx}" data-base-sip="${currentAdminBaseSip}" data-next-stem-idx="${nIdx}">
-            <div class="rule-editor-tag">${key} (${TEN_STEM_KO[nIdx]} 만남)</div>
-            <div class="rule-mini-grid full">
-              <div>
-                <span class="rule-field-lbl">좋은 일 결과값 (설명 제외 · 결론만 입력)</span>
-                <textarea class="rule-textarea-sm ten-combo-good" placeholder="비워두면 기본 자동 통변이 출력됩니다.">${entry.goodResult || entry.summary || ""}</textarea>
-              </div>
-              <div>
-                <span class="rule-field-lbl">조심해야 할 일 결과값 (설명 제외 · 결론만 입력)</span>
-                <textarea class="rule-textarea-sm ten-combo-caution" placeholder="비워두면 기본 자동 통변이 출력됩니다.">${entry.cautionResult || entry.riskOrChance || ""}</textarea>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="rule-editor-card">
-          <div class="rule-editor-tag">기준 천간·십성 + 뒤따르는 10천간(甲~癸) 결과값 관리</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center;">
-            <select id="adminComboBaseStemSel" class="rule-input-sm" style="width:auto; min-width:110px;">${stemOptionsHtml}</select>
-            <select id="adminComboBaseSipSel" class="rule-input-sm" style="width:auto; min-width:100px;">${sipOptionsHtml}</select>
-            <span style="font-size:12px; color:var(--text-sub);">기준 <strong>${basePrefix}</strong> 뒤에 10천간(甲~癸)이 올 때의 결과값</span>
-          </div>
-        </div>
-        ${tenCardsHtml}
-      `;
-
-      document.getElementById("adminComboBaseStemSel")?.addEventListener("change", (e) => {
-        collectTenComboInputsToStorage();
-        currentAdminBaseStemIdx = parseInt(e.target.value, 10) || 0;
-        renderTenComboEditor();
-      });
-
-      document.getElementById("adminComboBaseSipSel")?.addEventListener("change", (e) => {
-        collectTenComboInputsToStorage();
-        currentAdminBaseSip = e.target.value || "비견";
-        renderTenComboEditor();
-      });
-    }
-
-    function installDomGuards() {
-      const modalBody = document.getElementById("fortuneModalBody");
-      if (modalBody) {
-        const observer = new MutationObserver(() => {
-          enforceReverseDomOrderInFortuneModal();
-          if (typeof state !== "undefined" && state.currentFortuneContext) {
-            appendImportanceKeywordInModal(state.currentFortuneContext);
-          }
-        });
-        observer.observe(modalBody, { childList: true, subtree: true });
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      removeOverrideBadgeColorStyles();
-      ensureComboRuleTab();
-      installDomGuards();
-      document.getElementById("btnSaveIgakRules")?.addEventListener("click", () => {
-        collectTenComboInputsToStorage();
-      }, true);
-
-      ["btnRuleSubStems", "btnRuleSubSipsung", "btnRuleSubCustom"].forEach((id) => {
-        document.getElementById(id)?.addEventListener("click", () => {
-          collectTenComboInputsToStorage();
-          setTimeout(() => {
-            ["btnRuleSubStems", "btnRuleSubSipsung", "btnRuleSubCustom", "btnRuleSubTenCombos"].forEach((bid) => {
-              document.getElementById(bid)?.classList.toggle("active", bid === id);
-            });
-          }, 10);
-        }, true);
-      });
-    });
   })();
 </script>
 </body></html>
