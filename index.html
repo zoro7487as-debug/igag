@@ -1128,6 +1128,8 @@
 
     /* [레이블: 모달 및 팝업 스타일] */
     .modal-backdrop {
+      box-sizing: border-box;
+      overflow: hidden;
       position: fixed;
       inset: 0;
       z-index: 1200;
@@ -1149,7 +1151,11 @@
     #childRelationModal { z-index: 1390; }
     #adminCodeModal { z-index: 1500; }
 
+    .igak-reverse-stack-box, .igak-modal-layered-mount, .modal-dialog .igak-direct-luck-btn { display: none !important; }
     .modal-dialog {
+      box-sizing: border-box;
+      overflow-x: hidden;
+      word-break: break-word;
       width: 100%;
       max-width: 540px;
       max-height: 90vh;
@@ -2170,20 +2176,16 @@
 
         <div id="adminPanelAds" style="display:none;">
           <div style="font-size:12px; color:var(--text-sub); margin-bottom:8px; line-height:1.6;">
-            <strong>코드광고 30개</strong>(HTML 소스)와 <strong>팝업광고 30개</strong>(이동 URL 주소)를 각각 30칸씩 입력할 수 있습니다.<br>
+            <strong>코드광고 30개</strong>(HTML 소스)를 30칸 입력할 수 있습니다.<br>
             1번 코드광고를 비우면 기본 텐핑 광고 코드가 적용됩니다.
-          </div>
-          <div class="rule-editor-card" style="margin-bottom:10px;">
-            <div class="rule-editor-tag">팝업광고 주소 30개 칸 (AI에게 물어보기 · 일진풀이 상세보기 클릭 시 이동 후 3초 뒤 결과 표시)</div>
-            <div class="ad-url-list-grid" id="popupAdUrlInputsContainer" style="max-height:240px;"></div>
           </div>
           <div class="rule-editor-card" style="margin-bottom:10px;">
             <div class="rule-editor-tag">코드광고 소스 30개 칸 (HTML 코드)</div>
             <div class="ad-url-list-grid" id="adUrlInputsContainer" style="max-height:240px;"></div>
           </div>
           <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-            <button type="button" id="btnSaveAdUrls" class="btn-gold" style="flex:1; min-width:150px; font-size:13px;">코드·팝업광고 저장 및 즉시 적용</button>
-            <button type="button" id="btnClearAdUrls" class="btn-outline">60개 칸 전체 초기화</button>
+            <button type="button" id="btnSaveAdUrls" class="btn-gold" style="flex:1; min-width:150px; font-size:13px;">코드광고 저장 및 즉시 적용</button>
+            <button type="button" id="btnClearAdUrls" class="btn-outline">30개 칸 전체 초기화</button>
           </div>
 <div class="rule-editor-card" style="margin-top:12px;">
             <div class="rule-editor-tag">바로가기 사진(아이콘) 설정 (바로가기 이름: 이각만세력)</div>
@@ -2472,6 +2474,7 @@
       <div style="margin-top:10px;">
         <button type="button" id="btnCopyIgakJijiResult" class="btn-gold">📋 풀이 결과 복사</button>
       </div>
+      <div class="igak-ad-wrap" data-ad-slot="jiji-bottom" data-ad-index="0"></div>
     </div>
   </div>
     
@@ -2507,6 +2510,7 @@
       <div style="margin-top:12px;">
         <button type="button" id="btnAskAiFromFortune" class="btn-ai-ask">✦ 원국·운수 종합 프롬프트로 AI에게 질문하기</button>
       </div>
+      <div class="igak-ad-wrap" data-ad-slot="reading-bottom-0" data-ad-index="0"></div>
     </div>
   </div>
 
@@ -2521,6 +2525,7 @@
       <div style="margin-top:12px;">
         <button type="button" id="btnAskAiFromLayer" class="btn-ai-ask">✦ 이 운수·원국 종합 프롬프트로 AI에게 질문하기</button>
       </div>
+      <div class="igak-ad-wrap" data-ad-slot="reading-bottom-0" data-ad-index="0"></div>
     </div>
   </div>
 
@@ -2972,16 +2977,7 @@ if (!raw && Array.isArray(EMBEDDED_AD_CONFIG.popupAdUrls)) return Array.from({ l
     }
 
     function openInterstitialAdThenRun(afterActionFn) {
-      clearInterstitialTimers();
-      pendingAfterInterstitialAd = typeof afterActionFn === "function" ? afterActionFn : null;
-      const targetUrl = pickNextPopupAdUrl();
-      if (targetUrl) {
-        try {
-          window.open(targetUrl, "_blank", "noopener,noreferrer");
-        } catch {}
-      }
-      document.getElementById("interstitialAdModal").classList.add("open");
-      startThreeSecondResultCountdown(targetUrl);
+      if (typeof afterActionFn === "function") afterActionFn();
     }
     function getSavedAdUrls() {
       try {
@@ -3977,7 +3973,7 @@ if (!raw && EMBEDDED_AD_CONFIG.igakRules) return { ...DEFAULT_IGAK_RULES, ...EMB
       state.selectedSeunYear = (nowYear >= activeDaeun.startYear && nowYear < activeDaeun.startYear + 10)
         ? nowYear
         : activeDaeun.startYear;
-      state.selectedWolunMonthIdx = 0;
+      state.selectedWolunMonthIdx = new Date().getMonth();
       state.selectedCalDate = null;
       return model;
     }
@@ -7906,6 +7902,8 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
     }
 
     function runPopupAdThen(titleText, onDone) {
+      if (typeof onDone === "function") onDone();
+      return;
       clearAdTimers();
       document.getElementById("igakAdPopupOverlay")?.remove();
 
@@ -8580,7 +8578,7 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
         iljinBranchIdx
       });
 
-      const targetContainer = document.getElementById("dayFortuneModalBody") || modalBody;
+      const targetContainer = document.getElementById("fortuneModalBody") || modalBody;
       targetContainer.insertAdjacentHTML("beforeend", mountHtml);
     }
 
@@ -8608,7 +8606,7 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
         iljinBranchIdx: item.key === "iljin" ? item.branchIdx : state.chart.pillars.day.branchIdx
       });
 
-      const targetContainer = document.getElementById("layerDetailModalBody") || modalBody;
+      const targetContainer = document.getElementById("layerDetailBody") || modalBody;
       targetContainer.insertAdjacentHTML("beforeend", mountHtml);
     }
 
@@ -9055,7 +9053,7 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
 
     function cleanupOutsideAndModalButtons() {
       document.querySelectorAll(".igak-reverse-stack-box").forEach((box) => {
-        if (!box.closest("#dayFortuneModal, #layerDetailModal, #fortuneModal, #calModal")) {
+        if (!box.closest(".modal-dialog")) {
           box.remove();
         }
       });
@@ -9079,7 +9077,7 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
         });
       if (!modal || modal.querySelector(".igak-reverse-stack-box")) return;
 
-      const body = modal.querySelector(".modal-body, [id$='ModalBody']") || modal;
+      const body = modal.querySelector("#layerDetailBody, #fortuneModalBody, .modal-body, [id$='ModalBody']") || modal.querySelector(".modal-dialog") || modal;
       const html = buildReverseStackHtml(state.chart);
       if (html) body.insertAdjacentHTML("beforeend", html);
     }
@@ -9533,6 +9531,8 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
     }
 
     function runRandom3sPopupAd(buttonLabel, afterCloseFn) {
+      if (typeof afterCloseFn === "function") afterCloseFn();
+      return;
       const el = ensurePopupDom();
       currentAdUrl = pickRandomAdminAdUrl();
       syncRandomUrlIntoLegacyDom(currentAdUrl);
