@@ -10344,4 +10344,55 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
 </script>
 <!-- [/무료 상세 풀이 신청·후기 게시판] -->
 
+<!-- 버튼별 집계: 개인정보 없이 버튼 이름만 구글 애널리틱스로 보냅니다 -->
+<script>
+(function () {
+  var LABELS = {
+    btnEnterApp: "입장하기",
+    btnViewMyeongsik: "명식 보기",
+    btnOpenAnimalModal: "지지 전체 통합풀이",
+    btnOpenCompatibilityModal: "궁합 보기",
+    btnOpenChildSelectModal: "자녀 선택하기",
+    btnAskAiFromFortune: "AI에게 물어보기",
+    btnAskAiFromLayer: "운수에서 AI에게 물어보기",
+    btnAskAiFromCompat: "궁합에서 AI에게 물어보기",
+    btnAskAiFromChildRelation: "자녀관계에서 AI에게 물어보기",
+    btnCopyIgakJijiResult: "지지 결과 복사",
+    btnSaveFromInput: "명식 저장(입력)",
+    btnSaveFromChart: "명식 저장(결과)",
+    btnResetForm: "입력 초기화",
+    btnGoHome: "처음으로",
+    igakDetailIntroBtn: "상세 풀이 신청(입장 아래)",
+    igakDetailOpenBtn: "상세 풀이 신청(월운 아래)",
+    igakDetailSubmitBtn: "상세 풀이 신청 제출",
+    igakBoardOpenBtn: "후기 게시판 보기",
+    igakReviewBoardBtn: "후기 게시판 보기",
+    igakReviewSubmitBtn: "후기 제출",
+    igakAdOpenBtn: "광고 배너 열기",
+    igakRandom3sOpenBtn: "랜덤 광고 열기",
+    igakBtn_daeun: "대운풀이",
+    igakBtn_seun: "세운풀이",
+    igakBtn_wolun: "월운풀이"
+  };
+  var TEXT_LABELS = ["대운풀이", "세운풀이", "월운풀이"];
+  function send(label, id) {
+    if (typeof window.gtag !== "function") return;
+    window.gtag("event", "igak_button_click", {
+      button_label: label,
+      button_id: id || ""
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!el) return;
+    if (el.id && LABELS[el.id]) { send(LABELS[el.id], el.id); return; }
+    var text = (el.textContent || "").trim();
+    if (TEXT_LABELS.indexOf(text) !== -1) { send(text, el.id || ""); return; }
+    var href = el.getAttribute && el.getAttribute("href") || "";
+    if (href.indexOf("kmong.com") !== -1) send("워크북 크몽 링크", el.id || "");
+    else if (href.indexOf("youtube.com") !== -1) send("유튜브 링크", el.id || "");
+    else if (href.indexOf("coupang.com") !== -1) send("쿠팡 링크", el.id || "");
+  }, true);
+})();
+</script>
 </body></html>
