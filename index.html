@@ -9695,4 +9695,654 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
     );
   })();
 </script>                                   여기까지
+<!-- [무료 상세 풀이 신청·후기 게시판 - 기존 풀이 로직·출력 미변경] -->
+<style>
+  /* 카카오 상담 버튼 제거 */
+  #introInquiryBtn,#footerInquiryBtn,a[href*="open.kakao.com"]{display:none!important}
+  #igakDetailPanel{margin:14px 0;padding:16px 14px;border-radius:14px;background:var(--bg-card,#17171c);border:1px solid rgba(212,175,55,.5);color:var(--text-main,#f4f4f5);box-sizing:border-box;text-align:center}
+  #igakDetailPanel *,.igak-detail-modal *{box-sizing:border-box}
+  #igakDetailOpenBtn{width:100%;min-height:58px;padding:14px 16px;border-radius:14px;border:1px solid rgba(242,206,107,.8);background:linear-gradient(180deg,#e7c15e,#c3952a);color:#17140b;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .igak-detail-small{font-size:12.5px;line-height:1.6;color:var(--text-sub,#c9c9d1);margin-top:9px;word-break:keep-all}
+  .igak-detail-scope{font-size:13px;line-height:1.65;color:#fde68a;margin-top:8px;word-break:keep-all}
+  .igak-detail-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:flex-start;justify-content:center;padding:14px;background:rgba(0,0,0,.78);overflow-y:auto}
+  .igak-detail-modal.open{display:flex}
+  .igak-detail-dialog{width:100%;max-width:560px;margin:18px 0;padding:20px 18px;border-radius:16px;background:var(--bg-elevated,#1b1b21);border:1px solid rgba(212,175,55,.5);color:var(--text-main,#f4f4f5);box-shadow:0 18px 48px rgba(0,0,0,.55)}
+  .igak-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .igak-detail-title{font-size:20px;font-weight:900;color:var(--gold-bright,#facc15);line-height:1.35}
+  .igak-detail-close{min-height:38px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--text-main,#f4f4f5);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .igak-detail-desc{font-size:13.5px;line-height:1.65;color:var(--text-sub,#c9c9d1);margin:6px 0 14px;word-break:keep-all}
+  .igak-detail-field{margin-bottom:13px}
+  .igak-detail-field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px;color:#fde68a}
+  .igak-detail-field input[type="text"],.igak-detail-field input[type="tel"],.igak-detail-field input[type="email"],.igak-detail-field select,.igak-detail-field textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:var(--text-main,#f4f4f5);font-size:16px}
+  .igak-detail-field select option{color:#111}
+  .igak-detail-field textarea{min-height:92px;resize:vertical;line-height:1.55}
+  .igak-detail-check{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.14);margin-bottom:9px;font-size:13.5px;line-height:1.6;cursor:pointer;word-break:keep-all}
+  .igak-detail-check input{width:20px;height:20px;margin-top:1px;flex:0 0 auto}
+  #igakDetailSubmitBtn,#igakReviewSubmitBtn{width:100%;min-height:54px;margin-top:8px;padding:13px 16px;border-radius:13px;border:1px solid rgba(242,206,107,.8);background:linear-gradient(180deg,#e7c15e,#c3952a);color:#17140b;font-size:17px;font-weight:900;cursor:pointer}
+  #igakDetailSubmitBtn:disabled,#igakReviewSubmitBtn:disabled{opacity:.42;cursor:not-allowed}
+  .igak-detail-status{font-size:13px;line-height:1.6;color:#7dd3fc;margin-top:10px;min-height:20px;word-break:keep-all}
+  .igak-detail-preview{margin-top:14px;padding:13px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(212,175,55,.32);font-size:13px;line-height:1.7;word-break:keep-all}
+  .igak-detail-preview h3{margin:0 0 8px;font-size:15px;color:var(--gold-bright,#facc15)}
+  .igak-detail-preview pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.55;background:rgba(0,0,0,.35);border-radius:9px;padding:10px;max-height:300px;overflow:auto}
+  .igak-detail-btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .igak-detail-small-btn{min-height:44px;padding:9px 14px;border-radius:11px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.12);color:var(--text-main,#f4f4f5);font-size:14px;font-weight:800;cursor:pointer}
+  .igak-detail-stars{display:flex;gap:4px;font-size:34px;line-height:1}
+  .igak-detail-stars button{background:none;border:none;color:#57534e;font-size:34px;cursor:pointer;padding:2px 3px}
+  .igak-detail-stars button.on{color:#facc15}
+  #introScreen{overflow-y:auto;align-items:flex-start}
+  #igakDetailIntroBtn{width:100%;min-height:54px;margin-top:10px;padding:13px 16px;border-radius:14px;border:1px solid rgba(242,206,107,.8);background:rgba(212,175,55,.14);color:var(--gold-bright,#facc15);font-size:17px;font-weight:900;cursor:pointer}
+  .igak-detail-intro-note{font-size:12.5px;line-height:1.6;color:var(--text-sub,#c9c9d1);margin-top:7px;word-break:keep-all}
+  #igakDetailPendingNotice{display:none;margin:0 0 12px;padding:13px 14px;border-radius:13px;background:rgba(212,175,55,.13);border:1px solid rgba(212,175,55,.55);color:var(--text-main,#f4f4f5);font-size:14px;line-height:1.65;word-break:keep-all}
+  #igakDetailPendingNotice.show{display:block}
+  #igakReviewBoard{margin:14px 0;text-align:left;padding:16px 14px;border-radius:14px;background:var(--bg-card,#17171c);border:1px solid rgba(255,255,255,.16);color:var(--text-main,#f4f4f5);box-sizing:border-box}
+  .igak-board-title{font-size:17px;font-weight:900;color:var(--gold-bright,#facc15);margin-bottom:4px}
+  .igak-board-note{font-size:12.5px;line-height:1.6;color:var(--text-sub,#c9c9d1);margin-bottom:12px;word-break:keep-all}
+  .igak-board-item{padding:12px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);margin-bottom:9px}
+  .igak-board-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--text-sub,#c9c9d1);margin-bottom:6px}
+  .igak-board-stars{color:#facc15;font-size:16px;letter-spacing:1px}
+  .igak-board-text{font-size:14.5px;line-height:1.65;word-break:keep-all;white-space:pre-wrap}
+  .igak-board-empty{font-size:13.5px;line-height:1.65;color:var(--text-sub,#c9c9d1);padding:14px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;text-align:center}
+  #igakBoardBtnInput{width:100%;margin-top:10px;min-height:44px;padding:9px 14px;border-radius:12px;border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.08);color:var(--gold-bright,#facc15);font-size:14px;font-weight:800;cursor:pointer}
+</style>
+<section id="igakDetailPanel" aria-label="무료 상세 풀이 신청 패널">
+  <button type="button" id="igakDetailOpenBtn">무료 상세 풀이 신청하기</button>
+  <div class="igak-detail-scope">A4 3~5장 분량 · 전체 흐름 · 분야 풀이 · 올해/내년 시기 · 행동 방침 · 한 줄 판정</div>
+  <div class="igak-detail-small">선착순 5명 무료 테스트입니다. 풀이를 받으신 뒤 솔직한 후기를 남겨 주세요. <span id="igakDetailRemain"></span></div>
+  <div class="igak-detail-btn-row" style="justify-content:center">
+    <button type="button" class="igak-detail-small-btn" id="igakBoardOpenBtn">후기 게시판 보기</button>
+  </div>
+</section>
+<div id="igakDetailIntroWrap">
+  <button type="button" id="igakDetailIntroBtn">무료 상세 풀이 신청하기</button>
+  <div class="igak-detail-intro-note">선착순 5명 무료 테스트 · 생년월일을 입력하고 명식을 본 뒤 신청 창이 열립니다</div>
+</div>
+<section id="igakReviewBoard" aria-label="상세 풀이 후기 게시판">
+  <div class="igak-board-title">상세 풀이 후기 게시판</div>
+  <div class="igak-board-note">누구나 읽을 수 있습니다. 후기 쓰기는 신청자에게 보낸 후기 링크로 들어왔을 때만 열리고, 라마 확인 후 게시판에 공개됩니다. 이름은 일부만 가려서 보여드립니다.</div>
+  <div id="igakBoardList"></div>
+</section>
+<div class="igak-detail-modal" id="igakDetailModal" role="dialog" aria-modal="true" aria-labelledby="igakDetailModalTitle">
+  <div class="igak-detail-dialog">
+    <div class="igak-detail-head">
+      <div class="igak-detail-title" id="igakDetailModalTitle">무료 상세 풀이 신청</div>
+      <button type="button" class="igak-detail-close" data-close-detail>닫기</button>
+    </div>
+    <p class="igak-detail-desc">선착순 5명 무료 테스트입니다. A4 3~5장 분량으로 전체 흐름, 분야 풀이, 올해/내년 시기, 행동 방침, 한 줄 판정을 담아 보내드립니다. 지금 보신 명식·대운·세운 정보가 신청 내용과 함께 자동으로 저장됩니다. <strong>풀이와 후기 링크를 메일로 보내드리니, 신청은 메일 주소만 받습니다.</strong></p>
+    <div id="igakDetailFormWrap">
+      <div class="igak-detail-field">
+        <label for="igakDetailName">이름</label>
+        <input type="text" id="igakDetailName" placeholder="이름을 입력해 주세요" autocomplete="name">
+      </div>
+      <div class="igak-detail-field">
+        <label for="igakDetailContact">이메일 주소</label>
+        <input type="email" id="igakDetailContact" placeholder="example@naver.com" autocomplete="email" inputmode="email">
+      </div>
+      <div class="igak-detail-field">
+        <label for="igakDetailField">궁금한 분야</label>
+        <select id="igakDetailField">
+          <option value="전체 운세">전체 운세</option>
+          <option value="직업">직업</option>
+          <option value="재물">재물</option>
+          <option value="연애">연애</option>
+          <option value="건강">건강</option>
+        </select>
+      </div>
+      <div class="igak-detail-field">
+        <label for="igakDetailQuestion">질문</label>
+        <textarea id="igakDetailQuestion" placeholder="궁금한 점을 적어 주세요. 비워 두면 전체 운세로 신청됩니다."></textarea>
+      </div>
+      <label class="igak-detail-check">
+        <input type="checkbox" id="igakDetailReviewPromise">
+        <span>풀이를 받은 뒤 솔직한 후기를 남기겠습니다.</span>
+      </label>
+      <label class="igak-detail-check">
+        <input type="checkbox" id="igakDetailPrivacy">
+        <span>개인정보 수집에 동의합니다. 상세 풀이 작성과 메일 전송을 위해 이름·이메일 주소·생년월일시·질문을 수집하며, 목적을 달성한 뒤에는 파기합니다. 동의하지 않으면 신청할 수 없습니다.</span>
+      </label>
+      <button type="button" id="igakDetailSubmitBtn" disabled>신청하기</button>
+      <div class="igak-detail-status" id="igakDetailStatus" aria-live="polite">이름과 이메일 주소를 적고, 두 체크를 모두 해야 신청할 수 있습니다.</div>
+    </div>
+    <div id="igakDetailSuccess" hidden>
+      <div class="igak-detail-preview" id="igakDetailPreview"></div>
+      <div class="igak-detail-btn-row">
+        <button type="button" class="igak-detail-small-btn" data-close-detail>닫기</button>
+      </div>
+      <div class="igak-detail-status" id="igakDetailSuccessStatus"></div>
+    </div>
+  </div>
+</div>
+<div class="igak-detail-modal" id="igakReviewModal" role="dialog" aria-modal="true" aria-labelledby="igakReviewModalTitle">
+  <div class="igak-detail-dialog">
+    <div class="igak-detail-head">
+      <div class="igak-detail-title" id="igakReviewModalTitle">상세 풀이 후기 남기기</div>
+      <button type="button" class="igak-detail-close" data-close-review>닫기</button>
+    </div>
+    <p class="igak-detail-desc">신청자에게 보낸 후기 링크로 들어오신 분만 쓸 수 있습니다. 별점과 후기를 남기면 신청 기록과 함께 저장되고, 라마 확인 후 게시판에 공개됩니다. 링크가 들어간 글은 남길 수 없습니다.</p>
+    <div class="igak-detail-field">
+      <label for="igakReviewId">신청 번호</label>
+      <input type="text" id="igakReviewId" readonly placeholder="후기 링크의 신청 번호">
+    </div>
+    <div class="igak-detail-field">
+      <label>별점</label>
+      <div class="igak-detail-stars" id="igakReviewStars">
+        <button type="button" data-star="1" aria-label="별점 1점">★</button>
+        <button type="button" data-star="2" aria-label="별점 2점">★</button>
+        <button type="button" data-star="3" aria-label="별점 3점">★</button>
+        <button type="button" data-star="4" aria-label="별점 4점">★</button>
+        <button type="button" data-star="5" aria-label="별점 5점">★</button>
+      </div>
+    </div>
+    <div class="igak-detail-field">
+      <label for="igakReviewText">후기</label>
+      <textarea id="igakReviewText" placeholder="풀이에서 가장 와닿은 점이나 아쉬운 점을 솔직하게 적어 주세요."></textarea>
+    </div>
+    <button type="button" id="igakReviewSubmitBtn" disabled>후기 남기기</button>
+    <div class="igak-detail-status" id="igakReviewStatus" aria-live="polite">신청 번호와 별점, 후기를 모두 적어 주세요.</div>
+    <div id="igakReviewSuccess" hidden>
+      <div class="igak-detail-preview" id="igakReviewPreview"></div>
+      <div class="igak-detail-btn-row">
+        <button type="button" class="igak-detail-small-btn" id="igakReviewBoardBtn">후기 게시판 보기</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="igak-detail-modal" id="igakBoardModal" role="dialog" aria-modal="true" aria-labelledby="igakBoardModalTitle">
+  <div class="igak-detail-dialog">
+    <div class="igak-detail-head">
+      <div class="igak-detail-title" id="igakBoardModalTitle">상세 풀이 후기 게시판</div>
+      <button type="button" class="igak-detail-close" data-close-board>닫기</button>
+    </div>
+    <p class="igak-detail-desc">누구나 읽을 수 있습니다. 후기 쓰기는 신청자에게 보낸 후기 링크로 들어왔을 때만 열립니다.</p>
+    <div id="igakBoardModalList"></div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  /* 이각 계정 구글 표(Apps Script 웹앱)에 신청을 저장하고 메일 알림을 보냅니다. */
+  var CONFIG = {
+    GOOGLE_SHEET_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbwbH6sGSxsIysQDlc-F0QdNcteoeEdOR_MQi71ksZ5DX9q5W956YmqFZbHVJwqzjLna/exec",
+    LIMIT: 5
+  };
+  var serverState = { count: null, closed: false, reviews: [] };
+  var panel = document.getElementById("igakDetailPanel");
+  var modal = document.getElementById("igakDetailModal");
+  var reviewModal = document.getElementById("igakReviewModal");
+  if (!panel || !modal || !reviewModal) return;
+  var lastApplication = null;
+  var reviewRating = 0;
+  var reviewAccessId = ""; /* 후기 링크(?review=신청번호)로 들어왔을 때만 채워집니다 */
+  var pendingDetailApplication = false;
+  var chartViewedByUser = false; /* 기본 명식이 있어도 사용자가 직접 명식을 본 뒤에만 신청 창을 바로 엽니다 */
+  var boardModal = document.getElementById("igakBoardModal");
+
+  function $(id) { return document.getElementById(id); }
+  function cleanText(t) { return String(t || "").replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim(); }
+  function esc(t) {
+    return String(t || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function chartReady() { return typeof state !== "undefined" && state && state.chart; }
+  function inputChangedFromChart() {
+    if (!chartReady()) return false;
+    var inp = $("inpDate");
+    if (!inp || !inp.value) return false;
+    var a = inp.value.replace(/\D/g, "");
+    var b = String(state.chart.rawDate || "").replace(/\D/g, "");
+    return a && b && a !== b;
+  }
+  function applyClosedState() {
+    var remain = $("igakDetailRemain");
+    if (serverState.closed) {
+      if (remain) remain.textContent = "선착순 5명 신청이 마감됐습니다.";
+      ["igakDetailOpenBtn", "igakDetailIntroBtn"].forEach(function (id) {
+        var b = $(id);
+        if (b) { b.textContent = "무료 상세 풀이 신청 마감 (선착순 5명)"; b.disabled = true; b.style.opacity = ".55"; b.style.cursor = "not-allowed"; }
+      });
+    } else if (remain && serverState.count !== null) {
+      remain.textContent = "지금까지 " + serverState.count + "명 신청했습니다.";
+    }
+  }
+  function fetchStatus() {
+    if (!CONFIG.GOOGLE_SHEET_WEBAPP_URL || CONFIG.GOOGLE_SHEET_WEBAPP_URL.indexOf("__") === 0) return;
+    fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL + "?action=status")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.ok) return;
+        serverState.count = data.count;
+        serverState.closed = !!data.closed;
+        serverState.reviews = Array.isArray(data.reviews) ? data.reviews : [];
+        applyClosedState();
+        renderBoard();
+      })
+      .catch(function () {});
+  }
+  function postToServer(payload) {
+    return fetch(CONFIG.GOOGLE_SHEET_WEBAPP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function maskName(name) {
+    var n = String(name || "").trim();
+    if (!n) return "익명";
+    if (n.length === 1) return "*";
+    if (n.length === 2) return n.charAt(0) + "*";
+    return n.charAt(0) + "*".repeat(Math.min(n.length - 2, 3)) + n.charAt(n.length - 1);
+  }
+  function starText(rating) {
+    var r = Math.max(0, Math.min(5, Number(rating) || 0));
+    return "★".repeat(r) + "☆".repeat(5 - r);
+  }
+  function approvedReviews() { return serverState.reviews || []; }
+  function boardHtml() {
+    var list = approvedReviews();
+    if (!list.length) {
+      return '<div class="igak-board-empty">아직 공개된 후기가 없습니다. 첫 후기를 기다리고 있습니다.</div>';
+    }
+    return list.map(function (r) {
+      var date = String(r.reviewedAt || "").slice(0, 10);
+      return '<article class="igak-board-item">' +
+        '<div class="igak-board-meta"><span class="igak-board-stars">' + starText(r.rating) + '</span>' +
+        '<strong>' + esc(r.name || "익명") + '</strong>' +
+        (r.field ? '<span>' + esc(r.field) + '</span>' : '') +
+        (date ? '<span>' + esc(date) + '</span>' : '') + '</div>' +
+        '<div class="igak-board-text">' + esc(r.text) + '</div></article>';
+    }).join("");
+  }
+  function renderBoard() {
+    var a = $("igakBoardList"), b = $("igakBoardModalList");
+    var html = boardHtml();
+    if (a) a.innerHTML = html;
+    if (b) b.innerHTML = html;
+  }
+  function openBoard() { renderBoard(); if (boardModal) boardModal.classList.add("open"); }
+  function closeBoard() { if (boardModal) boardModal.classList.remove("open"); }
+
+  function pillarInfo(key) {
+    var c = state.chart;
+    var p = c.pillars[key];
+    if (!p || p.unknown) return { label: key, unknown: true, text: "?" };
+    var jjg = [];
+    try {
+      jjg = getJijangganWithSipSung(c.pillars.day.stemIdx, p.branchIdx).map(function (j) {
+        return j.ko + "(" + j.ch + ")·" + j.sip;
+      });
+    } catch (e) {}
+    return {
+      label: p.label || key,
+      stem: STEMS[p.stemIdx].ko + "(" + STEMS[p.stemIdx].ch + ")",
+      branch: BRANCHES[p.branchIdx].ko + "(" + BRANCHES[p.branchIdx].ch + ")",
+      text: STEMS[p.stemIdx].ko + BRANCHES[p.branchIdx].ko,
+      jijanggan: jjg.join(" → ")
+    };
+  }
+  function layerSummary(layer) {
+    if (!layer) return null;
+    return {
+      name: layer.name,
+      sub: layer.sub,
+      ganji: (layer.st ? layer.st.ko : "") + (layer.br ? layer.br.ko : ""),
+      flowVerdict: layer.detail ? layer.detail.flowVerdict : "",
+      process: layer.detail ? layer.detail.processCompact : "",
+      detail: cleanText(layer.detail ? layer.detail.outcomeDetail : ""),
+      good: cleanText(layer.goodText),
+      caution: cleanText(layer.cautionText)
+    };
+  }
+  function analysisForYear(year) {
+    var now = new Date();
+    var prevSeun = state.selectedSeunYear;
+    var prevWolun = state.selectedWolunMonthIdx;
+    try {
+      state.selectedSeunYear = year;
+      state.selectedWolunMonthIdx = now.getMonth();
+      var dayGZ = (typeof getDayGanZhi === "function")
+        ? getDayGanZhi(now.getFullYear(), now.getMonth() + 1, now.getDate(), 12, 0, false, false)
+        : { stemIdx: state.chart.pillars.day.stemIdx, branchIdx: state.chart.pillars.day.branchIdx };
+      return buildLuckLayersAnalysis(now.getFullYear(), now.getMonth() + 1, now.getDate(), dayGZ, state.selectedWolunMonthIdx);
+    } finally {
+      state.selectedSeunYear = prevSeun;
+      state.selectedWolunMonthIdx = prevWolun;
+    }
+  }
+  function layerOf(analysis, key) {
+    return (analysis.layers || []).find(function (l) { return l.key === key; }) || null;
+  }
+  function collectChartData() {
+    var c = state.chart;
+    var now = new Date();
+    var thisYear = analysisForYear(now.getFullYear());
+    var nextYear = analysisForYear(now.getFullYear() + 1);
+    var pillars = {
+      year: pillarInfo("year"), month: pillarInfo("month"),
+      day: pillarInfo("day"), hour: pillarInfo("hour")
+    };
+    return {
+      chartName: c.name || "",
+      birthInput: c.rawDate || "",
+      calendarType: c.calType === "lunar" ? "음력" : "양력",
+      isLeap: !!c.isLeap,
+      birthTime: c.isTimeUnknown ? "시간 모름" : (String(c.hour).padStart(2, "0") + ":" + String(c.min).padStart(2, "0")),
+      gender: c.gender === "M" ? "남성" : "여성",
+      married: c.isMarried ? "기혼" : "미혼",
+      age: c.age,
+      solar: c.solar ? c.solar.year + "-" + String(c.solar.month).padStart(2, "0") + "-" + String(c.solar.day).padStart(2, "0") : "",
+      lunar: c.lunar ? c.lunar.year + "-" + String(c.lunar.month).padStart(2, "0") + "-" + String(c.lunar.day).padStart(2, "0") : "",
+      pillars: pillars,
+      pillarText: [pillars.year.text, pillars.month.text, pillars.day.text, pillars.hour.text].join(" · "),
+      activePillar: thisYear.activePillar ? thisYear.activePillar.name : "",
+      pastPillars: (thisYear.pastPillars || []).map(function (p) { return p.name; }).join(" → "),
+      daeun: layerSummary(layerOf(thisYear, "daeun")),
+      seunThisYear: layerSummary(layerOf(thisYear, "seun")),
+      seunNextYear: layerSummary(layerOf(nextYear, "seun")),
+      wolunThisMonth: layerSummary(layerOf(thisYear, "wolun"))
+    };
+  }
+  function makeApplicationId() {
+    var d = new Date();
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    var rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    return "IGAK-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" +
+      pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + "-" + rand;
+  }
+  function reviewLinkFor(id) {
+    var base = window.location.href.split("#")[0].split("?")[0];
+    return base + "?review=" + encodeURIComponent(id);
+  }
+
+  function validateForm() {
+    var name = $("igakDetailName").value.trim();
+    var contact = $("igakDetailContact").value.trim();
+    var bothChecked = $("igakDetailReviewPromise").checked && $("igakDetailPrivacy").checked;
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
+    var ok = name.length >= 1 && emailOk && bothChecked;
+    $("igakDetailSubmitBtn").disabled = !ok;
+    if (!ok) {
+      $("igakDetailStatus").textContent = !bothChecked
+        ? "후기 약속과 개인정보 동의, 두 체크를 모두 해야 신청할 수 있습니다."
+        : (contact && !emailOk
+            ? "이메일 주소 형식이 아닙니다. 풀이와 후기 링크를 메일로 보내드리니 메일 주소만 받습니다."
+            : "이름과 이메일 주소를 적어 주세요. 신청은 메일 주소만 받습니다.");
+    } else {
+      $("igakDetailStatus").textContent = "신청할 수 있습니다. 지금 명식 정보가 함께 저장됩니다.";
+    }
+    return ok;
+  }
+  ["igakDetailName", "igakDetailContact", "igakDetailField", "igakDetailQuestion",
+   "igakDetailReviewPromise", "igakDetailPrivacy"].forEach(function (id) {
+    var el = $(id);
+    if (el) { el.addEventListener("input", validateForm); el.addEventListener("change", validateForm); }
+  });
+
+  function openModal() {
+    if (serverState.closed) { alert("선착순 5명 무료 상세 풀이 신청이 마감됐습니다."); return; }
+    if (!chartReady()) {
+      var inp = $("inpDate");
+      if (inp) inp.scrollIntoView({ behavior: "smooth", block: "center" });
+      alert("먼저 생년월일을 입력하고 ‘명식 보기’를 눌러 주세요.");
+      return;
+    }
+    if (inputChangedFromChart()) {
+      alert("입력한 생년월일이 지금 명식과 다릅니다. ‘명식 보기’를 다시 누른 뒤 신청해 주세요.");
+      return;
+    }
+    pendingDetailApplication = false;
+    var notice = $("igakDetailPendingNotice");
+    if (notice) notice.classList.remove("show");
+    modal.classList.add("open");
+    validateForm();
+  }
+  function closeModal() { modal.classList.remove("open"); }
+  function openReview(id) {
+    if (!id || id !== reviewAccessId) {
+      alert("후기는 신청자에게 보낸 후기 링크로 들어왔을 때만 남길 수 있습니다. 게시판은 누구나 읽을 수 있습니다.");
+      return;
+    }
+    $("igakReviewId").value = id;
+    reviewModal.classList.add("open");
+    validateReview();
+  }
+  function closeReview() { reviewModal.classList.remove("open"); }
+
+  $("igakDetailOpenBtn").addEventListener("click", openModal);
+  modal.querySelectorAll("[data-close-detail]").forEach(function (b) { b.addEventListener("click", closeModal); });
+  reviewModal.querySelector("[data-close-review]").addEventListener("click", closeReview);
+  if (boardModal) boardModal.querySelector("[data-close-board]").addEventListener("click", closeBoard);
+  var boardOpenBtn = $("igakBoardOpenBtn");
+  if (boardOpenBtn) boardOpenBtn.addEventListener("click", openBoard);
+  [modal, reviewModal, boardModal].forEach(function (m) {
+    if (!m) return;
+    m.addEventListener("click", function (e) { if (e.target === m) m.classList.remove("open"); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeModal(); closeReview(); closeBoard(); }
+  });
+
+  $("igakDetailSubmitBtn").addEventListener("click", function () {
+    if (!validateForm()) return;
+    if (!chartReady() || inputChangedFromChart()) { openModal(); return; }
+    var question = $("igakDetailQuestion").value.trim();
+    var field = question ? $("igakDetailField").value : "전체 운세";
+    var chart = collectChartData();
+    var record = {
+      applicationId: makeApplicationId(),
+      appliedAt: new Date().toISOString(),
+      status: "신청완료",
+      name: $("igakDetailName").value.trim(),
+      contact: $("igakDetailContact").value.trim(),
+      field: field,
+      question: question || "(질문 없음 - 전체 운세로 처리)",
+      reviewPromise: true,
+      privacyConsent: true,
+      readingScope: "A4 3~5장 · 전체 흐름 · 분야 풀이 · 올해/내년 시기 · 행동 방침 · 한 줄 판정",
+      chart: chart,
+      review: null
+    };
+    record.reviewLink = reviewLinkFor(record.applicationId);
+    record.sheetRow = {
+      "신청번호": record.applicationId, "신청시각": record.appliedAt, "상태": record.status,
+      "이름": record.name, "이메일주소": record.contact, "분야": record.field, "질문": record.question,
+      "후기약속": "예", "개인정보동의": "예",
+      "생년월일입력": chart.birthInput, "양음력": chart.calendarType, "출생시각": chart.birthTime,
+      "성별": chart.gender, "결혼유무": chart.married, "원국": chart.pillarText,
+      "주도궁성": chart.activePillar, "지나간주": chart.pastPillars,
+      "대운": chart.daeun ? chart.daeun.sub + " " + chart.daeun.ganji : "",
+      "세운올해": chart.seunThisYear ? chart.seunThisYear.sub + " " + chart.seunThisYear.ganji : "",
+      "세운내년": chart.seunNextYear ? chart.seunNextYear.sub + " " + chart.seunNextYear.ganji : "",
+      "월운이번달": chart.wolunThisMonth ? chart.wolunThisMonth.sub + " " + chart.wolunThisMonth.ganji : "",
+      "명식상세JSON": JSON.stringify(chart),
+      "후기별점": "", "후기글": "", "후기시각": "", "후기상태": "", "게시판공개이름": maskName(record.name)
+    };
+    record.mailNotification = {
+      to: CONFIG.NOTIFY_EMAIL_LABEL,
+      subject: "[이각만세력] 무료 상세 풀이 신청 - " + record.name + " / " + record.field,
+      body: [
+        "신청번호: " + record.applicationId,
+        "이름/이메일: " + record.name + " / " + record.contact,
+        "분야: " + record.field,
+        "질문: " + record.question,
+        "명식: " + chart.birthInput + " " + chart.birthTime + " " + chart.gender + " " + chart.married + " (" + chart.pillarText + ")",
+        "주도궁성: " + chart.activePillar + (chart.pastPillars ? " · 지나간 주: " + chart.pastPillars : ""),
+        "대운/세운: " + (chart.daeun ? chart.daeun.sub + " " + chart.daeun.ganji : "") + " / " +
+          (chart.seunThisYear ? chart.seunThisYear.sub + " " + chart.seunThisYear.ganji : ""),
+        "구글 표에서 전체 기록을 확인하세요."
+      ].join("\n")
+    };
+    var submitBtn = $("igakDetailSubmitBtn");
+    submitBtn.disabled = true;
+    $("igakDetailStatus").textContent = "신청을 보내고 있습니다. 잠시만 기다려 주세요.";
+    postToServer({
+      action: "apply", applicationId: record.applicationId, appliedAt: record.appliedAt,
+      name: record.name, email: record.contact, sheetRow: record.sheetRow,
+      mailNotification: record.mailNotification
+    }).then(function (data) {
+      if (data && data.ok) {
+        lastApplication = record;
+        if (typeof data.count === "number") serverState.count = data.count;
+        serverState.closed = !!data.closed;
+        applyClosedState();
+        $("igakDetailFormWrap").hidden = true;
+        $("igakDetailSuccess").hidden = false;
+        $("igakDetailPreview").innerHTML =
+          "<h3>신청이 접수됐습니다</h3>" +
+          "<div>신청번호: <strong>" + esc(record.applicationId) + "</strong></div>" +
+          "<div>" + esc(record.name) + " · " + esc(record.field) + " · " + esc(record.question) + "</div>" +
+          "<div style='margin-top:8px'>상세 풀이와 후기 링크를 <strong>" + esc(record.contact) + "</strong> 메일로 보내드립니다. 메일함을 확인해 주세요.</div>";
+        $("igakDetailSuccessStatus").textContent = "풀이를 받은 뒤 메일로 보낸 후기 링크로 들어와 별점과 후기를 남겨 주세요.";
+      } else if (data && data.error === "closed") {
+        serverState.closed = true; applyClosedState(); closeModal();
+        alert("선착순 5명 무료 상세 풀이 신청이 마감됐습니다.");
+      } else {
+        submitBtn.disabled = false;
+        $("igakDetailStatus").textContent = "신청 전송에 실패했습니다. 이메일 주소를 확인하고 다시 시도해 주세요.";
+      }
+    }).catch(function () {
+      submitBtn.disabled = false;
+      $("igakDetailStatus").textContent = "신청 전송에 실패했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+    });
+  });
+
+  function containsLink(text) {
+    return /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|kr|io|me|link|site|shop|store|blog|cafe)\b|bit\.ly|t\.me|open\.kakao)/i.test(text || "");
+  }
+  function validateReview() {
+    var id = $("igakReviewId").value.trim();
+    var text = $("igakReviewText").value.trim();
+    var ok = id && id === reviewAccessId && reviewRating >= 1 && text.length >= 5 && !containsLink(text);
+    $("igakReviewSubmitBtn").disabled = !ok;
+    if (!ok) {
+      if (containsLink(text)) $("igakReviewStatus").textContent = "링크가 들어간 후기는 남길 수 없습니다. 링크를 지워 주세요.";
+      else $("igakReviewStatus").textContent = "별점을 고르고 후기를 다섯 글자 이상 적어 주세요.";
+    } else {
+      $("igakReviewStatus").textContent = "남길 수 있습니다. 라마 확인 후 게시판에 공개됩니다.";
+    }
+    return ok;
+  }
+  $("igakReviewStars").querySelectorAll("[data-star]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      reviewRating = Number(btn.dataset.star);
+      $("igakReviewStars").querySelectorAll("[data-star]").forEach(function (b) {
+        b.classList.toggle("on", Number(b.dataset.star) <= reviewRating);
+      });
+      validateReview();
+    });
+  });
+  ["igakReviewId", "igakReviewText"].forEach(function (id) {
+    $(id).addEventListener("input", validateReview);
+  });
+  $("igakReviewSubmitBtn").addEventListener("click", function () {
+    if (!validateReview()) return;
+    var id = $("igakReviewId").value.trim();
+    var lastSubmitAt = 0;
+    try { lastSubmitAt = Number(localStorage.getItem("igak_detail_review_last_submit_at") || 0); } catch (e) {}
+    if (Date.now() - lastSubmitAt < 60000) {
+      $("igakReviewStatus").textContent = "짧은 시간에 반복해서 남길 수 없습니다. 1분 뒤에 다시 시도해 주세요.";
+      return;
+    }
+    var btn = $("igakReviewSubmitBtn");
+    btn.disabled = true;
+    $("igakReviewStatus").textContent = "후기를 보내고 있습니다.";
+    postToServer({ action: "review", applicationId: id, rating: reviewRating,
+                   text: $("igakReviewText").value.trim() })
+      .then(function (data) {
+        if (data && data.ok) {
+          try { localStorage.setItem("igak_detail_review_last_submit_at", String(Date.now())); } catch (e) {}
+          $("igakReviewSuccess").hidden = false;
+          $("igakReviewPreview").innerHTML =
+            "<h3>후기가 접수됐습니다. 라마 확인 후 게시판에 공개됩니다</h3>" +
+            "<div>별점 " + reviewRating + "점 · " + esc($("igakReviewText").value.trim()) + "</div>";
+          $("igakReviewStatus").textContent = "후기를 남겨 주셔서 감사합니다. 확인 전이라 게시판에는 아직 보이지 않습니다.";
+        } else {
+          btn.disabled = false;
+          var msg = "후기 전송에 실패했습니다. 다시 시도해 주세요.";
+          if (data && data.error === "already_reviewed") msg = "이미 후기를 남기셨습니다. 후기는 신청 한 건에 한 번만 남길 수 있습니다.";
+          else if (data && data.error === "not_found") msg = "신청 기록을 확인할 수 없어 후기를 남길 수 없습니다. 메일로 받은 후기 링크를 다시 확인해 주세요.";
+          else if (data && data.error === "link_blocked") msg = "링크가 들어간 후기는 남길 수 없습니다. 링크를 지워 주세요.";
+          $("igakReviewStatus").textContent = msg;
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        $("igakReviewStatus").textContent = "후기 전송에 실패했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+      });
+  });
+
+  var reviewBoardBtn = $("igakReviewBoardBtn");
+  if (reviewBoardBtn) reviewBoardBtn.addEventListener("click", function () { closeReview(); openBoard(); });
+
+  function startDetailApplicationFromIntro() {
+    if (chartViewedByUser && chartReady() && !inputChangedFromChart()) {
+      var enterBtn0 = $("btnEnterApp");
+      if (enterBtn0) enterBtn0.click();
+      openModal();
+      return;
+    }
+    pendingDetailApplication = true;
+    var enterBtn = $("btnEnterApp");
+    if (enterBtn) enterBtn.click();
+    var notice = $("igakDetailPendingNotice");
+    if (notice) {
+      notice.classList.add("show");
+      notice.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    var dateInp = $("inpDate");
+    if (dateInp) setTimeout(function () { try { dateInp.focus(); } catch (e) {} }, 350);
+  }
+  var introApplyBtn = $("igakDetailIntroBtn");
+  if (introApplyBtn) introApplyBtn.addEventListener("click", startDetailApplicationFromIntro);
+  var viewBtnHook = $("btnViewMyeongsik");
+  if (viewBtnHook) viewBtnHook.addEventListener("click", function () {
+    chartViewedByUser = true;
+    if (!pendingDetailApplication) return;
+    setTimeout(function () {
+      if (pendingDetailApplication && chartReady() && !inputChangedFromChart()) openModal();
+    }, 500);
+  });
+
+  function removeKakaoButtons() {
+    document.querySelectorAll('#introInquiryBtn,#footerInquiryBtn,a[href*="open.kakao.com"]').forEach(function (el) {
+      el.remove();
+    });
+  }
+  function placePanel() {
+    removeKakaoButtons();
+    var page = $("pageMyeongsik");
+    var wolunStrip = $("wolunStrip");
+    var wolunSection = wolunStrip ? wolunStrip.closest(".luck-section") : null;
+    if (wolunSection && wolunSection.parentNode) wolunSection.insertAdjacentElement("afterend", panel);
+    else if (page) page.appendChild(panel);
+    var board = $("igakReviewBoard");
+    var introWrap = $("igakDetailIntroWrap");
+    var enterBtn = $("btnEnterApp");
+    if (introWrap && enterBtn && enterBtn.parentNode) enterBtn.insertAdjacentElement("afterend", introWrap);
+    if (board && introWrap && introWrap.parentNode) introWrap.insertAdjacentElement("afterend", board);
+    else if (board && enterBtn && enterBtn.parentNode) enterBtn.insertAdjacentElement("afterend", board);
+    var inputPage = $("pageInputOpt");
+    if (inputPage && !$("igakDetailPendingNotice")) {
+      var notice = document.createElement("div");
+      notice.id = "igakDetailPendingNotice";
+      notice.innerHTML = "<strong>무료 상세 풀이 신청</strong><br>생년월일을 입력하고 ‘명식 보기’를 누르면 신청 창이 열립니다. 명식 정보는 신청 내용과 함께 자동으로 저장됩니다.";
+      inputPage.insertBefore(notice, inputPage.firstChild);
+    }
+    renderBoard();
+    fetchStatus();
+    var reviewId = "";
+    try {
+      reviewId = new URLSearchParams(window.location.search).get("review") || "";
+      if (!reviewId && window.location.hash.indexOf("review=") >= 0) {
+        reviewId = decodeURIComponent(window.location.hash.split("review=")[1].split("&")[0] || "");
+      }
+    } catch (e) {}
+    if (reviewId) { reviewAccessId = reviewId; openReview(reviewId); }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", placePanel);
+  else placePanel();
+})();
+</script>
+<!-- [/무료 상세 풀이 신청·후기 게시판] -->
+
 </body></html>
