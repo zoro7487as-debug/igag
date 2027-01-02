@@ -10577,13 +10577,46 @@ function analysisFor(year){
  }finally{state.selectedSeunYear=prevS;state.selectedWolunMonthIdx=prevW}
 }
 function sectionText(keyword){
+ try{
+  if(typeof extractFourPillarsFromChartDom==="function"&&typeof buildFinalResultSections==="function"){
+   var pillars=extractFourPillarsFromChartDom();
+   if(pillars){
+    var res=buildFinalResultSections(pillars);
+    if(res&&res.sections){
+     for(var i=0;i<res.sections.length;i++){
+      if(res.sections[i].title.indexOf(keyword)>=0) return sentences(res.sections[i].paragraph,3);
+     }
+    }
+   }
+  }
+ }catch(e){}
  var cards=document.querySelectorAll("#animalAnalysisList .igak-jiji-result-card");
- for(var i=0;i<cards.length;i++){
-  var head=cards[i].querySelector(".igak-jiji-result-head");
+ if(!cards.length){
+  var openBtn=$("btnOpenAnimalModal");
+  if(openBtn){openBtn.click();openBtn.click();var modal=$("animalModal");if(modal)modal.classList.remove("open");
+   cards=document.querySelectorAll("#animalAnalysisList .igak-jiji-result-card");}
+ }
+ for(var j=0;j<cards.length;j++){
+  var head=cards[j].querySelector(".igak-jiji-result-head");
   if(head&&head.textContent.indexOf(keyword)>=0)
-   return sentences(cards[i].textContent.replace(head.textContent,""),3);
+   return sentences(cards[j].textContent.replace(head.textContent,""),3);
  }
  return "";
+}
+function keywordText(layer,words,max){
+ if(!layer)return "";
+ var pool=[layer.goodText,layer.cautionText,layer.shortGoodText,layer.shortCautionText,
+  layer.detail?String(layer.detail.outcomeDetail||"").replace(/<br\s*\/?>/gi," "):""].join(" ");
+ var parts=clean(pool).match(/[^.!?。]+[.!?。]?/g)||[];
+ var picked=[];
+ for(var i=0;i<parts.length&&picked.length<(max||2);i++){
+  var p=parts[i].trim().replace(/^\d+\.\s*[^:]+:\s*/,"");
+  if(p.length<15)continue;
+  for(var k=0;k<words.length;k++){
+   if(p.indexOf(words[k])>=0&&picked.indexOf(p)<0){picked.push(p);break}
+  }
+ }
+ return picked.join(" ");
 }
 function bracket(text,label){
  var s=clean(text), marker="["+label+"]", i=s.indexOf(marker);
@@ -10591,7 +10624,7 @@ function bracket(text,label){
  var rest=s.slice(i+marker.length).trim(), next=rest.indexOf("[");
  return (next>=0?rest.slice(0,next):rest).trim();
 }
-var FIELD_MAP={"직업":{section:"직업성",label:"직업"},"재물":{section:"",label:"재물"},"연애":{section:"연애",label:"연애"},"건강":{section:"",label:"건강"},"전체 운세":{section:"핵심 기질",label:"전체"}};
+var FIELD_MAP={"직업":{section:"직업성",label:"직업"},"재물":{section:"",label:"재물",words:["수익","재정","지출","실속","돈"]},"연애":{section:"연애",label:"연애"},"건강":{section:"",label:"건강",words:["컨디션","피로","건강","과로","몸"]},"전체 운세":{section:"핵심 기질",label:"전체"}};
 function buildResult(){
  var now=new Date(), year=now.getFullYear();
  var aThis=analysisFor(year), aNext=analysisFor(year+1);
@@ -10603,7 +10636,7 @@ function buildResult(){
  var verdict=(seun&&seun.detail&&seun.detail.flowVerdict)||"";
  $("gVerdict").textContent=verdict||sentences(seun&&seun.goodText,1);
  var fm=FIELD_MAP[field]||FIELD_MAP["전체 운세"];
- var fieldText=fm.section?sectionText(fm.section):"";
+ var fieldText=fm.section?sectionText(fm.section):keywordText(seun,fm.words||[],2);
  if(!fieldText&&seun){
   var g=bracket(seun.shortGoodText,fm.label), c=bracket(seun.shortCautionText,fm.label);
   fieldText=(g||c)?("좋은 쪽은, "+(g||sentences(seun.goodText,1))+" 조심할 쪽은, "+(c||sentences(seun.cautionText,1)))
