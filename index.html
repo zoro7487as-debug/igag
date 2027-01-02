@@ -10472,7 +10472,7 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
 <div><label>성별</label><select id="gGender"><option value="M">남성</option><option value="F">여성</option></select></div></div>
 <label style="font-weight:500;font-size:14px"><input type="checkbox" id="gTimeUnknown" style="width:auto"> 태어난 시간을 모릅니다</label>
 <label>결혼 여부</label>
-<div class="grow"><button type="button" class="gchip sel" data-gmarried="0">미혼</button><button type="button" class="gchip" data-gmarried="1">기혼</button></div>
+<div class="grow"><button type="button" class="gchip sel" data-gmarried="0">미혼</button><button type="button" class="gchip" data-gmarried="1">기혼</button><button type="button" class="gchip" data-gmarried="2">이혼</button></div>
 <label>지금 가장 큰 고민</label>
 <textarea id="gConcern" rows="3" placeholder="예: 올해 이직해도 될까요?"></textarea>
 <p class="gsub" id="gInputMsg"></p>
@@ -10562,7 +10562,7 @@ function syncAndView(){
  setSeg("genderGroup",$("gGender").value);
  setSeg("calTypeGroup",$("gCal").value);
  setSeg("leapGroup",$("gLeap").value);
- setSeg("marriedGroup",married);
+ setSeg("marriedGroup",married==="1"?"1":"0");
  if(typeof setTimeUnknown==="function") setTimeUnknown($("gTimeUnknown").checked);
  var view=$("btnViewMyeongsik"); if(view) view.click();
 }
@@ -10630,19 +10630,24 @@ function buildResult(){
  var aThis=analysisFor(year), aNext=analysisFor(year+1);
  var seun=layerOf(aThis,"seun"), seunNext=layerOf(aNext,"seun"), daeun=layerOf(aThis,"daeun");
  var name=$("gName").value.trim()||"무명";
- var displayField=field==="연애"?(married==="1"?"인연운":"연애운"):field;
+ var displayField=field==="연애"?(married==="1"?"인연운":married==="2"?"재혼·인연운":"연애운"):field;
  $("gResultHead").textContent=name+"님 · "+displayField+" 풀이"+($("gConcern").value.trim()?" · 고민: "+$("gConcern").value.trim():"");
  var active=aThis.activePillar&&aThis.activePillar.name?aThis.activePillar.name:"";
  $("gResultTitle").textContent=active?("지금은 "+active+" 흐름이 중심입니다"):"지금 흐름을 확인해 보세요";
 
  var fm=FIELD_MAP[field]||FIELD_MAP["전체 운세"];
  if(field==="연애"&&married==="1") fm={section:"대인관계",label:"인연",words:["인간관계","관계","신뢰","사람"],action:"연애"};
- if(field==="연애"&&married!=="1") fm={section:"연애",label:"연애",words:["인연","인간관계","관계","사람과 조건"],action:"대인관계"};
+ if(field==="연애"&&married==="0") fm={section:"연애",label:"연애",words:["인연","인간관계","관계","사람과 조건"],action:"대인관계"};
+ if(field==="연애"&&married==="2") fm={section:"연애",label:"재혼",words:["인연","인간관계","신뢰","관계"],action:"대인관계"};
  var fieldText=fm.section?sectionText(fm.section):keywordText(seun,fm.words||[],2);
  if(!fieldText&&seun){
   var g=bracket(seun.shortGoodText,fm.label), c=bracket(seun.shortCautionText,fm.label);
   fieldText=(g||c)?("좋은 쪽은, "+(g||sentences(seun.goodText,1))+" 조심할 쪽은, "+(c||sentences(seun.cautionText,1)))
     :("좋은 쪽은, "+sentences(seun.goodText,2)+" 조심할 쪽은, "+sentences(seun.cautionText,1));
+ }
+ if(field==="연애"&&married==="2"){
+  var relText=sectionText("대인관계");
+  if(relText) fieldText=sentences(fieldText,2)+" "+sentences(relText,1);
  }
  var verdictFirst=sentences(fieldText,1);
  $("gVerdict").textContent=displayField+"에서는, "+(verdictFirst.length>75?verdictFirst.slice(0,75)+"…":verdictFirst);
