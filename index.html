@@ -10465,10 +10465,10 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
 <section class="gstep" id="gS2">
 <h1>누구의 사주를<br>볼까요?</h1>
 <label>이름</label><input id="gName" placeholder="이름을 입력하세요">
-<label>생년월일</label><input id="gBirth" type="date">
+<label>생년월일</label><input id="gBirth" inputmode="numeric" placeholder="예: 19900515" maxlength="10">
 <div class="grow"><div><label>양력·음력</label><select id="gCal"><option value="solar">양력</option><option value="lunar">음력</option></select></div>
 <div><label>윤달</label><select id="gLeap"><option value="0">평달</option><option value="1">윤달</option></select></div></div>
-<div class="grow"><div><label>태어난 시간</label><input id="gTime" type="time"></div>
+<div class="grow"><div><label>태어난 시간</label><input id="gTime" inputmode="numeric" placeholder="예: 1030" maxlength="5"></div>
 <div><label>성별</label><select id="gGender"><option value="M">남성</option><option value="F">여성</option></select></div></div>
 <label style="font-weight:500;font-size:14px"><input type="checkbox" id="gTimeUnknown" style="width:auto"> 태어난 시간을 모릅니다</label>
 <label>결혼 여부</label>
@@ -10541,8 +10541,10 @@ $("gFields").addEventListener("click",function(e){
  field=chip.getAttribute("data-gfield");
  document.querySelectorAll("[data-gfield]").forEach(function(el){el.classList.toggle("sel",el===chip)});
 });
+$("gBirth").addEventListener("input",function(){var v=$("gBirth").value.replace(/[^0-9]/g,"").slice(0,8);if(v.length>4)v=v.slice(0,4)+"-"+v.slice(4);if(v.length>7)v=v.slice(0,7)+"-"+v.slice(7);$("gBirth").value=v});
+$("gTime").addEventListener("input",function(){var v=$("gTime").value.replace(/[^0-9]/g,"").slice(0,4);if(v.length>2)v=v.slice(0,2)+":"+v.slice(2);$("gTime").value=v});
 $("gToFieldBtn").addEventListener("click",function(){
- if(!$("gBirth").value){$("gInputMsg").textContent="생년월일을 입력해 주세요.";$("gBirth").focus();return}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test($("gBirth").value)){$("gInputMsg").textContent="생년월일을 숫자 8자리로 입력해 주세요. 예: 19900515";$("gBirth").focus();return}
  $("gInputMsg").textContent=""; go(3);
 });
 function setSeg(groupId,val){
