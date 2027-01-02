@@ -10630,11 +10630,14 @@ function buildResult(){
  var aThis=analysisFor(year), aNext=analysisFor(year+1);
  var seun=layerOf(aThis,"seun"), seunNext=layerOf(aNext,"seun"), daeun=layerOf(aThis,"daeun");
  var name=$("gName").value.trim()||"무명";
- $("gResultHead").textContent=name+"님 · "+field+" 풀이"+($("gConcern").value.trim()?" · 고민: "+$("gConcern").value.trim():"");
+ var displayField=field==="연애"?(married==="1"?"인연운":"연애운"):field;
+ $("gResultHead").textContent=name+"님 · "+displayField+" 풀이"+($("gConcern").value.trim()?" · 고민: "+$("gConcern").value.trim():"");
  var active=aThis.activePillar&&aThis.activePillar.name?aThis.activePillar.name:"";
  $("gResultTitle").textContent=active?("지금은 "+active+" 흐름이 중심입니다"):"지금 흐름을 확인해 보세요";
 
  var fm=FIELD_MAP[field]||FIELD_MAP["전체 운세"];
+ if(field==="연애"&&married==="1") fm={section:"대인관계",label:"인연",words:["인간관계","관계","신뢰","사람"],action:"연애"};
+ if(field==="연애"&&married!=="1") fm={section:"연애",label:"연애",words:["인연","인간관계","관계","사람과 조건"],action:"대인관계"};
  var fieldText=fm.section?sectionText(fm.section):keywordText(seun,fm.words||[],2);
  if(!fieldText&&seun){
   var g=bracket(seun.shortGoodText,fm.label), c=bracket(seun.shortCautionText,fm.label);
@@ -10642,14 +10645,14 @@ function buildResult(){
     :("좋은 쪽은, "+sentences(seun.goodText,2)+" 조심할 쪽은, "+sentences(seun.cautionText,1));
  }
  var verdictFirst=sentences(fieldText,1);
- $("gVerdict").textContent=field+"에서는, "+(verdictFirst.length>75?verdictFirst.slice(0,75)+"…":verdictFirst);
- $("gFieldHead").textContent=field+" 풀이";
+ $("gVerdict").textContent=displayField+"에서는, "+(verdictFirst.length>75?verdictFirst.slice(0,75)+"…":verdictFirst);
+ $("gFieldHead").textContent=displayField+" 풀이";
  $("gFieldText").textContent=fieldText;
  var thisTiming=keywordText(seun,fm.words||[],2)||(sentences(fieldText,1)+" 올해 흐름은, "+sentences(seun&&seun.goodText,1));
  var nextTiming=(keywordText(seunNext,fm.words||[],2)||(sentences(fieldText,1)+" 내년 흐름은, "+sentences(seunNext&&seunNext.goodText,1))).replace(/올해는/g,"내년에는").replace(/올해/g,"내년");
  $("gTimingText").innerHTML=
-  "<b>"+year+"년 "+esc(field)+"</b><br>"+esc(thisTiming)+
-  "<br><br><b>"+(year+1)+"년 "+esc(field)+"</b><br>"+esc(nextTiming);
+  "<b>"+year+"년 "+esc(displayField)+"</b><br>"+esc(thisTiming)+
+  "<br><br><b>"+(year+1)+"년 "+esc(displayField)+"</b><br>"+esc(nextTiming);
  var actionText=fm.action?sectionText(fm.action):"";
  var cautionKw=keywordText(seun,fm.words||[],1);
  $("gActionText").textContent=(actionText?sentences(actionText,2):sentences(seun&&seun.goodText,1))+(cautionKw?" 다만 "+cautionKw:"");
