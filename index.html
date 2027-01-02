@@ -10609,11 +10609,11 @@ function keywordText(layer,words,max){
   layer.detail?String(layer.detail.outcomeDetail||"").replace(/<br\s*\/?>/gi," "):""].join(" ");
  var parts=clean(pool).match(/[^.!?。]+[.!?。]?/g)||[];
  var picked=[];
- for(var i=0;i<parts.length&&picked.length<(max||2);i++){
-  var p=parts[i].trim().replace(/^\d+\.\s*[^:]+:\s*/,"");
-  if(p.length<15)continue;
-  for(var k=0;k<words.length;k++){
-   if(p.indexOf(words[k])>=0&&picked.indexOf(p)<0){picked.push(p);break}
+ for(var k=0;k<words.length&&picked.length<(max||2);k++){
+  for(var i=0;i<parts.length&&picked.length<(max||2);i++){
+   var p=parts[i].trim().replace(/^\d+\.\s*[^:]+:\s*/,"");
+   if(p.length<15)continue;
+   if(p.indexOf(words[k])>=0&&picked.indexOf(p)<0)picked.push(p);
   }
  }
  return picked.join(" ");
@@ -10624,7 +10624,7 @@ function bracket(text,label){
  var rest=s.slice(i+marker.length).trim(), next=rest.indexOf("[");
  return (next>=0?rest.slice(0,next):rest).trim();
 }
-var FIELD_MAP={"직업":{section:"직업성",label:"직업"},"재물":{section:"",label:"재물",words:["수익","재정","지출","실속","돈"]},"연애":{section:"연애",label:"연애"},"건강":{section:"",label:"건강",words:["컨디션","피로","건강","과로","몸"]},"전체 운세":{section:"핵심 기질",label:"전체"}};
+var FIELD_MAP={"직업":{section:"직업성",label:"직업",words:["역할","직책","성과","업무","일"],action:"행동"},"재물":{section:"",label:"재물",words:["수익","재정","지출","실속","돈"],action:"행동"},"연애":{section:"연애",label:"연애",words:["인연","인간관계","관계","사람과 조건"],action:"대인관계"},"건강":{section:"",label:"건강",words:["피로","컨디션","과로","건강"],action:"행동"},"전체 운세":{section:"핵심 기질",label:"전체",words:["흐름","활력","안정"],action:"행동"}};
 function buildResult(){
  var now=new Date(), year=now.getFullYear();
  var aThis=analysisFor(year), aNext=analysisFor(year+1);
@@ -10633,8 +10633,7 @@ function buildResult(){
  $("gResultHead").textContent=name+"님 · "+field+" 풀이"+($("gConcern").value.trim()?" · 고민: "+$("gConcern").value.trim():"");
  var active=aThis.activePillar&&aThis.activePillar.name?aThis.activePillar.name:"";
  $("gResultTitle").textContent=active?("지금은 "+active+" 흐름이 중심입니다"):"지금 흐름을 확인해 보세요";
- var verdict=(seun&&seun.detail&&seun.detail.flowVerdict)||"";
- $("gVerdict").textContent=verdict||sentences(seun&&seun.goodText,1);
+
  var fm=FIELD_MAP[field]||FIELD_MAP["전체 운세"];
  var fieldText=fm.section?sectionText(fm.section):keywordText(seun,fm.words||[],2);
  if(!fieldText&&seun){
@@ -10642,17 +10641,18 @@ function buildResult(){
   fieldText=(g||c)?("좋은 쪽은, "+(g||sentences(seun.goodText,1))+" 조심할 쪽은, "+(c||sentences(seun.cautionText,1)))
     :("좋은 쪽은, "+sentences(seun.goodText,2)+" 조심할 쪽은, "+sentences(seun.cautionText,1));
  }
- if(daeun&&daeun.detail){
-  var parts=String(daeun.detail.outcomeDetail||"").split(/<br\s*\/?>\s*<br\s*\/?>/i);
-  var first=sentences(String(parts[0]||"").replace(/^\s*\d+\.\s*[^:]+:\s*/,""),2);
-  if(first) fieldText=first+" "+fieldText;
- }
+ var verdictFirst=sentences(fieldText,1);
+ $("gVerdict").textContent=field+"에서는, "+(verdictFirst.length>75?verdictFirst.slice(0,75)+"…":verdictFirst);
  $("gFieldHead").textContent=field+" 풀이";
  $("gFieldText").textContent=fieldText;
+ var thisTiming=keywordText(seun,fm.words||[],2)||(sentences(fieldText,1)+" 올해 흐름은, "+sentences(seun&&seun.goodText,1));
+ var nextTiming=(keywordText(seunNext,fm.words||[],2)||(sentences(fieldText,1)+" 내년 흐름은, "+sentences(seunNext&&seunNext.goodText,1))).replace(/올해는/g,"내년에는").replace(/올해/g,"내년");
  $("gTimingText").innerHTML=
-  "<b>"+year+"년</b><br>"+esc(sentences(seun&&seun.goodText,1))+" 조심할 쪽은, "+esc(sentences(seun&&seun.cautionText,1))+
-  "<br><br><b>"+(year+1)+"년</b><br>"+esc(sentences(seunNext&&seunNext.goodText,1).replace(/올해는/g,"내년에는"))+" 조심할 쪽은, "+esc(sentences(seunNext&&seunNext.cautionText,1).replace(/올해는/g,"내년에는"));
- $("gActionText").textContent="좋은 쪽을 먼저 살리세요. "+sentences(seun&&seun.goodText,1)+" 다만 "+sentences(seun&&seun.cautionText,1);
+  "<b>"+year+"년 "+esc(field)+"</b><br>"+esc(thisTiming)+
+  "<br><br><b>"+(year+1)+"년 "+esc(field)+"</b><br>"+esc(nextTiming);
+ var actionText=fm.action?sectionText(fm.action):"";
+ var cautionKw=keywordText(seun,fm.words||[],1);
+ $("gActionText").textContent=(actionText?sentences(actionText,2):sentences(seun&&seun.goodText,1))+(cautionKw?" 다만 "+cautionKw:"");
  var labels={year:"년주",month:"월주",day:"일주",hour:"시주"};
  $("gPillars").innerHTML=["year","month","day","hour"].map(function(k){
   var p=state.chart.pillars[k];
