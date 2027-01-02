@@ -10464,28 +10464,16 @@ const candidateTopics = TOP10_FORTUNE_TOPICS.filter((t) => !excludeTopicIds.incl
 
 <section class="gstep" id="gS2">
 <h1>누구의 사주를<br>볼까요?</h1>
-<label>이름 <span style="color:#9d968a;font-weight:500">(선택)</span></label><input id="gName" placeholder="이름을 입력하세요">
-<label>생년월일</label><input id="gBirth" inputmode="numeric" autocomplete="bday" placeholder="예: 19900515" maxlength="10">
-<div class="grow" style="margin-top:10px"><button type="button" class="gchip sel" data-gcal="solar">양력</button><button type="button" class="gchip" data-gcal="lunar">음력</button><button type="button" class="gchip" id="gLeapChip" data-gleap="1" style="display:none">윤달</button></div>
-<label>태어난 시간</label>
-<div class="gtimegrid" id="gTimeGrid">
-<button type="button" class="gchip" data-ghour="0">자시<small>밤 11~1시</small></button>
-<button type="button" class="gchip" data-ghour="2">축시<small>새벽 1~3시</small></button>
-<button type="button" class="gchip" data-ghour="4">인시<small>새벽 3~5시</small></button>
-<button type="button" class="gchip" data-ghour="6">묘시<small>아침 5~7시</small></button>
-<button type="button" class="gchip" data-ghour="8">진시<small>아침 7~9시</small></button>
-<button type="button" class="gchip" data-ghour="10">사시<small>오전 9~11시</small></button>
-<button type="button" class="gchip" data-ghour="12">오시<small>낮 11~1시</small></button>
-<button type="button" class="gchip" data-ghour="14">미시<small>오후 1~3시</small></button>
-<button type="button" class="gchip" data-ghour="16">신시<small>오후 3~5시</small></button>
-<button type="button" class="gchip" data-ghour="18">유시<small>저녁 5~7시</small></button>
-<button type="button" class="gchip" data-ghour="20">술시<small>저녁 7~9시</small></button>
-<button type="button" class="gchip" data-ghour="22">해시<small>밤 9~11시</small></button>
-<button type="button" class="gchip sel" data-ghour="unknown">모름</button>
-</div>
-<div class="grow"><div><label>성별</label><div class="grow"><button type="button" class="gchip sel" data-ggender="M">남성</button><button type="button" class="gchip" data-ggender="F">여성</button></div></div>
-<div><label>결혼 여부</label><div class="grow"><button type="button" class="gchip sel" data-gmarried="0">미혼</button><button type="button" class="gchip" data-gmarried="1">기혼</button></div></div></div>
-<label>지금 가장 큰 고민 <span style="color:#9d968a;font-weight:500">(선택)</span></label>
+<label>이름</label><input id="gName" placeholder="이름을 입력하세요">
+<label>생년월일</label><input id="gBirth" type="date">
+<div class="grow"><div><label>양력·음력</label><select id="gCal"><option value="solar">양력</option><option value="lunar">음력</option></select></div>
+<div><label>윤달</label><select id="gLeap"><option value="0">평달</option><option value="1">윤달</option></select></div></div>
+<div class="grow"><div><label>태어난 시간</label><input id="gTime" type="time"></div>
+<div><label>성별</label><select id="gGender"><option value="M">남성</option><option value="F">여성</option></select></div></div>
+<label style="font-weight:500;font-size:14px"><input type="checkbox" id="gTimeUnknown" style="width:auto"> 태어난 시간을 모릅니다</label>
+<label>결혼 여부</label>
+<div class="grow"><button type="button" class="gchip sel" data-gmarried="0">미혼</button><button type="button" class="gchip" data-gmarried="1">기혼</button></div>
+<label>지금 가장 큰 고민</label>
 <textarea id="gConcern" rows="3" placeholder="예: 올해 이직해도 될까요?"></textarea>
 <p class="gsub" id="gInputMsg"></p>
 <button type="button" class="gbtn" id="gToFieldBtn">다음</button>
@@ -10553,14 +10541,8 @@ $("gFields").addEventListener("click",function(e){
  field=chip.getAttribute("data-gfield");
  document.querySelectorAll("[data-gfield]").forEach(function(el){el.classList.toggle("sel",el===chip)});
 });
-var gCalVal="solar",gLeapVal="0",gHourVal="unknown",gGenderVal="M";
-document.querySelectorAll("[data-gcal]").forEach(function(b){b.addEventListener("click",function(){gCalVal=b.getAttribute("data-gcal");document.querySelectorAll("[data-gcal]").forEach(function(x){x.classList.toggle("sel",x===b)});$("gLeapChip").style.display=gCalVal==="lunar"?"":"none";if(gCalVal!=="lunar"){gLeapVal="0";$("gLeapChip").classList.remove("sel")}})}); 
-$("gLeapChip").addEventListener("click",function(){gLeapVal=gLeapVal==="1"?"0":"1";$("gLeapChip").classList.toggle("sel",gLeapVal==="1")});
-document.querySelectorAll("[data-ghour]").forEach(function(b){b.addEventListener("click",function(){gHourVal=b.getAttribute("data-ghour");document.querySelectorAll("[data-ghour]").forEach(function(x){x.classList.toggle("sel",x===b)})})});
-document.querySelectorAll("[data-ggender]").forEach(function(b){b.addEventListener("click",function(){gGenderVal=b.getAttribute("data-ggender");document.querySelectorAll("[data-ggender]").forEach(function(x){x.classList.toggle("sel",x===b)})})});
-$("gBirth").addEventListener("input",function(){var v=$("gBirth").value.replace(/[^0-9]/g,"").slice(0,8);if(v.length>4)v=v.slice(0,4)+"-"+v.slice(4);if(v.length>7)v=v.slice(0,7)+"-"+v.slice(7);$("gBirth").value=v});
 $("gToFieldBtn").addEventListener("click",function(){
- if(!/^\d{4}-\d{2}-\d{2}$/.test($("gBirth").value)){$("gInputMsg").textContent="생년월일을 숫자 8자리로 입력해 주세요. 예: 19900515";$("gBirth").focus();return}
+ if(!$("gBirth").value){$("gInputMsg").textContent="생년월일을 입력해 주세요.";$("gBirth").focus();return}
  $("gInputMsg").textContent=""; go(3);
 });
 function setSeg(groupId,val){
@@ -10572,13 +10554,14 @@ function syncAndView(){
  if(intro&&intro.style.display!=="none"&&enter) enter.click();
  $("inpName").value=$("gName").value.trim();
  $("inpDate").value=$("gBirth").value;
- if(gHourVal==="unknown"){$("inpHour").value="";$("inpMin").value=""}
- else{$("inpHour").value=gHourVal;$("inpMin").value="30"}
- setSeg("genderGroup",gGenderVal);
- setSeg("calTypeGroup",gCalVal);
- setSeg("leapGroup",gLeapVal);
+ var t=$("gTime").value||"";
+ if($("gTimeUnknown").checked){$("inpHour").value="";$("inpMin").value=""}
+ else{$("inpHour").value=t?t.split(":")[0]:"";$("inpMin").value=t?t.split(":")[1]:""}
+ setSeg("genderGroup",$("gGender").value);
+ setSeg("calTypeGroup",$("gCal").value);
+ setSeg("leapGroup",$("gLeap").value);
  setSeg("marriedGroup",married);
- if(typeof setTimeUnknown==="function") setTimeUnknown(gHourVal==="unknown");
+ if(typeof setTimeUnknown==="function") setTimeUnknown($("gTimeUnknown").checked);
  var view=$("btnViewMyeongsik"); if(view) view.click();
 }
 function layerOf(a,k){return (a.layers||[]).find(function(l){return l.key===k})||null}
