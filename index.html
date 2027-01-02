@@ -10615,8 +10615,8 @@ function buildResult(){
  $("gFieldHead").textContent=field+" 풀이";
  $("gFieldText").textContent=fieldText;
  $("gTimingText").innerHTML=
-  "<b>"+year+"년</b> "+esc(seun&&!/^\d{4}년$/.test(seun.sub||"")?seun.sub:"")+"<br>"+esc(sentences(seun&&seun.goodText,1))+" 조심할 쪽은, "+esc(sentences(seun&&seun.cautionText,1))+
-  "<br><br><b>"+(year+1)+"년</b> "+esc(seunNext&&!/^\d{4}년$/.test(seunNext.sub||"")?seunNext.sub:"")+"<br>"+esc(sentences(seunNext&&seunNext.goodText,1).replace(/올해는/g,"내년에는"))+" 조심할 쪽은, "+esc(sentences(seunNext&&seunNext.cautionText,1).replace(/올해는/g,"내년에는"));
+  "<b>"+year+"년</b><br>"+esc(sentences(seun&&seun.goodText,1))+" 조심할 쪽은, "+esc(sentences(seun&&seun.cautionText,1))+
+  "<br><br><b>"+(year+1)+"년</b><br>"+esc(sentences(seunNext&&seunNext.goodText,1).replace(/올해는/g,"내년에는"))+" 조심할 쪽은, "+esc(sentences(seunNext&&seunNext.cautionText,1).replace(/올해는/g,"내년에는"));
  $("gActionText").textContent="좋은 쪽을 먼저 살리세요. "+sentences(seun&&seun.goodText,1)+" 다만 "+sentences(seun&&seun.cautionText,1);
  var labels={year:"년주",month:"월주",day:"일주",hour:"시주"};
  $("gPillars").innerHTML=["year","month","day","hour"].map(function(k){
